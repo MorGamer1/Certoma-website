@@ -1,0 +1,389 @@
+/* ==========================================================================
+   Certoma – recriação da página inicial
+   CSS escrito de raiz a partir dos valores medidos em certoma.pt/inicio.
+   Sem Bootstrap, jQuery, Slick, AOS ou Font Awesome: só o subconjunto usado.
+   ========================================================================== */
+
+/* ---------- Fontes (auto-alojadas, OFL) ---------- */
+@font-face{font-family:"Hind Madurai";font-style:normal;font-weight:300;font-display:swap;src:url(../fonts/hind-madurai-latin-300-normal.woff2) format("woff2")}
+@font-face{font-family:"Hind Madurai";font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/hind-madurai-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Hind Madurai";font-style:normal;font-weight:500;font-display:swap;src:url(../fonts/hind-madurai-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Hind Madurai";font-style:normal;font-weight:700;font-display:swap;src:url(../fonts/hind-madurai-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:Poppins;font-style:normal;font-weight:200;font-display:swap;src:url(../fonts/poppins-latin-200-normal.woff2) format("woff2")}
+@font-face{font-family:Poppins;font-style:normal;font-weight:300;font-display:swap;src:url(../fonts/poppins-latin-300-normal.woff2) format("woff2")}
+@font-face{font-family:Poppins;font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/poppins-latin-400-normal.woff2) format("woff2")}
+
+/* ---------- Reset (equivalente ao Reboot que o site usa) ---------- */
+*,*::before,*::after{box-sizing:border-box}
+html{font-size:16px;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+body{margin:0;text-align:left}
+hr{margin:1rem 0;color:inherit;background-color:currentColor;border:0;opacity:.25}
+hr:not([size]){height:1px}
+h1,h2,h3,h4,h5,h6{margin-top:0;margin-bottom:.5rem;font-weight:500;line-height:1.2}
+p{margin-top:0;margin-bottom:1rem}
+ul{margin-top:0;margin-bottom:1rem;padding-left:2rem}
+small{font-size:.875em}
+strong,b{font-weight:bolder}
+img,svg{vertical-align:middle}
+img{max-width:100%}
+label{display:inline-block}
+button{border-radius:0;margin:0;font-family:inherit;font-size:inherit;line-height:inherit;text-transform:none;cursor:pointer}
+input{margin:0;font-family:inherit;font-size:inherit;line-height:inherit}
+table{caption-side:bottom;border-collapse:collapse}
+[hidden]{display:none!important}
+
+/* ---------- Grelha (subconjunto do Bootstrap 5) ---------- */
+.container-fluid{--bs-gutter-x:1.5rem;--bs-gutter-y:0;width:100%;padding-right:calc(var(--bs-gutter-x)*.5);padding-left:calc(var(--bs-gutter-x)*.5);margin-right:auto;margin-left:auto}
+.row{--bs-gutter-x:1.5rem;--bs-gutter-y:0;display:flex;flex-wrap:wrap;margin-top:calc(-1*var(--bs-gutter-y));margin-right:calc(-.5*var(--bs-gutter-x));margin-left:calc(-.5*var(--bs-gutter-x))}
+.row>*{flex-shrink:0;width:100%;max-width:100%;padding-right:calc(var(--bs-gutter-x)*.5);padding-left:calc(var(--bs-gutter-x)*.5);margin-top:var(--bs-gutter-y)}
+.gx-0{--bs-gutter-x:0}
+.col-4{flex:0 0 auto;width:33.33333333%}
+.col-8{flex:0 0 auto;width:66.66666667%}
+.col-10{flex:0 0 auto;width:83.33333333%}
+.col-12{flex:0 0 auto;width:100%}
+/* ---------- Utilitários ---------- */
+.d-flex{display:flex!important}.d-block{display:block!important}.d-inline-block{display:inline-block!important}
+.flex-column{flex-direction:column!important}
+.align-items-center{align-items:center!important}
+.justify-content-start{justify-content:flex-start!important}
+.justify-content-center{justify-content:center!important}
+.justify-content-between{justify-content:space-between!important}
+.position-relative{position:relative!important}
+.w-100{width:100%!important}.h-100{height:100%!important}
+.text-center{text-align:center!important}.text-uppercase{text-transform:uppercase!important}
+.m-3{margin:1rem!important}
+.mx-auto{margin-right:auto!important;margin-left:auto!important}
+.mb-0{margin-bottom:0!important}
+.mt-3{margin-top:1rem!important}.mt-4{margin-top:1.5rem!important}
+.me-2{margin-right:.5rem!important}.me-3{margin-right:1rem!important}.me-4{margin-right:1.5rem!important}
+.ms-3{margin-left:1rem!important}.ms-auto{margin-left:auto!important}
+.pt-3{padding-top:1rem!important}
+.order-1{order:1!important}.order-2{order:2!important}.order-3{order:3!important}.order-4{order:4!important}
+@media (min-width:576px){
+  .order-sm-1{order:1!important}.order-sm-2{order:2!important}.order-sm-3{order:3!important}.order-sm-4{order:4!important}
+  .mt-sm-0{margin-top:0!important}
+}
+@media (min-width:768px){
+  .col-md-4{flex:0 0 auto;width:33.33333333%}
+  .col-md-6{flex:0 0 auto;width:50%}
+  .col-md-12{flex:0 0 auto;width:100%}
+  .flex-md-row{flex-direction:row!important}
+  .justify-content-md-start{justify-content:flex-start!important}
+  .mx-md-0{margin-right:0!important;margin-left:0!important}
+  .mx-md-3{margin-right:1rem!important;margin-left:1rem!important}
+  .mt-md-0{margin-top:0!important}
+}
+@media (min-width:992px){
+  .col-lg{flex:1 0 0%}
+  .col-lg-2{flex:0 0 auto;width:16.66666667%}
+  .col-lg-3{flex:0 0 auto;width:25%}
+  .col-lg-6{flex:0 0 auto;width:50%}
+  .col-lg-8{flex:0 0 auto;width:66.66666667%}
+  .col-lg-10{flex:0 0 auto;width:83.33333333%}
+  .m-lg-4{margin:1.5rem!important}
+  .mx-lg-0{margin-right:0!important;margin-left:0!important}
+}
+@media (min-width:1400px){
+  .col-xxl-8{flex:0 0 auto;width:66.66666667%}
+  .col-xxl-10{flex:0 0 auto;width:83.33333333%}
+  .col-xxl-11{flex:0 0 auto;width:91.66666667%}
+  .offset-xxl-1{margin-left:8.33333333%}
+  .gx-xxl-5{--bs-gutter-x:3rem}
+  .text-xxl-start{text-align:left!important}
+}
+
+.alert{position:relative;padding:1rem;margin-bottom:1rem;border:1px solid transparent;border-radius:.375rem}
+.alert-success{color:#0a3622;background-color:#d1e7dd;border-color:#a3cfbb}
+.alert-danger{color:#58151c;background-color:#f8d7da;border-color:#f1aeb5}
+
+/* ---------- Ícones (SVG inline, equivalentes aos do Font Awesome) ---------- */
+.fa{display:inline-block;width:1.25em;height:1em;overflow:visible;vertical-align:-.125em;flex:none;line-height:1}
+.fa svg{display:block;width:100%;height:100%;fill:currentColor;overflow:visible}
+.fa .ln{fill:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
+
+/* ==========================================================================
+   Base do site (valores lidos de /css/style.css)
+   ========================================================================== */
+body{font-family:"Hind Madurai",sans-serif;background:rgb(253,253,253);color:rgb(29,29,27);overflow-x:hidden;font-size:calc(11.6296px + .123457vw);line-height:1.5}
+p,h1,h2,h3,h4,h5,h6{font-size:calc(13.6296px + .123457vw)}
+.poppins{font-family:Poppins,sans-serif}
+.t12{font-size:12px!important;line-height:1.2}
+.t14{font-size:calc(11.6296px + .123457vw)!important;line-height:1.2}
+.t18 p,.t18{font-size:calc(15.6296px + .123457vw);line-height:27px}
+.t20{font-size:calc(17.6296px + .123457vw);line-height:30px}
+.t25,.t25 p{font-size:calc(19.2593px + .246914vw);line-height:35px}
+.t50{font-size:calc(23.9259px + 1.35802vw);line-height:60px}
+.t80{font-size:calc(23.1111px + 2.96296vw);line-height:80px}
+.ls4{letter-spacing:1.4px}
+.pointer{cursor:pointer}
+.extralight{font-weight:200}.light{font-weight:300}.regular{font-weight:400}.medium{font-weight:500}.semibold{font-weight:600!important}.bold{font-weight:700}
+.c-white{color:rgb(245,245,245)}.c-blue{color:rgb(28,61,118)}.c-black{color:rgb(29,29,27)}.c-gray{color:rgb(171,171,171)}.c-darkGray{color:rgb(112,112,112)}
+.bg-lightGray{background-color:rgb(245,245,245)}
+.br-l{border-left:1px solid rgb(235,235,235)}.br-t{border-top:1px solid rgb(235,235,235)}.br-b{border-bottom:1px solid rgb(235,235,235)}
+.mb30{margin-bottom:30px}
+a,a:hover{color:initial;text-decoration:none}
+.linkBlue{color:rgb(28,61,118);text-decoration:underline}
+.noScroll{overflow:hidden}
+
+/* espaçadores */
+.spacer90{grid-column:inherit;height:90px;width:100%}
+.spacer60{grid-column:inherit;height:60px;width:100%}
+.spacer30{grid-column:inherit;height:30px;width:100%}
+.spacer15{grid-column:inherit;height:15px;width:100%}
+.spacer0{height:0;width:100%}
+
+/* botões */
+.btnLarge{min-width:260px;text-align:center}
+.btnBlue{color:rgb(255,255,255);background:rgb(28,61,118);text-transform:uppercase;padding:15px 20px;border:1px solid rgb(28,61,118);border-radius:3px;transition:200ms ease-in-out}
+.btnBlue:hover{color:rgb(255,255,255);background:rgb(0,53,133)}
+.btnTransparent,.btnTransparentWhite{color:rgb(28,61,118);text-transform:uppercase;padding:15px 20px;border:1px solid rgb(28,61,118);border-radius:3px;transition:200ms ease-in-out}
+.btnTransparent:hover{color:rgb(255,255,255);background:rgb(0,53,133)}
+.btnOrcamento{color:rgb(28,61,118);text-transform:uppercase;padding:15px 20px;border:1px solid rgb(28,61,118);border-radius:3px;transition:200ms ease-in-out;margin:0 1%}
+.btnOrcamento:hover{color:rgb(255,255,255);background:rgb(28,61,118)}
+
+/* ícones sociais */
+.socialIcon{width:55px;height:55px;display:flex;justify-content:center;align-items:center;background:rgb(253,253,253);border-radius:30px;color:rgb(29,29,27);font-size:22px;transition:300ms ease-in-out}
+.socialIcon:hover{color:rgb(255,255,255)}
+.facebook:hover{background:rgb(59,89,152)!important}
+.instagram:hover{background:radial-gradient(circle at 30% 107%,rgb(253,244,151) 0%,rgb(253,244,151) 5%,rgb(253,89,73) 45%,rgb(214,36,159) 60%,rgb(40,90,235) 90%)!important}
+.linkedin:hover{background:rgb(0,114,177)!important}
+.twitter:hover{background:rgb(0,172,238)!important}
+.youtube:hover{background:rgb(196,48,43)!important}
+.menuRight .socialIcon{background:rgb(245,245,245)}
+.icon20{font-size:20px}
+
+/* setas dos carrosséis em ecrã pequeno */
+.arrowsMobile{display:none;align-items:center;justify-content:center}
+.countMobile{margin:0 18px}
+.arrowsMobile .leftMobile,.arrowsMobile .rightMobile{width:55px;height:55px;border-radius:55px;border:2px solid rgb(28,61,118);color:rgb(28,61,118);display:flex;justify-content:center;align-items:center;font-size:21px;transition:300ms ease-in-out;cursor:pointer}
+.arrowsMobile .leftMobile.slick-disabled,.arrowsMobile .rightMobile.slick-disabled{color:rgb(171,171,171);border:2px solid rgb(171,171,171)}
+
+/* ==========================================================================
+   Cabeçalho
+   ========================================================================== */
+header{position:fixed;top:0;left:0;right:0;z-index:99;background:rgb(255,255,255);border-bottom:1px solid rgb(171,171,171)}
+header.navWhite{background:linear-gradient(1deg,rgba(171,171,171,0) 0%,rgba(107,107,107,.5) 91%,rgba(86,86,86,.5) 100%) 0 0 no-repeat padding-box padding-box transparent}
+.logoAlternative,.navWhite .logo{display:none}
+.navWhite .logoAlternative{display:block}
+.navMenu{display:flex;align-items:center;padding:15px 0}
+.navList{display:flex;align-items:center;justify-content:end;width:100%}
+.navMenu .navList .navItem{position:relative;text-transform:uppercase;padding:0 1%;color:rgb(28,61,118);cursor:pointer}
+.navMenu .navList .navItem::after{content:"";display:block;width:100%;height:2px;background:rgb(28,61,118);position:absolute;left:0;right:0;bottom:-32px;opacity:0;transition:300ms ease-in-out}
+.navMenu .navList .icon20.navItem::after{bottom:-29px}
+.navMenu .navList .navItem:hover::after{opacity:1}
+.navWhite .navMenu .navList .navItem{color:rgb(255,255,255)}
+.navWhite .btnOrcamento{color:rgb(255,255,255);border:1px solid rgb(255,255,255)}
+.navWhite .btnOrcamento:hover{background:rgb(28,61,118);border:1px solid rgb(28,61,118)}
+@media (min-width:1400px) and (max-width:1600px){.headerBarCol{width:94%}}
+@media (min-width:1151px) and (max-width:1350px){header,footer{zoom:.85}}
+
+/* botão hambúrguer */
+.menuBtn{margin:0 1%;position:relative;width:30px;height:23px;transition-duration:.5s}
+.menuBtn:hover{cursor:pointer}
+.menuBtn .icon-left,.menuBtn .icon-right{transition-duration:.5s;position:absolute;height:2px;width:15px;top:10px;background-color:rgb(28,61,118)}
+.menuBtn .icon-left{left:0}.menuBtn .icon-right{left:15px}
+.menuBtn .icon-left::before,.menuBtn .icon-left::after,.menuBtn .icon-right::before,.menuBtn .icon-right::after{transition-duration:.5s;position:absolute;width:15px;height:2px;background-color:rgb(28,61,118);content:""}
+.menuBtn .icon-left::before,.menuBtn .icon-right::before{top:-10px}
+.menuBtn .icon-left::after,.menuBtn .icon-right::after{top:10px}
+.navWhite .menuBtn .icon-left,.navWhite .menuBtn .icon-left::before,.navWhite .menuBtn .icon-left::after,.navWhite .menuBtn .icon-right,.navWhite .menuBtn .icon-right::before,.navWhite .menuBtn .icon-right::after{background-color:rgb(255,255,255)}
+.menuBtn.open .icon-left,.menuBtn.open .icon-right{transition-duration:.5s;background:transparent}
+.menuBtn.open .icon-left::before{transform:rotateZ(45deg) scaleX(1) translate(5px,2px)}
+.menuBtn.open .icon-left::after{transform:rotateZ(-45deg) scaleX(1) translate(5px,-2px)}
+.menuBtn.open .icon-right::before{transform:rotateZ(-45deg) scaleX(1) translate(-5px,2px)}
+.menuBtn.open .icon-right::after{transform:rotateZ(45deg) scaleX(1) translate(-5px,-2px)}
+
+/* painel lateral */
+.menuRight{position:fixed;width:500px;height:100vh;right:-600px;top:0;bottom:0;background:rgb(253,253,253);box-shadow:rgba(0,0,0,.16) 0 3px 15px;padding:20px 80px;transition:right 300ms ease-in-out;z-index:99}
+.menuRight.active{right:0}
+.menuRight .rightItem a,.linkLine{color:rgb(29,29,27);font-size:25px;text-transform:uppercase;font-weight:300;padding-bottom:4px;position:relative;cursor:pointer}
+.menuRight .rightItem a:hover,.linkLine:hover{color:rgb(28,61,118)}
+.menuRight .rightItem a::after,.linkLine::after{display:block;content:"";width:42px;height:1px;background:rgb(29,29,27);position:absolute;left:0;bottom:0;right:0;transition:300ms ease-in-out}
+.menuRight .rightItem a:hover::after,.linkLine:hover::after{width:100%}
+.menuRight .rightItem,.linkLine{margin-bottom:30px}
+.linkLine.active{color:rgb(28,61,118)}
+.linkLine.active::after{width:100%}
+.closeBtn,.closeBlueBtn{width:33px;height:33px;border-radius:30px;display:flex;justify-content:center;align-items:center;background:rgb(245,245,245);cursor:pointer;font-size:20px;color:rgb(112,112,112)}
+.phoneIcon{display:inline-block;width:30px;height:30px;color:rgb(28,61,118)}
+
+/* mega menu */
+.menuProduct{position:relative}
+.menuProductContent{position:absolute;left:0;right:0;top:1px;height:calc(100vh - 66px);background:rgb(253,253,253);z-index:10;opacity:0;pointer-events:none;overflow:hidden auto;transition:300ms ease-in-out}
+.menuProductContent.active{opacity:1;pointer-events:unset}
+.menuProductLeft{height:100%}
+.menuProductClose{position:absolute;right:30px;top:10px}
+.scrollMenuProduct{padding-left:8.33333%;padding-right:8.33333%;overflow-y:auto;max-height:calc(100vh - 130px)}
+.menuProductImg{position:relative;width:100%}
+.menuProductImg::after{content:"";display:block;padding-bottom:52%}
+.menuProductImg img{position:absolute;width:100%;height:100%;object-fit:contain}
+.productMenuItem:hover .productMenuName>div,.productMenuItem:hover .productMenuWishlist{color:rgb(29,29,27)}
+.productMenuItem:hover .br-t{border-top:1px solid rgb(29,29,27)}
+.productMenuItem .productMenuName>div,.productMenuItem .productMenuWishlist,.productMenuItem .br-t{transition:300ms ease-in-out}
+.mobileFilter{display:flex;align-items:center}
+.filterMobile{display:none}
+.filterDesktop{display:flex}
+.mobileFilter input[type=radio]{width:20px;height:20px;margin:0 .5rem 0 0}
+.eletricIcon{position:absolute;top:0;right:0}
+.wishlistIcon.on svg{fill:rgb(28,61,118)}
+.pointNote{padding:60px 0;color:rgb(112,112,112)}
+
+/* pesquisa */
+.searchModal{position:fixed;inset:0;background:rgb(255,255,255);z-index:999;opacity:0;pointer-events:none;transition:300ms ease-in-out}
+.searchModal.active{opacity:1;pointer-events:unset}
+.searchModal .formSearchInput{position:relative;margin-top:50px}
+.searchModal form input{width:100%;border-width:0 0 1px;border-style:none none solid;border-color:currentcolor currentcolor rgb(171,171,171);border-image:none;font-size:18px;color:rgb(171,171,171);padding:8px 0;outline:none}
+.searchModal form input:focus+button{color:rgb(28,61,118)}
+.searchModal form button{background:transparent;border:0;color:rgb(171,171,171);position:absolute;right:0;top:50%;transform:translateY(-50%)}
+.btnVoltar i{background:rgb(245,245,245);width:55px;height:55px;border-radius:30px;display:flex;justify-content:center;align-items:center;font-size:21px;color:rgb(112,112,112);margin-top:5px}
+
+/* cabeçalho móvel */
+.mobileMenu{display:none;align-items:center;justify-content:space-between;height:68px;padding:15px}
+.mobileIconList{display:flex;width:104px}
+.mobileIconList a{margin-right:12px}
+.iconMobile{font-size:20px;color:rgb(28,61,118);transition:300ms ease-in-out}
+.navWhite .iconMobile{color:rgb(255,255,255)}
+.mobileMenuTab{position:fixed;height:calc(100vh - 69px);inset:69px 0 0;background:rgb(255,255,255);opacity:0;pointer-events:none;overflow:hidden auto}
+.mobileMenuTab.active{opacity:1;pointer-events:unset}
+.itemMenuMobile{padding:15px;border-bottom:1px solid rgb(171,171,171);font-size:15px;text-transform:uppercase;letter-spacing:1.4px;position:relative;display:block;cursor:pointer}
+.itemMenuMobile::after{content:"\203A";position:absolute;right:15px;top:50%;transform:translateY(-50%);line-height:1;font-size:22px;color:rgb(112,112,112)}
+a.itemMenuMobile::after,.finalProductMenu .itemMenuMobile::after{content:none}
+.mobileTabTitle{display:flex;align-items:center;padding:15px;border-bottom:1px solid rgb(171,171,171);text-transform:uppercase;letter-spacing:1.4px;font-size:15px}
+.mobileTabTitle .closeBtn{margin-right:12px}
+
+/* ==========================================================================
+   Banners de vídeo
+   ========================================================================== */
+.videoBanner{margin-bottom:-7px}
+.videoBanner video{width:100%;height:100vh;object-fit:cover;background:#000}
+.videoBannerContent{position:absolute;bottom:150px;left:0;right:0;z-index:2}
+
+/* ==========================================================================
+   Carrossel dos setores (substitui o Slick)
+   ========================================================================== */
+.slick-slider{position:relative;display:block;box-sizing:border-box;-webkit-user-select:none;user-select:none;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
+.slick-list{position:relative;display:block;overflow:hidden;margin:0;padding:0}
+.slick-list.dragging{cursor:grabbing}
+.slick-track{position:relative;top:0;left:0;display:block;margin-left:auto;margin-right:auto}
+.slick-track::before,.slick-track::after{display:table;content:""}
+.slick-track::after{clear:both}
+.slick-slide{display:none;float:left;height:100%;min-height:1px}
+.slick-initialized .slick-slide{display:block}
+.slick-slide img{display:block}
+
+.catSlide{padding:0 30px}
+.catItem{cursor:pointer;margin:80px 0;opacity:1;transition:300ms ease-in-out}
+.catItem img{transition:300ms ease-in-out;box-shadow:rgba(0,0,0,.22) 0 0 0 0;max-width:100%;height:auto}
+.catItem:hover img{position:relative;z-index:12;transform:scale(1.2);box-shadow:rgba(0,0,0,.22) 0 2px 20px}
+.textCat{display:flex;position:absolute;left:0;right:0;overflow:hidden;height:96px;top:calc(50% - 110px);z-index:11;opacity:0;font-size:80px;font-family:Poppins,sans-serif;font-weight:200;color:rgb(28,61,118);text-transform:uppercase;pointer-events:none;transition:300ms ease-in-out}
+.catItem:hover .textCat{opacity:1}
+.scrolling{display:inline-block;animation:marquee 20s linear 0s infinite normal none running;white-space:nowrap}
+@keyframes marquee{0%{transform:translateX(0)}100%{transform:translateX(-100%)}}
+.catSlideText{margin-top:80px;display:flex;justify-content:space-between;align-items:center;opacity:0;pointer-events:none;transition:300ms ease-in-out}
+.catItem:hover .catSlideText{opacity:1;pointer-events:unset}
+.catSlideText span{position:relative;font-size:25px;font-weight:300;text-transform:uppercase;width:calc(100% - 55px)}
+.catSlideText span::after{content:"";width:53px;height:1px;position:absolute;left:0;bottom:-8px;background:rgb(29,29,27)}
+.arrowCatSlide{width:55px;height:55px;border:2px solid rgb(28,61,118);border-radius:30px;display:flex;justify-content:center;align-items:center;font-size:22px;color:rgb(255,255,255);transition:300ms ease-in-out;background:rgb(28,61,118)}
+
+/* ==========================================================================
+   Destaques
+   ========================================================================== */
+.itemDestaque{margin:0 15px}
+.squareImg{position:relative;width:100%;background:rgb(255,255,255)}
+.squareImg::after{content:"";display:block;padding-bottom:76%}
+.squareImg img{position:absolute;width:100%;height:100%;object-fit:contain}
+.itemDestaque .imgProdHover,.itemDestaque .imgProdDefault{transition:300ms ease-in-out}
+.itemDestaque .imgProdHover{opacity:0}
+.itemDestaque:hover .imgProdHover{opacity:1}
+.itemDestaque:hover .imgProdDefault{opacity:0}
+.arrowProductDestaque{width:55px;height:55px;border:2px solid rgb(28,61,118);border-radius:30px;display:flex;justify-content:center;align-items:center;font-size:22px;color:rgb(28,61,118);transition:300ms ease-in-out}
+.itemDestaque:hover .arrowProductDestaque{background:rgb(28,61,118);color:rgb(255,255,255)}
+
+/* ==========================================================================
+   "Descubra o nosso mundo"
+   ========================================================================== */
+.animateWorld{overflow-y:hidden;height:0}
+.animateWorld img{display:block;width:100%;height:auto}
+
+/* ==========================================================================
+   Rodapé
+   ========================================================================== */
+.footerItemList{list-style:none;padding-left:0}
+.footerItemList>li{margin-bottom:12px}
+.footerItemList a,label.main a{color:rgb(29,29,27);text-decoration:none}
+.footerInput{padding:1rem;background:transparent;border:1px solid rgb(171,171,171);color:rgb(29,29,27);width:100%;border-radius:3px}
+.footerInput:focus{outline:none}
+#newsletter button{position:absolute;top:50%;right:15px;transform:translateY(-50%);background:transparent;border:0;color:rgb(29,29,27)}
+label.main{display:flex;align-items:center;cursor:pointer;line-height:18px}
+.footerHr{background:rgb(171,171,171);height:1px}
+.critec{font-weight:800;font-size:28px;font-family:Gilroy,"Hind Madurai",sans-serif;text-transform:lowercase}
+
+/* ==========================================================================
+   Revelação ao fazer scroll (substitui o AOS)
+   ========================================================================== */
+[data-aos]{opacity:0;pointer-events:none;transition-property:opacity,transform;transition-duration:.4s;transition-timing-function:ease}
+[data-aos].aos-animate{opacity:1;pointer-events:auto}
+[data-aos=fade-up]{transform:translate3d(0,100px,0)}
+[data-aos=fade-right]{transform:translate3d(-100px,0,0)}
+[data-aos].aos-animate{transform:translateZ(0)}
+[data-aos-delay="100"].aos-animate{transition-delay:.1s}
+[data-aos-delay="200"].aos-animate{transition-delay:.2s}
+[data-aos-delay="300"].aos-animate{transition-delay:.3s}
+[data-aos-delay="400"].aos-animate{transition-delay:.4s}
+
+/* ==========================================================================
+   Loader (igual ao original)
+   ========================================================================== */
+loader{position:fixed;inset:0;background:rgba(255,255,255,.92);display:flex;justify-content:center;align-items:center;z-index:9999;opacity:0;pointer-events:none;transition:opacity 300ms ease-in-out}
+loader.active{opacity:1;pointer-events:unset}
+.loader{width:48px;height:48px;border-radius:50%;position:relative;animation:rotate 1s linear infinite}
+.loader::before,.loader::after{content:"";box-sizing:border-box;position:absolute;inset:0;border-radius:50%;border:5px solid rgb(32,53,133);animation:prixClipFix 2s linear infinite}
+.loader::after{border-color:rgb(217,0,13);animation:prixClipFix 2s linear infinite,rotate .5s linear infinite reverse;inset:6px}
+@keyframes rotate{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}
+@keyframes prixClipFix{0%{clip-path:polygon(50% 50%,0 0,0 0,0 0,0 0,0 0)}25%{clip-path:polygon(50% 50%,0 0,100% 0,100% 0,100% 0,100% 0)}50%{clip-path:polygon(50% 50%,0 0,100% 0,100% 100%,100% 100%,100% 100%)}75%{clip-path:polygon(50% 50%,0 0,100% 0,100% 100%,0 100%,0 100%)}100%{clip-path:polygon(50% 50%,0 0,100% 0,100% 100%,0 100%,0 0)}}
+
+/* ==========================================================================
+   Pontos de quebra (desktop-first, como no original)
+   ========================================================================== */
+/* ---------- Botão "Liguem-me grátis" (painel fora do ecrã até ser aberto) ---------- */
+.btnChat{position:fixed;right:35px;bottom:90px;z-index:90;transition:all}
+.btnChat .pointer{cursor:pointer}
+.chatContent{position:absolute;right:-500px;bottom:0;width:350px;padding:35px 25px;background:rgb(255,255,255);box-shadow:rgba(0,0,0,.1) 0 3px 30px 0;transition:.3s ease-in-out}
+.chatContent.active{right:0}
+.formBuild-input{position:relative;padding-bottom:30px}
+.formBuild-input label{display:inline-block;margin-bottom:8px;font-weight:700;color:rgb(29,29,27);line-height:21px}
+.formBuild-input input{width:100%;height:47px;border:1px solid rgb(171,171,171);padding:12px;background:rgb(255,255,255);border-radius:3px;font-size:14px;font-family:inherit;color:rgb(0,0,0)}
+.formBuild button{width:100%;height:53px;background:rgb(28,61,118);color:rgb(255,255,255);border:1px solid rgb(28,61,118);border-radius:3px;font-size:14px;text-transform:uppercase;cursor:pointer;font-family:inherit;transition:300ms ease-in-out}
+.formBuild button:hover{background:rgb(255,255,255);color:rgb(28,61,118)}
+@media (max-width:1150px){header{zoom:1}.desktopMenu{display:none}.mobileMenu{display:flex}.filterMobile{display:flex}.filterDesktop{display:none}.menuProductContent{height:100vh}}
+@media (max-width:992px){
+  .md-spacer30{height:30px}.md-spacer15{height:15px}.md-spacer0{height:0}
+}
+@media (max-width:768px){
+  .arrowsMobile{display:flex}
+  .catSlideText{opacity:1}
+  .hiddenTablet{display:none}
+  .printBtn{display:none}
+  section{overflow:hidden}
+  .t50,.t80{line-height:40px}
+  .mobileWidth100{width:100%;justify-content:center}
+  .videoBannerContent{bottom:25px}
+}
+@media (max-width:500px){
+  .itemDestaque{margin:0}
+  .t50,.t80{line-height:35px}
+  .xs-spacer60{height:60px}.xs-spacer30{height:30px}.xs-spacer15{height:15px}.xs-spacer0{height:0}
+  .videoBannerContent .btnBlue{padding:10px 20px}
+  .wishlistIcon{font-size:20px}
+  .copyrights{flex-direction:column}
+  .copyrights p{margin:0}
+  .mobileCollapseFooter{border-bottom:1px solid rgb(171,171,171);padding-top:15px;padding-bottom:15px}
+  .firstCollapse{border-top:1px solid rgb(171,171,171)}
+  .mobileCollapseFooter p{margin-bottom:0;position:relative;cursor:pointer}
+  .mobileCollapseFooter p::after{content:"+";position:absolute;right:calc(var(--bs-gutter-x)*.5);top:50%;transform:translateY(-50%);line-height:1;font-size:20px;font-weight:300;transition:300ms ease-in-out}
+  .mobileCollapseFooter.open p::after{content:"\2212"}
+  .mobileCollapseFooter ul{display:none;margin:15px 0 0}
+  .mobileCollapseFooter.open ul{display:block}
+  .mobileCollapseFooter ul li:last-child{margin-bottom:0}
+  .newsletterMobile{border-bottom:1px solid rgb(171,171,171)}
+  .btnChat{right:12px;bottom:12px}
+}
+.btnChat{position:fixed;right:35px;bottom:90px;z-index:90}

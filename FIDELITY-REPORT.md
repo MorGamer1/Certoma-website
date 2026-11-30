@@ -1,0 +1,35 @@
+# Fidelity report
+
+Method: the original home page was measured in the user's Chrome (position, size, font size/weight/line-height/colour of ~60–68 key elements:
+header, nav, both banners, sector carousel, highlights, CTA, footer) and the same script was run on this recreation in headless Chrome at the same
+viewport. "Match" = every x/y/width/height within 0.6 px and identical text styles (at 1920 also weight, line-height, colour, font family).
+The original was measured inside an iframe so any window size could be tested; carousel set to slide 0 and paused, animated marquee position ignored.
+
+| Viewport | Matching elements | Total page height (orig → recreation) |
+|---|---|---|
+| 1920×991 (desktop) | 57 / 60 | 4570 → 4570 |
+| 1440×900 | 59 / 60 | 4144 → 4144 |
+| 1280×720 (header/footer zoom .85) | 59 / 60 | 3632 → 3632 |
+| 1024×768 (mobile header) | 67 / 68 | 3657 → 3657 |
+| 768×1024 (tablet) | 67 / 68 | 4724 → 4724 |
+| 390×844 (phone) | 67 / 68 | 4098 → 4099 |
+
+Also compared and equal: header state at scroll 0/200/300+ (transparent gradient + white logo → solid white), reveal-on-scroll counts (41 animated
+elements, same thresholds), the "Descubra o mundo" image reveal (0 → 145.5 px at the same scroll position), and the opened mega menu
+"Limpeza Urbana" (all panel, link, filter and product-card boxes) at 1920 and 1280.
+
+## What still differs
+1. **"critec" credit in the footer** (3 of the misses): the original uses Gilroy, a commercial font I do not have; a fallback is used (70 px vs 66.8 px wide).
+2. **First nav item, 1920 only**: 0.8 px, accumulated from ~0.1 px text-width differences per item (different build of Hind Madurai).
+3. **Icons**: the original uses Font Awesome Pro (Light). Here they are Free/hand-drawn SVGs: same boxes, slightly different strokes.
+4. **Phone page height +1 px**: a side effect of (1).
+5. **Mega menus**: only the first category of each sector is populated (the original fetches the rest from its backend). Layout of the open panel is identical for that one.
+6. **Not pixel-compared**: hover states (copied from the original CSS), the opened mobile menu, and the visuals themselves (images/videos are the original files, so they only
+   differ if the original changes). Nothing was compared with screenshots of the original (they time out in this setup).
+7. **Forms do nothing**: newsletter and "Liguem-me grátis" validate locally and never send anything.
+8. One deliberate fix: the second banner heading is an `h2` (the original has two `h1`). Invisible.
+
+## Quirks of the original that are reproduced on purpose
+- Footer certificate images and the electric-vehicle badge point to `/images/...` files that fail on the live site (redirect loop), so they never show.
+- "Política de qualidade" links to `/cookies`; the highlights counter says "/4" with only 3 slides; the "Descubra o mundo" reveal stops updating if you scroll past its range
+  quickly (the image can stay partly revealed); copyright still says 2023.

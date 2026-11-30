@@ -1,0 +1,370 @@
+/* Certoma – recriação da página inicial
+ * JavaScript sem dependências (o original usa jQuery + Slick + AOS + Fancybox).
+ * Comportamentos medidos no site real: ver comentários.
+ */
+(function () {
+  'use strict';
+
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var header = $('#siteHeader');
+  var body = document.body;
+  var reduceMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ------------------------------------------------------------------
+   * 1) Revelação ao fazer scroll (equivalente ao AOS: 400 ms, ease,
+   *    deslocamento 100 px, offset 120 px, repete ao voltar a subir).
+   * ------------------------------------------------------------------ */
+  function initReveal() {
+    var els = $$('[data-aos]');
+    if (reduceMotion) {
+      els.forEach(function (el) { el.classList.add('aos-animate'); });
+      return;
+    }
+    // Posição "sem transformação": a soma dos offsetTop não é afetada pelo translate do próprio efeito
+    function topOf(el) {
+      var y = 0;
+      while (el && !isNaN(el.offsetTop)) { y += el.offsetTop - el.scrollTop; el = el.offsetParent; }
+      return y;
+    }
+    var tops = [];
+    function measure() { tops = els.map(topOf); check(); }
+    function check() {
+      var line = window.pageYOffset + window.innerHeight - 120;
+      els.forEach(function (el, i) {
+        if (line > tops[i]) el.classList.add('aos-animate');
+        else if (el.classList.contains('aos-animate')) el.classList.remove('aos-animate'); // abaixo do ecrã: repõe
+      });
+    }
+    window.addEventListener('scroll', check, { passive: true });
+    window.addEventListener('resize', measure);
+    window.addEventListener('load', measure);
+    measure();
+  }
+
+  /* ------------------------------------------------------------------
+   * 2) Cabeçalho: transparente + logo branco até 255 px de scroll
+   * ------------------------------------------------------------------ */
+  function updateHeader() {
+    var open = $('.menuProductContent.active');
+    header.classList.toggle('navWhite', !open && window.scrollY <= 255);
+  }
+  window.addEventListener('scroll', updateHeader, { passive: true });
+
+  /* ------------------------------------------------------------------
+   * 3) Painéis: mega menu / lista de desejos / menu lateral / pesquisa
+   * ------------------------------------------------------------------ */
+  function closeProduct() {
+    $$('.menuProductContent.active').forEach(function (m) { m.classList.remove('active'); });
+    body.classList.remove('noScroll');
+    updateHeader();
+  }
+  function toggleProduct(n) {
+    var panel = $('#menuProduct-' + n);
+    if (!panel) return;
+    var was = panel.classList.contains('active');
+    closeProduct();
+    closeMenu();
+    if (!was) {
+      panel.classList.add('active');
+      body.classList.add('noScroll');
+      loadDesktopImg(n);
+      updateHeader();
+    }
+  }
+  function loadDesktopImg(n) { // imagens do mega menu só carregam ao abrir
+    $$('#loadProductsList-' + n + ' .menuProductImg img').forEach(function (img) {
+      if (!img.getAttribute('src') && img.dataset.src) img.setAttribute('src', img.dataset.src);
+    });
+  }
+  function openMenu() {
+    $('.desktopMenu .menuBtn').classList.add('open');
+    $('.menuRight').classList.add('active');
+    closeProduct();
+  }
+  function closeMenu() {
+    $$('.menuBtn.open').forEach(function (b) { b.classList.remove('open'); });
+    $('.menuRight').classList.remove('active');
+  }
+  function openSearch() { var s = $('#searchModal'); s.classList.add('active'); body.classList.add('noScroll'); setTimeout(function () { $('#searchInput').focus(); }, 50); }
+  function closeSearch() { $('#searchModal').classList.remove('active'); body.classList.remove('noScroll'); }
+
+  function loadProducts(el) {
+    var sector = el.dataset.sector, wrap = $('#subMenu-' + sector);
+    $$('.linkLine', wrap).forEach(function (l) { l.classList.remove('active'); });
+    el.classList.add('active');
+    var pane = $('#loadProductsList-' + sector + ' .filterProducts');
+    var title = $('[data-role=list-title]', pane);
+    $$('[data-filter]', pane).forEach(function (c) { c.hidden = el.dataset.first !== '1'; });
+    var note = $('.pointNote', pane);
+    if (el.dataset.first === '1') { if (note) note.remove(); title.textContent = pane.dataset.title; return; }
+    if (!pane.dataset.title) pane.dataset.title = title.textContent;
+    title.textContent = el.textContent;
+    if (!note) {
+      note = document.createElement('div');
+      note.className = 'col-12 text-center pointNote';
+      note.textContent = 'Nesta recriação só está incluída a primeira categoria de cada setor; no site original as restantes são carregadas por AJAX.';
+      pane.appendChild(note);
+    }
+  }
+  function filterProducts(radio) {
+    var v = radio.value, pane = $('#loadProductsList-' + radio.dataset.sector + ' .filterProducts');
+    $$('[data-filter]', pane).forEach(function (c) { c.hidden = !(v === '' || c.dataset.filter === v); });
+  }
+  function wish(el) {
+    var on = el.classList.toggle('on');
+    el.querySelector('use').setAttribute('href', on ? '#i-heart-solid' : '#i-heart');
+    el.style.color = on ? 'rgb(28,61,118)' : '';
+    var n = $$('.wishlistIcon.on').length;
+    var empty = $('[data-role=wish-empty]');
+    if (empty) empty.textContent = n ? n + (n === 1 ? ' produto na lista (apenas nesta página).' : ' produtos na lista (apenas nesta página).') : 'Ainda não adicionou produtos à lista.';
+  }
+  function mobileTab(id) {
+    $$('.mobileMenuTab').forEach(function (t) { t.classList.toggle('active', t.id === id); });
+  }
+  function mobileMenu() {
+    var main = $('#mainMobile');
+    var open = $$('.mobileMenuTab.active').length > 0;
+    $$('.mobileMenuTab').forEach(function (t) { t.classList.remove('active'); });
+    if (!open) main.classList.add('active');
+    $$('.mobileMenu .menuBtn').forEach(function (b) { b.classList.toggle('open', !open); });
+    body.classList.toggle('noScroll', !open);
+  }
+
+  function chatSend() {
+    var n = $('#chatNome').value.trim(), t = $('#chatTel').value.trim(), out = $('#returnResult-2');
+    var msg = !n || !t ? 'Campo Vazio!' : null;
+    out.className = 'alert ' + (msg ? 'alert-danger' : 'alert-success');
+    out.textContent = msg || 'Recriação: o pedido não foi enviado a lado nenhum.';
+    out.style.display = 'block';
+    setTimeout(function () { out.style.display = 'none'; }, 3000);
+  }
+
+  document.addEventListener('click', function (ev) {
+    var t = ev.target.closest('[data-action]');
+    if (!t) return;
+    var a = t.dataset.action;
+    switch (a) {
+      case 'toggle-product': toggleProduct(t.dataset.n); break;
+      case 'close-product': closeProduct(); break;
+      case 'open-menu': openMenu(); break;
+      case 'close-menu': closeMenu(); break;
+      case 'open-search': openSearch(); break;
+      case 'close-search': closeSearch(); break;
+      case 'load-products': loadProducts(t); break;
+      case 'open-chat': $('.chatContent').classList.add('active'); break;
+      case 'close-chat': $('.chatContent').classList.remove('active'); break;
+      case 'chat-send': chatSend(); break;
+      case 'wish': ev.preventDefault(); ev.stopPropagation(); wish(t); break;
+      case 'mobile-menu': mobileMenu(); break;
+      case 'mobile-tab': mobileTab(t.dataset.tab); break;
+      case 'toggle-filter': var mf = t.parentNode.querySelector('.mobileFilter'); mf.style.display = mf.style.display === 'flex' ? '' : 'flex'; break;
+      case 'collapse-footer': if (window.innerWidth <= 500) t.closest('.mobileCollapseFooter').classList.toggle('open'); break;
+    }
+  });
+  document.addEventListener('change', function (ev) {
+    if (ev.target.matches('[data-action=filter]')) filterProducts(ev.target);
+  });
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape') { closeProduct(); closeMenu(); closeSearch(); }
+    if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches('[role=button][data-action]')) { ev.preventDefault(); ev.target.click(); }
+  });
+
+  /* ------------------------------------------------------------------
+   * 4) Carrossel (substitui o Slick; mesmos parâmetros e mesma geometria)
+   *    Setores: 3,67 slides, centrado (50 px), infinito, autoplay 2 s,
+   *             transição 500 ms, pausa ao passar o rato, arrasto livre.
+   *    Destaques: 3 slides, finito, sem autoplay; setas só em ecrã pequeno.
+   * ------------------------------------------------------------------ */
+  function Carousel(el, o) {
+    this.el = el;
+    this.o = o;
+    this.src = $$(':scope > *', el);
+    this.N = this.src.length;
+    this.cur = 0;
+    this.paused = false;
+    this.timer = null;
+    this.build();
+    this.layout();
+    this.bind();
+    if (o.autoplay && !reduceMotion) this.play();
+  }
+  Carousel.prototype.settings = function () {
+    var w = window.innerWidth, s = { show: this.o.show, arrows: false }, bp = (this.o.responsive || []).slice().sort(function (a, b) { return a.breakpoint - b.breakpoint; });
+    for (var i = 0; i < bp.length; i++) { if (w <= bp[i].breakpoint) { for (var k in bp[i].settings) s[k] = bp[i].settings[k]; break; } }
+    return s;
+  };
+  Carousel.prototype.build = function () {
+    var el = this.el;
+    el.classList.add('slick-initialized', 'slick-slider');
+    this.list = document.createElement('div'); this.list.className = 'slick-list';
+    this.track = document.createElement('div'); this.track.className = 'slick-track';
+    this.src.forEach(function (s) { s.classList.add('slick-slide'); this.track.appendChild(s); }, this);
+    this.list.appendChild(this.track);
+    el.appendChild(this.list);
+  };
+  Carousel.prototype.layout = function () {
+    var o = this.o, st = this.settings(), self = this;
+    this.show = st.show;
+    this.arrows = !!st.arrows;
+    $$('.slick-cloned', this.track).forEach(function (c) { c.remove(); });
+    this.clones = 0; this.before = 0; this.after = 0;
+    if (o.infinite && this.N > Math.ceil(this.show)) {
+      // Mesma contagem de clones que o Slick: antes = ceil(show [+1 se centrado]); depois = todos os slides
+      this.before = Math.min(this.N, Math.ceil(this.show + (o.center ? 1 : 0)));
+      this.after = this.N;
+      this.clones = this.before;
+      var mark = function (c) { c.classList.add('slick-cloned'); c.setAttribute('aria-hidden', 'true'); return c; };
+      for (var k = this.before; k >= 1; k--) {      // clones antes: últimos slides, por ordem
+        this.track.insertBefore(mark(this.src[((this.N - k) % this.N + this.N) % this.N].cloneNode(true)), this.src[0]);
+      }
+      for (var j = 0; j < this.after; j++) {        // clones depois: todos os slides, por ordem
+        this.track.appendChild(mark(this.src[j % this.N].cloneNode(true)));
+      }
+    }
+    this.list.style.padding = o.center ? '0 ' + o.centerPadding + 'px' : '';
+    var cs = getComputedStyle(this.list);
+    var listW = this.list.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    this.W = Math.ceil(listW / this.show);
+    var first = this.src[0], fs = getComputedStyle(first);
+    var margin = parseFloat(fs.marginLeft) + parseFloat(fs.marginRight);
+    $$('.slick-slide', this.track).forEach(function (s) { s.style.width = (self.W - margin) + 'px'; });
+    this.track.style.width = Math.ceil(this.W * (this.N + this.before + this.after)) + 'px';
+    this.max = o.infinite ? this.N : Math.max(0, this.N - Math.ceil(this.show));
+    if (this.cur > this.max) this.cur = this.max;
+    this.go(this.cur, false);
+  };
+  Carousel.prototype.x = function (i) {
+    var o = this.o;
+    if (o.infinite && this.clones) {
+      // Deslocamento do Slick (infinito + centrado): -W*show + W*floor(show/2) - W
+      var off = -this.W * this.show + (o.center ? this.W * Math.floor(this.show / 2) - this.W : 0);
+      return Math.ceil(-this.W * i + off);
+    }
+    return -this.W * i;
+  };
+  Carousel.prototype.go = function (i, animate) {
+    var o = this.o, self = this;
+    if (!o.infinite) i = Math.max(0, Math.min(this.max, i));
+    this.cur = i;
+    this.tx = this.x(i);
+    this.track.style.transition = animate ? 'transform ' + o.speed + 'ms ease' : 'none';
+    this.track.style.transform = 'translate3d(' + this.tx + 'px,0,0)';
+    clearTimeout(this.snap);
+    if (o.infinite && this.clones && (i >= this.N || i < 0)) {
+      this.snap = setTimeout(function () { self.go(((i % self.N) + self.N) % self.N, false); }, animate ? o.speed : 0);
+    }
+    this.update();
+  };
+  Carousel.prototype.update = function () {
+    if (this.o.onChange) this.o.onChange(this);
+  };
+  Carousel.prototype.next = function () { this.go(this.cur + 1, true); };
+  Carousel.prototype.prev = function () { this.go(this.cur - 1, true); };
+  Carousel.prototype.play = function () {
+    var self = this; clearInterval(this.timer);
+    this.timer = setInterval(function () { if (!self.paused && !self.dragging && !document.hidden) self.next(); }, this.o.autoplaySpeed);
+  };
+  Carousel.prototype.pause = function () { this.paused = true; };
+  Carousel.prototype.resume = function () { this.paused = false; };
+  Carousel.prototype.bind = function () {
+    var self = this, list = this.list, d = null;
+    if (this.o.pauseOnHover) {
+      this.el.addEventListener('mouseenter', function () { self.pause(); });
+      this.el.addEventListener('mouseleave', function () { self.resume(); });
+    }
+    list.addEventListener('pointerdown', function (e) {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      d = { x: e.clientX, id: e.pointerId, dx: 0, moved: false, tx: self.tx };
+    });
+    list.addEventListener('pointermove', function (e) {
+      if (!d) return;
+      d.dx = e.clientX - d.x;
+      if (!d.moved && Math.abs(d.dx) > 6) { d.moved = true; self.dragging = true; list.classList.add('dragging'); try { list.setPointerCapture(d.id); } catch (_) {} }
+      if (d.moved) { self.track.style.transition = 'none'; self.track.style.transform = 'translate3d(' + (d.tx + d.dx) + 'px,0,0)'; }
+    });
+    function end() {
+      if (!d) return;
+      var moved = d.moved, dx = d.dx; d = null; self.dragging = false; list.classList.remove('dragging');
+      if (!moved) return;
+      var n = Math.round(-dx / self.W);
+      if (n === 0 && Math.abs(dx) > 40) n = dx < 0 ? 1 : -1;
+      self.go(self.cur + n, true);
+    }
+    list.addEventListener('pointerup', end);
+    list.addEventListener('pointercancel', end);
+    var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { self.layout(); }, 120); });
+    $$('a,img', list).forEach(function (n) { n.setAttribute('draggable', 'false'); });
+  };
+
+  function initCarousels() {
+    var cats = $('#slideCats');
+    if (cats) window.catSlider = new Carousel(cats, {
+      show: 3.67, center: true, centerPadding: 50, infinite: true,
+      autoplay: true, autoplaySpeed: 2000, speed: 500, pauseOnHover: true,
+      responsive: [{ breakpoint: 800, settings: { show: 2 } }, { breakpoint: 500, settings: { show: 1 } }]
+    });
+    var dest = $('#slideDestaque');
+    if (dest) {
+      var count = $('.destaqueCount'), l = $('.leftDestaque'), r = $('.rightDestaque');
+      window.destSlider = new Carousel(dest, {
+        show: 3, infinite: false, speed: 500, pauseOnHover: false,
+        responsive: [{ breakpoint: 800, settings: { show: 2, arrows: true } }, { breakpoint: 500, settings: { show: 1, arrows: true } }],
+        onChange: function (c) {
+          if (count) count.textContent = c.cur + 1;
+          if (l) l.classList.toggle('slick-disabled', c.cur <= 0);
+          if (r) r.classList.toggle('slick-disabled', c.cur >= c.max);
+        }
+      });
+      if (l) l.addEventListener('click', function () { window.destSlider.prev(); });
+      if (r) r.addEventListener('click', function () { window.destSlider.next(); });
+    }
+  }
+
+  /* ------------------------------------------------------------------
+   * 5) "Descubra o nosso mundo": a imagem revela-se com o scroll
+   *    (mesma fórmula do original: 20 % de margem inferior da janela)
+   * ------------------------------------------------------------------ */
+  function initWorld() {
+    var box = $('.animateWorld'), img = $('#animateWordImg');
+    if (!box || !img) return;
+    function onScroll() {
+      var max = img.getBoundingClientRect().height || img.offsetHeight;
+      var h = window.scrollY + window.innerHeight * 0.8 - (box.getBoundingClientRect().top + window.scrollY);
+      // Igual ao original: dentro do intervalo acompanha o scroll; acima volta a 0; abaixo mantém o último valor
+      if (h <= 0) box.style.height = '0px';
+      else if (h < max) box.style.height = h + 'px';
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    onScroll();
+  }
+
+  /* ------------------------------------------------------------------
+   * 6) Newsletter (só validação local: NÃO envia nada ao site real)
+   * ------------------------------------------------------------------ */
+  function initNewsletter() {
+    var f = $('#newsletter'); if (!f) return;
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var email = f.elements.email.value.trim(), ok = f.elements.rgpd.checked;
+      var out = $('#returnNewsletter');
+      var msg = !email ? 'Campo Vazio!' : !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) ? 'Email Inválido!' : !ok ? 'Campo Vazio! (aceite a política de privacidade)' : null;
+      out.className = 'alert ' + (msg ? 'alert-danger' : 'alert-success');
+      out.textContent = msg || 'Recriação: o email não foi enviado a lado nenhum.';
+      out.style.display = 'block';
+      setTimeout(function () { out.style.display = 'none'; }, 3000);
+    });
+  }
+
+  /* ------------------------------------------------------------------ */
+  function init() {
+    initReveal();
+    updateHeader();
+    initCarousels();
+    initWorld();
+    initNewsletter();
+    $$('video').forEach(function (v) { var p = v.play && v.play(); if (p && p.catch) p.catch(function () {}); });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();

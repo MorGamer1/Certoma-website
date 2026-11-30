@@ -1,0 +1,61 @@
+env|vw=1920 vh=991 cw=1905 docH=4570 sy=0
+header|0|0|1905|84|14px|400|21px|29,29,27|Hind Madurai
+desktopMenu|0|0|1905|83|14px|400|21px|29,29,27|Hind Madurai
+navMenu|170.8|0|1563.5|83|14px|400|21px|29,29,27|Hind Madurai
+logoAlt|170.8|24.9|195.4|33.2|14px|400|21px|0,0,0|Hind Madurai
+navList|366.2|15|1368|53|14px|400|21px|29,29,27|Hind Madurai
+navItem0|528.9|31|156.5|21|14px|400|21px|255,255,255|Hind Madurai
+navItem4|1202.6|31|181.9|21|14px|400|21px|255,255,255|Hind Madurai
+btnOrc|1398.1|15|160.4|53|14px|400|21px|255,255,255|Hind Madurai
+heart|1572.2|26.5|52.3|30|20px|400|30px|255,255,255|Hind Madurai
+search|1624.6|26.5|52.3|30|20px|400|30px|255,255,255|Hind Madurai
+menuBtn|1690.6|30|30|23|14px|400|21px|29,29,27|Hind Madurai
+vBanner0|0|0|1905|998|14px|400|21px|29,29,27|Hind Madurai
+video0|0|0|1905|991|14px|400|21px|29,29,27|Hind Madurai
+vbContent0|0|596.2|1905|251.8|14px|400|21px|29,29,27|Hind Madurai
+label0|170.8|596.2|1563.5|21|14px|700|21px|245,245,245|Hind Madurai
+h1_0|170.8|632.2|1563.5|124.8|52px|100|62.4px|245,245,245|poppins
+btn0|170.8|795|260|53|14px|400|21px|255,255,255|Hind Madurai
+vBanner1|0|991|1905|998|14px|400|21px|29,29,27|Hind Madurai
+h1_1|170.8|1723.2|1563.5|124.8|52px|500|62.4px|245,245,245|poppins
+label1|170.8|1687.2|1563.5|21|14px|700|21px|245,245,245|Hind Madurai
+btn1|170.8|1886|260|53|14px|400|21px|255,255,255|Hind Madurai
+slideCats|0|2072|1905|867.4|14px|400|21px|29,29,27|Hind Madurai
+catList|0|2072|1905|867.4|14px|400|21px|29,29,27|Hind Madurai
+track|-1755|2072|7380|867.4|14px|400|21px|29,29,27|Hind Madurai
+catSlide0|705|2072|492|867.4|14px|400|21px|29,29,27|Hind Madurai
+catSlide4|2673|2072|492|867.4|14px|400|21px|29,29,27|Hind Madurai
+catItem0|735|2152|432|707.4|14px|400|21px|29,29,27|Hind Madurai
+catImg0|735|2152|432|572.4|14px|400|21px|29,29,27|Hind Madurai
+catText0|735|2804.4|432|55|14px|400|21px|29,29,27|Hind Madurai
+textCat0|-1755|2395.7|7380|96|80px|200|120px|28,61,118|Poppins
+scrolling0|-2724.2|2395.7|2063|96|80px|200|120px|28,61,118|Poppins
+catSpan0|735|2813.1|377|37.5|25px|300|37.5px|29,29,27|Hind Madurai
+catArrow0|1112|2804.4|55|55|22px|400|33px|255,255,255|Hind Madurai
+destTitle|170.8|3069.4|1563.5|60|50px|300|60px|29,29,27|Poppins
+slideDest|170.8|3159.4|1563.5|536.9|14px|400|21px|29,29,27|Hind Madurai
+itemDest0|185.8|3159.4|492|536.9|14px|400|21px|29,29,27|Hind Madurai
+itemDest2|1229.8|3159.4|492|536.9|14px|400|21px|29,29,27|Hind Madurai
+sqImg0|185.8|3189.4|492|373.9|14px|400|21px|0,0,0|Hind Madurai
+destName0|209.8|3599.8|131.1|30|20px|700|30px|0,0,0|Hind Madurai
+destArrow0|598.8|3587.3|55|55|22px|400|33px|28,61,118|Hind Madurai
+ctaTitle|0|3846.3|1905|60|50px|300|60px|29,29,27|Poppins
+ctaBtn|895.4|3850.3|114.2|52|14px|400|21px|255,255,255|Hind Madurai
+animWorld|0|3947.3|1905|0|14px|400|21px|29,29,27|Hind Madurai
+animImg|0|3947.3|1905|402.8|14px|400|21px|29,29,27|Hind Madurai
+footer|0|3947.3|1905|622.8|14px|400|21px|29,29,27|Hind Madurai
+ftLogo|70.8|4037.3|324.9|55.3|14px|400|21px|29,29,27|Hind Madurai
+social0|170.8|4252.5|55|55|22px|400|33px|29,29,27|Hind Madurai
+social4|422.8|4252.5|55|55|22px|400|33px|29,29,27|Hind Madurai
+ftHead0|567.6|4137.3|273.7|16.8|14px|700|16.8px|29,29,27|Hind Madurai
+ftHead3|1460.6|4137.3|273.7|16.8|14px|700|16.8px|29,29,27|Hind Madurai
+ftLi0|567.6|4100.1|273.7|16.8|14px|400|16.8px|29,29,27|Hind Madurai
+ftList2|1162.9|4100.1|273.7|170.4|14px|400|16.8px|29,29,27|Hind Madurai
+ftInput|1460.6|4200.1|273.7|61|18px|400|27px|29,29,27|Hind Madurai
+ftLabel|1460.6|4276.1|273.7|18|14px|400|18px|29,29,27|Hind Madurai
+ftCert0|170.8|4446.5|220.6|21|14px|400|21px|29,29,27|Hind Madurai
+ftCert1|439.3|4446.5|224.6|21|14px|400|21px|29,29,27|Hind Madurai
+ftPriv|976.5|4346.5|164.8|20|14px|500|16.8px|29,29,27|Hind Madurai
+ftHr|170.8|4443.5|1563.5|1|14px|400|21px|29,29,27|Hind Madurai
+ftCopy|170.8|4500.1|486.3|14.4|12px|400|14.4px|29,29,27|Hind Madurai
+ftCritec|1667.4|4491.5|66.8|31|28px|800|33.6px|0,0,0|Gilroy
