@@ -357,11 +357,26 @@
     });
   }
 
+  /* Sector cards: ao passar o rato num card, os restantes ficam com opacidade .35 (classe "hovered", como no original) */
+  function initCatHover() {
+    var track = $('.slideCats');
+    if (!track) return;
+    track.addEventListener('mouseover', function (e) {
+      var item = e.target.closest && e.target.closest('.catItem');
+      if (!item || !track.contains(item)) return;
+      $$('.catItem', track).forEach(function (c) { c.classList.toggle('hovered', c !== item); });
+    });
+    track.addEventListener('mouseleave', function () {
+      $$('.catItem', track).forEach(function (c) { c.classList.remove('hovered'); });
+    });
+  }
+
   /* ------------------------------------------------------------------ */
   function init() {
     initReveal();
     updateHeader();
     initCarousels();
+    initCatHover();
     initWorld();
     initNewsletter();
     $$('video').forEach(function (v) { var p = v.play && v.play(); if (p && p.catch) p.catch(function () {}); });

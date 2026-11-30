@@ -21,10 +21,10 @@ elements, same thresholds), the "Descubra o mundo" image reveal (0 → 145.5 px 
 ## What still differs
 1. **"critec" credit in the footer** (3 of the misses): the original uses Gilroy, a commercial font I do not have; a fallback is used (70 px vs 66.8 px wide).
 2. **First nav item, 1920 only**: 0.8 px, accumulated from ~0.1 px text-width differences per item (different build of Hind Madurai).
-3. **Icons**: the original uses Font Awesome Pro (Light). Here they are Free/hand-drawn SVGs: same boxes, slightly different strokes.
+3. **Icons**: the original uses Font Awesome Pro (Light/Regular). Here they are Free/hand-drawn SVGs. The arrows, close (×) and search icons were redrawn in a second pass and calibrated numerically against the original glyphs (same ink box, same stroke weight at 22 px, within ~0.2 px); the heart, sliders and phone icons are still approximations.
 4. **Phone page height +1 px**: a side effect of (1).
 5. **Mega menus**: only the first category of each sector is populated (the original fetches the rest from its backend). Layout of the open panel is identical for that one.
-6. **Not pixel-compared**: hover states (copied from the original CSS), the opened mobile menu, and the visuals themselves (images/videos are the original files, so they only
+6. **Not pixel-compared**: hover states (the sector slider fade, 35 % opacity on non-hovered cards with a 300 ms ease-in-out transition, was read from the live site and checked by computed opacity, not by pixels), the opened mobile menu, and the visuals themselves (images/videos are the original files, so they only
    differ if the original changes). Nothing was compared with screenshots of the original (they time out in this setup).
 7. **Forms do nothing**: newsletter and "Liguem-me grátis" validate locally and never send anything.
 8. One deliberate fix: the second banner heading is an `h2` (the original has two `h1`). Invisible.

@@ -37,14 +37,20 @@ else:
 SPRITE = ['<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>']
 for k, (vb, d) in ICONS.items():
     SPRITE.append(f'<symbol id="i-{k}" viewBox="{vb}"><path d="{d}"/></symbol>')
-# ícones de traço fino desenhados à mão (o original usa Font Awesome Pro "light")
+# ícones de traço fino desenhados à mão (o original usa Font Awesome Pro "light"/"regular").
+# Atributos de apresentação diretamente nos elementos: as regras CSS do documento não alcançam o conteúdo de <symbol> dentro de <use>.
+def stroke_icon(id_, vb, body, sw):
+    return (f'<symbol id="i-{id_}" viewBox="{vb}"><g fill="none" stroke="currentColor" stroke-width="{sw}" '
+            f'stroke-linecap="round" stroke-linejoin="round">{body}</g></symbol>')
+# calibrados contra os glifos do original (FA7 Pro: long-arrow / xmark Light, magnifying-glass Regular); viewBox 200x160 = caixa 1.25em x 1em
+VB = "0 0 200 160"
 SPRITE += [
-    '<symbol id="i-arrow-right" viewBox="0 0 24 24"><path class="ln" d="M2.5 12h18.5M15.2 6.2 21 12l-5.8 5.8"/></symbol>',
-    '<symbol id="i-arrow-left" viewBox="0 0 24 24"><path class="ln" d="M21.5 12H3M8.8 6.2 3 12l5.8 5.8"/></symbol>',
-    '<symbol id="i-times" viewBox="0 0 24 24"><path class="ln" d="M5 5l14 14M19 5 5 19"/></symbol>',
-    '<symbol id="i-search" viewBox="0 0 24 24"><circle class="ln" cx="10.2" cy="10.2" r="6.6"/><path class="ln" d="M15.2 15.2 21 21"/></symbol>',
-    '<symbol id="i-sliders" viewBox="0 0 24 24"><path class="ln" d="M3 7h9M16 7h5M3 17h5M12 17h9"/><circle class="ln" cx="14" cy="7" r="2"/><circle class="ln" cx="10" cy="17" r="2"/></symbol>',
-    '<symbol id="i-phone" viewBox="0 0 24 24"><path class="ln" d="M5 3.5h4l1.6 4.2-2.3 1.5a11 11 0 0 0 6.5 6.5l1.5-2.3 4.2 1.6v4a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 3 5.7 2 2 0 0 1 5 3.5Z"/></symbol>',
+    stroke_icon("arrow-right", VB, '<path d="M15 79.5H185M140.5 35 185 79.5 140.5 124"/>', 10),
+    stroke_icon("arrow-left", VB, '<path d="M185 79.5H15M59.5 35 15 79.5 59.5 124"/>', 10),
+    stroke_icon("times", VB, '<path d="M45 25 155 135M45 135 155 25"/>', 10),
+    stroke_icon("search", VB, '<circle cx="84.5" cy="64.5" r="57"/><path d="M124.8 104.8 171.5 151.5"/>', 15),
+    stroke_icon("sliders", "0 0 24 24", '<path d="M3 7h9M16 7h5M3 17h5M12 17h9"/><circle cx="14" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>', 1.3),
+    stroke_icon("phone", "0 0 24 24", '<path d="M5 3.5h4l1.6 4.2-2.3 1.5a11 11 0 0 0 6.5 6.5l1.5-2.3 4.2 1.6v4a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 3 5.7 2 2 0 0 1 5 3.5Z"/>', 1.3),
 ]
 SPRITE.append("</defs></svg>")
 SPRITE = "".join(SPRITE)
