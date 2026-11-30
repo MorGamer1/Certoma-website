@@ -243,16 +243,17 @@
     }
     return -this.W * i;
   };
-  Carousel.prototype.go = function (i, animate) {
-    var o = this.o, self = this;
+  Carousel.prototype.go = function (i, animate, opt) {
+    var o = this.o, self = this, dur = (opt && opt.duration) || o.speed, ease = (opt && opt.easing) || 'ease';
     if (!o.infinite) i = Math.max(0, Math.min(this.max, i));
     this.cur = i;
     this.tx = this.x(i);
-    this.track.style.transition = animate ? 'transform ' + o.speed + 'ms ease' : 'none';
+    this.busyUntil = animate ? Date.now() + dur : 0;
+    this.track.style.transition = animate ? 'transform ' + dur + 'ms ' + ease : 'none';
     this.track.style.transform = 'translate3d(' + this.tx + 'px,0,0)';
     clearTimeout(this.snap);
     if (o.infinite && this.clones && (i >= this.N || i < 0)) {
-      this.snap = setTimeout(function () { self.go(((i % self.N) + self.N) % self.N, false); }, animate ? o.speed : 0);
+      this.snap = setTimeout(function () { self.go(((i % self.N) + self.N) % self.N, false); }, animate ? dur : 0);
     }
     this.update();
   };
@@ -263,7 +264,7 @@
   Carousel.prototype.prev = function () { this.go(this.cur - 1, true); };
   Carousel.prototype.play = function () {
     var self = this; clearInterval(this.timer);
-    this.timer = setInterval(function () { if (!self.paused && !self.dragging && !document.hidden) self.next(); }, this.o.autoplaySpeed);
+    this.timer = setInterval(function () { if (!self.paused && !self.dragging && !document.hidden && Date.now() >= (self.busyUntil || 0)) self.next(); }, this.o.autoplaySpeed);
   };
   Carousel.prototype.pause = function () { this.paused = true; };
   Carousel.prototype.resume = function () { this.paused = false; };
@@ -273,26 +274,73 @@
       this.el.addEventListener('mouseenter', function () { self.pause(); });
       this.el.addEventListener('mouseleave', function () { self.resume(); });
     }
+    /* Arrastar: acompanha o dedo/rato, e ao largar usa a velocidade (inércia) para deslizar mais longe,
+     * em vez de depender só da distância. Se se agarra o carrossel a meio de uma animação, parte da posição
+     * visual real (sem saltos) e o salto do "loop infinito" é normalizado sem se notar. */
+    function visualTx() {
+      var m = getComputedStyle(self.track).transform;
+      if (!m || m === 'none') return self.tx;
+      try { return new DOMMatrixReadOnly(m).m41; } catch (_) { return self.tx; }
+    }
+    function bounds() {      // limites de translação para nunca mostrar a pista vazia (clones esgotados)
+      var cs = getComputedStyle(list), padL = parseFloat(cs.paddingLeft) || 0;
+      var outer = list.clientWidth, trackW = parseFloat(self.track.style.width) || self.track.scrollWidth;
+      return { max: -padL, min: outer - padL - trackW };
+    }
     list.addEventListener('pointerdown', function (e) {
       if (e.pointerType === 'mouse' && e.button !== 0) return;
-      d = { x: e.clientX, id: e.pointerId, dx: 0, moved: false, tx: self.tx };
+      var vis = visualTx(), interrupted = Math.abs(vis - self.tx) > 1;
+      clearTimeout(self.snap);
+      if (self.o.infinite && self.clones) {   // posição lógica fora de 0..N-1 → equivalente dentro do intervalo
+        var p = (self.x(0) - vis) / self.W, k = p >= self.N ? -Math.floor(p / self.N) : (p < 0 ? Math.ceil(-p / self.N) : 0);
+        if (k) { vis += -k * self.N * self.W; self.cur += k * self.N; }
+      }
+      self.track.style.transition = 'none';
+      self.track.style.transform = 'translate3d(' + vis + 'px,0,0)';
+      self.tx = self.x(self.cur);
+      d = { x: e.clientX, id: e.pointerId, dx: 0, moved: false, tx: vis, interrupted: interrupted, cur: self.cur, s: [{ t: e.timeStamp, x: e.clientX }] };
     });
     list.addEventListener('pointermove', function (e) {
       if (!d) return;
       d.dx = e.clientX - d.x;
+      d.s.push({ t: e.timeStamp, x: e.clientX });
+      while (d.s.length > 2 && e.timeStamp - d.s[0].t > 100) d.s.shift();
       if (!d.moved && Math.abs(d.dx) > 6) { d.moved = true; self.dragging = true; list.classList.add('dragging'); try { list.setPointerCapture(d.id); } catch (_) {} }
-      if (d.moved) { self.track.style.transition = 'none'; self.track.style.transform = 'translate3d(' + (d.tx + d.dx) + 'px,0,0)'; }
+      if (d.moved) {
+        var b = bounds(), tx = d.tx + d.dx;
+        if (self.o.infinite) tx = Math.max(b.min, Math.min(b.max, tx));
+        else { var lo = self.x(self.max), hi = self.x(0); tx = tx > hi ? hi + (tx - hi) * 0.35 : (tx < lo ? lo + (tx - lo) * 0.35 : tx); }  // resistência nos extremos
+        d.now = tx;
+        self.track.style.transition = 'none';
+        self.track.style.transform = 'translate3d(' + tx + 'px,0,0)';
+      }
     });
-    function end() {
+    function end(e) {
       if (!d) return;
-      var moved = d.moved, dx = d.dx; d = null; self.dragging = false; list.classList.remove('dragging');
-      if (!moved) return;
-      var n = Math.round(-dx / self.W);
-      if (n === 0 && Math.abs(dx) > 40) n = dx < 0 ? 1 : -1;
-      self.go(self.cur + n, true);
+      var st = d; d = null; self.dragging = false; list.classList.remove('dragging');
+      if (!st.moved) { if (st.interrupted) self.go(self.cur, true); return; }
+      self.justDragged = true; setTimeout(function () { self.justDragged = false; }, 0);
+      // velocidade (px/ms) nos últimos ~100 ms; se parou antes de largar, não há inércia
+      var s = st.s, last = s[s.length - 1], first = s[0], v = 0;
+      if (e && e.timeStamp - last.t < 80 && last.t > first.t) v = (last.x - first.x) / (last.t - first.t);
+      v = Math.max(-4, Math.min(4, v));
+      var tx = st.now != null ? st.now : st.tx, W = self.W, x0 = self.x(0);
+      var pNow = (x0 - tx) / W, start = Math.round((x0 - st.tx) / W);
+      var proj = (x0 - (tx + v * 300)) / W;                  // para onde chegaria com inércia (300 ms de deslize)
+      var target = Math.round(proj);
+      var dir = st.dx < 0 ? 1 : -1, fast = Math.abs(v) > 0.25 || Math.abs(st.dx) > 40;
+      if (fast && (target - start) * dir <= 0) target = start + dir;     // um toque rápido avança sempre pelo menos 1
+      var cap = 4; target = Math.max(start - cap, Math.min(start + cap, target));
+      if (self.o.infinite) {
+        var b = bounds(); target = Math.max(Math.ceil((x0 - b.max) / W), Math.min(Math.floor((x0 - b.min) / W), target));
+      }
+      var dist = Math.abs(target - pNow);
+      self.lastDrag = { v: v, dx: st.dx, from: start, to: target };
+      self.go(target, true, { duration: Math.round(Math.min(950, 360 + dist * 170)), easing: 'cubic-bezier(.22,.61,.36,1)' });
     }
     list.addEventListener('pointerup', end);
     list.addEventListener('pointercancel', end);
+    list.addEventListener('click', function (e) { if (self.justDragged) { e.preventDefault(); e.stopPropagation(); } }, true);
     var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { self.layout(); }, 120); });
     $$('a,img', list).forEach(function (n) { n.setAttribute('draggable', 'false'); });
   };

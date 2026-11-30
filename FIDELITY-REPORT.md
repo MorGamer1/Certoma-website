@@ -28,6 +28,7 @@ elements, same thresholds), the "Descubra o mundo" image reveal (0 → 145.5 px 
    differ if the original changes). Nothing was compared with screenshots of the original (they time out in this setup).
 7. **Forms do nothing**: newsletter and "Liguem-me grátis" validate locally and never send anything.
 8. One deliberate fix: the second banner heading is an `h2` (the original has two `h1`). Invisible.
+9. **Drag/swipe on the sliders is smoother than Slick's**: releasing uses the drag velocity (inertia) so a fast flick glides 1–4 slides instead of snapping back; grabbing a slider mid-animation continues from its real position. Slick has no inertia, so this is a deliberate improvement, not a copy. Autoplay, arrows and layout are unchanged.
 
 ## Quirks of the original that are reproduced on purpose
 - Footer certificate images and the electric-vehicle badge point to `/images/...` files that fail on the live site (redirect loop), so they never show.
