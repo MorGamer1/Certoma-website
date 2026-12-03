@@ -6,9 +6,9 @@
   "type": "module",
   "scripts": {
     "predev": "node scripts/init-env.mjs",
-    "dev": "cross-env NODE_OPTIONS=--no-deprecation next dev",
+    "dev": "cross-env NODE_OPTIONS=--no-deprecation next dev -H 127.0.0.1",
     "build": "cross-env NODE_OPTIONS=\"--no-deprecation --max-old-space-size=4096\" next build",
-    "start": "cross-env NODE_OPTIONS=--no-deprecation next start",
+    "start": "cross-env NODE_OPTIONS=--no-deprecation next start -H 127.0.0.1",
     "seed": "node scripts/init-env.mjs && cross-env NODE_OPTIONS=--no-deprecation payload run src/seed/index.ts",
     "reset": "node scripts/reset.mjs",
     "generate:types": "cross-env NODE_OPTIONS=--no-deprecation payload generate:types",

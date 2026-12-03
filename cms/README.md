@@ -24,6 +24,22 @@ O primeiro arranque do `dev` demora um pouco porque compila cada ecrã na primei
 Outros comandos: `npm run reset` apaga a base de dados e os ficheiros enviados (depois `npm run seed` outra vez),
 `npm run typecheck` verifica o TypeScript, `npm run generate:types` atualiza `src/payload-types.ts` depois de mudares campos.
 
+## Sem direitos de administrador (Windows)
+
+O projeto não instala nada no sistema (tudo fica na pasta `cms/`), por isso o único passo que costuma pedir administrador é o instalador do Node.js. Dá para o evitar:
+
+1. Abre o **Prompt de Comando** (`cmd`) e escreve `node -v`. Se mostrar `v22.23.5` ou mais recente, salta para "Arrancar".
+2. Senão, em [nodejs.org/en/download](https://nodejs.org/en/download) escolhe **Windows Binary (.zip)** (64 bits, versão 22 LTS), em vez do instalador, e extrai para uma pasta tua, por exemplo `C:\Users\o-teu-nome\node`.
+3. Em cada janela do `cmd`, antes de começar: `set PATH=C:\Users\o-teu-nome\node;%PATH%` e confirma com `node -v` e `npm -v`. (Para ficar permanente sem admin: "Editar as variáveis de ambiente da conta" e acrescenta a pasta ao `Path` do utilizador.)
+4. Depois é o normal: `npm install`, `npm run seed`, `npm run dev`.
+
+Notas:
+
+- Usa o `cmd` e não o PowerShell: o PowerShell pode bloquear o `npm` ("a execução de scripts está desativada"). Se preferires o PowerShell, `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` não precisa de admin.
+- O servidor só escuta em `127.0.0.1`, ou seja, só o teu computador o abre. Por isso a firewall do Windows não deve pedir autorização.
+- As partes nativas (`sharp`, `libsql`, compilador do Next) vêm pré-compiladas pelo npm, por isso não deve ser preciso instalar compiladores. Não testei em Windows.
+- Se for um PC gerido pela empresa, o antivírus, o AppLocker ou o proxy podem bloquear o `node.exe` ou o `npm install`. Nesse caso, corre noutra máquina (por exemplo o teu servidor) e abre o endereço no browser.
+
 ## O que já existe
 
 | Menu do admin | O que é |
