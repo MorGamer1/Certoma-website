@@ -351,6 +351,19 @@ export interface Category {
    */
   image?: (number | null) | Media;
   /**
+   * Só nos setores: título mostrado por cima dos produtos no menu grande do site.
+   */
+  menuListTitle?: string | null;
+  /**
+   * Só nos setores: botões de filtro do menu grande ("TUDO" é acrescentado automaticamente). Têm de coincidir com a "Etiqueta de filtro" dos produtos.
+   */
+  menuFilters?:
+    | {
+        label: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
    * Temporário, para importar o ficheiro depois.
    */
   legacyImageUrl?: string | null;
@@ -377,6 +390,10 @@ export interface Product {
    * Mantém o endereço /produtos/{id}/{slug}. Para produtos novos, deixa vazio.
    */
   legacyId?: number | null;
+  /**
+   * Ordem dentro do setor (menor primeiro).
+   */
+  order?: number | null;
   featured?: boolean | null;
   electric?: boolean | null;
   h2?: boolean | null;
@@ -768,6 +785,7 @@ export interface PagesSelect<T extends boolean = true> {
 export interface ProductsSelect<T extends boolean = true> {
   slug?: T;
   legacyId?: T;
+  order?: T;
   featured?: T;
   electric?: T;
   h2?: T;
@@ -832,6 +850,13 @@ export interface CategoriesSelect<T extends boolean = true> {
   parent?: T;
   description?: T;
   image?: T;
+  menuListTitle?: T;
+  menuFilters?:
+    | T
+    | {
+        label?: T;
+        id?: T;
+      };
   legacyImageUrl?: T;
   order?: T;
   featured?: T;

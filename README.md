@@ -12,7 +12,7 @@ hot-linked from certoma.pt (nothing is copied). Fonts are bundled locally.
 - `assets/css/home.css` – styles (same class names as the original, so the same measurement script runs on both)
 - `assets/js/home.js` – vanilla JS: header state, mega menu / side menu / search panels, carousels (replaces Slick), scroll reveal (replaces AOS), "Descubra o mundo" image reveal
 - `assets/fonts/` – Poppins and Hind Madurai (SIL OFL 1.1, via Fontsource)
-- `build.py` – generates `index.html` from data (sectors, categories, products, highlights). `python3 build.py`
+- `build.py` – generates `index.html` from data (sectors, categories, products, highlights). `python3 build.py` uses the built-in data; `python3 build.py --cms http://127.0.0.1:3000` reads the same data from the local CMS in `cms/` (branch `experiment/cms`)
 - `verify/` – the measurement/comparison scripts and the measurements of the original (reference only; paths are hard-coded to the author's machine)
 - `FIDELITY-REPORT.md` – what matches and what does not
 

@@ -69,7 +69,27 @@ http://localhost:3000/api/categories?where[parent][exists]=false
 http://localhost:3000/api/globals/site-settings
 ```
 
-É daqui que a página inicial estática vai ler os dados no passo seguinte.
+É daqui que a página inicial estática lê os dados (ver a secção seguinte).
+
+## Ligar o site ao CMS
+
+Com o CMS a correr (`npm run dev`), noutro terminal, na pasta de cima (a do `build.py`):
+
+```
+python3 build.py --cms http://127.0.0.1:3000 --out index-cms.html
+```
+
+Abre `index-cms.html` no browser: é a mesma página inicial, mas feita com o que está no CMS. Sem `--cms`, o `build.py` continua a usar os dados fixos de sempre.
+
+O que vem do CMS:
+
+- **Blocos da página "Início"**, pela ordem do CMS: banners com vídeo, slider de setores, destaques, "Descubra o nosso mundo". Mudar a ordem, mudar textos, acrescentar um banner novo ou tirar um bloco reflete-se logo na página.
+- **Setores, subcategorias e produtos** dos menus grandes (nome, frase curta, imagem, etiqueta de filtro, 100% elétrico, ordem), com os filtros e o título da lista definidos em cada setor ("Título da lista no menu" e "Filtros no menu").
+- **Imagens e vídeos**: se o campo "Ficheiros" estiver preenchido usa o ficheiro enviado (servido pelo CMS); senão usa o endereço do site antigo (`legacy…Url`).
+
+Ainda é fixo no `build.py`: rodapé, menu lateral ("Sobre nós", "Notícias"…), logótipos e o botão do telefone. Blocos que o CMS já tem mas a página ainda não desenha ("cta", "texto e imagem") são ignorados com um aviso.
+
+Para confirmar que o CMS e os dados fixos dão a mesma página: `python3 verify/cmsparity.py` (com o CMS ligado e com o seed feito).
 
 ## Mexer na estrutura
 
@@ -97,7 +117,7 @@ Para produção com Postgres são precisas migrações (`npm run payload migrate
 
 ## O que ainda não existe
 
-- Ligar o `build.py` (ou o Astro) a estes dados, para gerar a página inicial a partir do CMS.
+- Ligar o rodapé e o menu lateral ao CMS (a home e os menus de produtos já estão ligados), as páginas que não são a inicial, e depois passar o `build.py` para Astro.
 - Guardar na pasta "Ficheiros" as imagens e vídeos que hoje estão em URLs do site antigo (campos `legacy…Url`).
 - Formulários do site a gravar em Pedidos, com envio de email primeiro.
 - O botão "Pré-visualizar" (precisa da variável `PREVIEW_URL` com o endereço do site local).

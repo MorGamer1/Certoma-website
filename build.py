@@ -1,11 +1,17 @@
 #!/usr/bin/env python3
-"""Gera index.html (página inicial da Certoma) a partir dos dados medidos no site.
+"""Gera index.html (página inicial da Certoma).
 
-Uso:  python3 build.py
+Uso:
+  python3 build.py                              # dados fixos (os medidos no site original)
+  python3 build.py --cms http://127.0.0.1:3000  # dados vindos do CMS local (cms/)
+Opções: --out ficheiro.html   --locale pt   --media-base URL
+
+Com --cms, a página lê do CMS: os blocos da página "inicio" (pela ordem do CMS), os setores, as
+categorias e os produtos (menus grandes, slider, destaques). O resto (rodapé, menu lateral) ainda é fixo.
 Os ícones vêm do Font Awesome Free (CC BY 4.0) e são lidos de node_modules
 se existirem; caso contrário usa o ficheiro assets/icons-cache.json.
 """
-import json, os, re, html
+import argparse, json, os, re, html, sys, urllib.parse, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 BASE = "https://www.certoma.pt"
@@ -136,12 +142,29 @@ DESTAQUES = [
      "duasmeninaselegantesemumcampoensolaradocomcaes_65c51b0a3e698.jpg", False),
 ]
 
+# imagens como URL completa (o CMS devolve URLs, não nomes de ficheiro)
+SECTORS = [(sid, n, c, t, f, [[h, pn, sub, FILES + img, flt, ele] for h, pn, sub, img, flt, ele in items])
+           for sid, n, c, t, f, items in SECTORS]
+SECTOR_IMG = {k: FILES + v for k, v in SECTOR_IMG.items()}
+DESTAQUES = [(h, n, FILES + c, FILES + hv, el) for h, n, c, hv, el in DESTAQUES]
+
+# a página inicial é uma lista de blocos (a mesma forma que o CMS entrega)
+BLOCKS = [
+    {"type": "videoBanner", "video": FILES + "DSCF6037_3_6af4b2aeee601.mp4", "eyebrow": "INTELIGÊNCIA ARTIFICIAL INTEGRADA",
+     "heading": "LAVADORA AUTÓNOMA", "emphasis": "RILEY ROBOT", "button_label": "Saiba Mais", "button_link": "/produtos/183/riley-robot"},
+    {"type": "videoBanner", "video": FILES + "Sequencia_01_10_6af5aff952c60.mp4", "eyebrow": "1986 - 2026",
+     "heading": "A QUALIDADE APROXIMA-NOS\nHÁ 40 ANOS", "emphasis": "", "button_label": "Saiba Mais", "button_link": "/sobre-nos"},
+    {"type": "categorySlider", "cards": [{"id": sid, "name": n, "image": SECTOR_IMG[sid]} for sid, n, *_ in SECTORS]},
+    {"type": "featuredProducts", "title": "Destaques", "counter_total": 4, "items": DESTAQUES},
+    {"type": "discover", "title": "Descubra o nosso mundo", "button_label": "Saiba Mais", "button_link": "/sobre-nos",
+     "image": FILES + "DescubraMundoCertoma_6475f6f9537c6.jpg", "width": 1920, "height": 406},
+]
+
 e = html.escape
 
 # ---------------------------------------------------------------- cabeçalho
 def mega_menu(sec):
     sid, name, cats, title, filters, items = sec
-    first_cat = cats[0][0]
     out = []
     out.append(f'<div class="menuProductContent" id="menuProduct-{sid}"><div class="menuProductLeft">')
     out.append(f'<div class="menuProductClose closeBtn" data-action="close-product" role="button" aria-label="Fechar">{ico("times")}</div>')
@@ -164,7 +187,7 @@ def mega_menu(sec):
     for href, pname, sub, img, flt, ele in items:
         out.append(f'<div class="col-12 col-md-4 productMenuOff" data-filter="{e(flt)}"><div class="spacer30"></div>'
                    f'<a href="{BASE}/produtos/{href}" class="productMenuItem"><div class="position-relative"><div class="menuProductImg">'
-                   f'<img data-src="{FILES}{img}" alt="{e(pname)}"></div>'
+                   f'<img data-src="{img}" alt="{e(pname)}"></div>'
                    + (f'<img src="{BASE}/images/eletric.svg" class="eletricIcon m-3 m-lg-4" alt="">' if ele else '')
                    + '</div>'
                    '<div class="d-flex justify-content-between br-t mt-3 pt-3"><div class="me-2 productMenuName">'
@@ -267,52 +290,85 @@ def socials(menu=False):
     return "".join(out)
 
 # ---------------------------------------------------------------- secções
-def banner(video, label, h_tag, h_style, h_html, url):
+def link(u):
+    """Ligações do CMS começam por "/" (relativas ao site); as completas ficam como estão."""
+    u = (u or "").strip()
+    return BASE + u if u.startswith("/") else (u or "#")
+
+def banner(b, first):
+    """Banner com vídeo. O primeiro da página é o <h1>; "emphasis" vai numa linha própria, a negrito."""
+    lines = [e(l.strip()) for l in (b.get("heading") or "").splitlines() if l.strip()]
+    h_html = "<br> ".join(lines)
+    h_style = "font-family:poppins;font-size:52px"
+    if b.get("emphasis"):
+        h_html += ' <br><strong style="font-weight:900">' + e(b["emphasis"]) + "</strong>"
+        h_style += ";font-weight:100;"
+    h_tag = "h1" if first else "h2"
     return (f'<section><div class="position-relative"><div class="videoBanner"><video width="100%" height="100vh" autobuffer autoplay loop muted playsinline>'
-            f'<source src="{BASE}/storage/files/original/{video}" type="video/mp4"></video></div>'
+            f'<source src="{e(b.get("video") or "")}" type="video/mp4"></video></div>'
             '<div class="container-fluid videoBannerContent"><div class="row justify-content-center"><div class="col-12 col-xxl-10">'
-            f'<div class="bold c-white" data-aos="fade-up">{label}</div><div class="spacer15 xs-spacer0"></div>'
+            f'<div class="bold c-white" data-aos="fade-up">{e(b.get("eyebrow") or "")}</div><div class="spacer15 xs-spacer0"></div>'
             f'<div class="c-white" data-aos="fade-up" data-aos-delay="100"><{h_tag} style="{h_style}">{h_html}</{h_tag}></div>'
-            f'<div class="spacer30 xs-spacer15"></div><a href="{url}" class="btnBlue btnLarge d-inline-block" data-aos="fade-up" data-aos-delay="200">Saiba Mais</a>'
+            f'<div class="spacer30 xs-spacer15"></div><a href="{e(link(b.get("button_link")))}" class="btnBlue btnLarge d-inline-block" data-aos="fade-up" data-aos-delay="200">{e(b.get("button_label") or "Saiba Mais")}</a>'
             '</div></div></div></div></section>')
 
-def sectors_section():
+def sectors_section(b):
     strip_n = 10
     out = ['<section><div class="spacer90 md-spacer30"></div><div class="slideCats" id="slideCats">']
-    for sid, name, *_ in SECTORS:
+    for c in b["cards"]:
+        name = c["name"]
         strips = "".join(f'<div class="scrolling">{(e(name) + "&emsp;") * 3}</div>' for _ in range(strip_n))
-        out.append(f'<div class="catSlide"><div class="catItem" data-cat="{sid}">'
-                   f'<img src="{FILES}{SECTOR_IMG[sid]}" class="w-100" width="400" height="530" alt="{e(name)}">'
+        out.append(f'<div class="catSlide"><div class="catItem" data-cat="{c["id"]}">'
+                   f'<img src="{e(c["image"])}" class="w-100" width="400" height="530" alt="{e(name)}">'
                    f'<div class="textCat" aria-hidden="true">{strips}</div>'
                    f'<div class="catSlideText"><span>{e(name)}</span><div class="arrowCatSlide">{ico("arrow-right")}</div></div></div></div>')
     out.append('</div></section>')
     return "".join(out)
 
-def destaques_section():
+def destaques_section(b):
     out = ['<section><div class="container-fluid"><div class="row justify-content-center"><div class="col-12 col-xxl-10">'
-           '<div class="spacer30"></div><div class="t50 poppins light text-center text-uppercase" data-aos="fade-up">Destaques</div><div class="spacer30"></div>'
+           f'<div class="spacer30"></div><div class="t50 poppins light text-center text-uppercase" data-aos="fade-up">{e(b.get("title") or "")}</div><div class="spacer30"></div>'
            '<div class="slideDestaque" id="slideDestaque" data-aos="fade-up" data-aos-delay="200">']
-    for href, name, img, hover, ele in DESTAQUES:
+    for href, name, img, hover, ele in b["items"]:
         out.append('<div class="itemDestaque"><div class="spacer30"></div><div class="bg-lightGray">'
                    f'<a href="{BASE}/produtos/{href}" class="productMenuItem" style="height:100%;display:flow-root">'
                    '<div class="position-relative"><div class="squareImg">'
-                   f'<img src="{FILES}{img}" class="prodImg imgProdDefault" alt="{e(name)}"><img src="{FILES}{hover}" class="prodImg imgProdHover" alt="">'
+                   f'<img src="{e(img)}" class="prodImg imgProdDefault" alt="{e(name)}"><img src="{e(hover)}" class="prodImg imgProdHover" alt="">'
                    '</div>' + (f'<img src="{BASE}/images/eletric.svg" class="eletricIcon m-3 m-lg-4" alt="">' if ele else '') + '</div>'
                    '<div class="d-flex justify-content-between align-items-center m-3 m-lg-4">'
                    f'<div class="t20 bold text-uppercase me-2">{e(name)}</div><div class="arrowProductDestaque">{ico("arrow-right")}</div></div></a></div>'
                    '<div class="spacer30"></div></div>')
     out.append('</div>'
                f'<div class="arrowsMobile"><div class="leftMobile leftDestaque" role="button" aria-label="Anterior">{ico("arrow-left")}</div>'
-               '<div class="countMobile"><span class="c-blue destaqueCount">1</span><span class="c-gray">/4</span></div>'
+               f'<div class="countMobile"><span class="c-blue destaqueCount">1</span><span class="c-gray">/{b["counter_total"]}</span></div>'
                f'<div class="rightMobile rightDestaque" role="button" aria-label="Seguinte">{ico("arrow-right")}</div></div>'
                '<div class="spacer90"></div></div></div></div></section>')
     return "".join(out)
 
-def world_section():
-    return ('<section><div class="spacer60"></div><div class="text-center"><div class="t50 poppins text-uppercase light" data-aos="fade-up">Descubra o nosso mundo</div>'
+def world_section(b):
+    return ('<section><div class="spacer60"></div><div class="text-center">'
+            f'<div class="t50 poppins text-uppercase light" data-aos="fade-up">{e(b.get("title") or "")}</div>'
             '<div class="spacer60"></div>'
-            f'<a href="{BASE}/sobre-nos" class="btnBlue" data-aos="fade-up" data-aos-delay="200">Saiba Mais</a></div><div class="spacer60"></div>'
-            f'<div class="animateWorld"><img src="{FILES}DescubraMundoCertoma_6475f6f9537c6.jpg" id="animateWordImg" width="1920" height="406" alt=""></div></section>')
+            f'<a href="{e(link(b.get("button_link")))}" class="btnBlue" data-aos="fade-up" data-aos-delay="200">{e(b.get("button_label") or "Saiba Mais")}</a></div><div class="spacer60"></div>'
+            f'<div class="animateWorld"><img src="{e(b.get("image") or "")}" id="animateWordImg" width="{b.get("width") or 1920}" height="{b.get("height") or 406}" alt=""></div></section>')
+
+def render_blocks(blocks):
+    """Um bloco do CMS -> uma secção da página, pela ordem recebida."""
+    out, first_banner = [], True
+    for b in blocks:
+        t = b["type"]
+        if t == "videoBanner":
+            out.append(banner(b, first_banner)); first_banner = False
+        elif t == "categorySlider":
+            out.append(sectors_section(b))
+        elif t == "featuredProducts":
+            out.append(destaques_section(b))
+        elif t == "discover":
+            out.append(world_section(b))
+        else:   # blocos que o CMS já tem mas o front-end ainda não desenha (cta, textImage...)
+            print(f"aviso: o bloco '{t}' ainda não tem desenho no front-end; foi ignorado", file=sys.stderr)
+            out.append(f"<!-- bloco '{t}' sem desenho no front-end -->")
+    return "\n".join(out)
 
 # ---------------------------------------------------------------- rodapé
 def footer():
@@ -373,6 +429,103 @@ def chat_widget():
             f'<div class="closeBtn ms-auto" data-action="close-chat" role="button" tabindex="0" aria-label="Fechar">{ico("times")}</div>'
             '</div></div>')
 
+# ---------------------------------------------------------------- dados do CMS
+def cms_get(base, path, **params):
+    url = base.rstrip("/") + path + "?" + urllib.parse.urlencode(params)
+    loopback = urllib.parse.urlparse(url).hostname in ("127.0.0.1", "localhost", "::1")
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({})) if loopback else urllib.request.build_opener()
+    try:
+        with opener.open(urllib.request.Request(url, headers={"Accept": "application/json"}), timeout=30) as r:
+            return json.load(r)
+    except Exception as ex:
+        sys.exit(f"Não consegui ler o CMS em {url}\n  {ex}\n  (o CMS está ligado? corre 'npm run dev' na pasta cms/)")
+
+def ref_id(x):
+    """Uma relação vem como número/texto (profundidade 0) ou como documento (profundidade 1)."""
+    return x.get("id") if isinstance(x, dict) else x
+
+def load_cms(cms, locale, media_base):
+    """Lê categorias, produtos e a página "inicio" do CMS e devolve (SECTORS, BLOCKS) na forma que o resto do script usa."""
+    q = dict(locale=locale, limit=1000, depth=1)
+    cats = cms_get(cms, "/api/categories", sort="order", **q)["docs"]
+    prods = cms_get(cms, "/api/products", sort="order", **q)["docs"]
+    pages = cms_get(cms, "/api/pages", **{"where[slug][equals]": "inicio"}, **q)["docs"]
+    if not pages:
+        sys.exit("O CMS não tem a página 'inicio' publicada (corre 'npm run seed' na pasta cms/).")
+
+    def media(m, legacy=""):
+        if isinstance(m, dict) and m.get("url"):
+            u = m["url"]
+            return u if u.startswith("http") else media_base.rstrip("/") + u
+        return legacy or ""
+
+    def dom_id(c):          # o front-end usa estes valores em ids de HTML e em data-*; a 1.ª escolha é o ID do site antigo
+        return c.get("legacyId") or f"n{c['id']}"
+
+    by_id = {c["id"]: c for c in cats}
+    sectors_docs = [c for c in cats if not c.get("parent")]
+    children = {}
+    for c in cats:
+        if c.get("parent"):
+            children.setdefault(ref_id(c["parent"]), []).append(c)
+
+    def product_row(p):
+        href = f'{p.get("legacyId") or p["id"]}/{p["slug"]}'
+        return [href, p["name"], p.get("shortText") or "", media(p.get("cover"), p.get("legacyCoverUrl")),
+                p.get("filterLabel") or "", 1 if p.get("electric") else 0]
+
+    sectors = []
+    for sec in sectors_docs:
+        kids = children.get(sec["id"], [])
+        ids = {sec["id"]} | {k["id"] for k in kids}
+        items = [product_row(p) for p in prods if ids & {ref_id(x) for x in (p.get("categories") or [])}]
+        title = sec.get("menuListTitle") or (kids[0]["name"] if kids else sec["name"])
+        filters = ["TUDO"] + [f["label"] for f in (sec.get("menuFilters") or [])]
+        sectors.append((dom_id(sec), sec["name"], [(dom_id(k), k["name"]) for k in kids], title, filters, items))
+
+    prod_by_id = {p["id"]: p for p in prods}
+    blocks = []
+    for b in pages[0].get("blocks") or []:
+        t = b.get("blockType")
+        if t == "videoBanner":
+            blocks.append({"type": t, "video": media(b.get("video"), b.get("videoUrl")), "eyebrow": b.get("eyebrow") or "",
+                           "heading": b.get("heading") or "", "emphasis": b.get("emphasis") or "",
+                           "button_label": b.get("buttonLabel") or "Saiba Mais", "button_link": b.get("buttonLink") or ""})
+        elif t == "categorySlider":
+            cards = []
+            for r in b.get("categories") or []:
+                c = by_id.get(ref_id(r))
+                if c:
+                    cards.append({"id": dom_id(c), "name": c["name"], "image": media(c.get("image"), c.get("legacyImageUrl"))})
+            blocks.append({"type": t, "cards": cards})
+        elif t == "featuredProducts":
+            refs = [ref_id(r) for r in (b.get("products") or [])]
+            chosen = [prod_by_id[i] for i in refs if i in prod_by_id] if refs else [p for p in prods if p.get("featured")]
+            items = []
+            for p in chosen:
+                cover = media(p.get("cover"), p.get("legacyCoverUrl"))
+                items.append((f'{p.get("legacyId") or p["id"]}/{p["slug"]}', p["name"], cover,
+                              media(p.get("hoverImage"), p.get("legacyHoverUrl")) or cover, bool(p.get("electric"))))
+            blocks.append({"type": t, "title": b.get("title") or "", "counter_total": len(items), "items": items})
+        elif t == "discover":
+            img = b.get("image")
+            blocks.append({"type": t, "title": b.get("title") or "", "button_label": b.get("buttonLabel") or "Saiba Mais",
+                           "button_link": b.get("buttonLink") or "", "image": media(img, b.get("legacyImageUrl")),
+                           "width": img.get("width") if isinstance(img, dict) else None,
+                           "height": img.get("height") if isinstance(img, dict) else None})
+        else:
+            blocks.append({"type": t})
+    return sectors, blocks
+
+ap = argparse.ArgumentParser(description="Gera index.html (página inicial da Certoma).")
+ap.add_argument("--cms", help="endereço do CMS (ex.: http://127.0.0.1:3000); sem isto usa os dados fixos")
+ap.add_argument("--locale", default="pt")
+ap.add_argument("--media-base", help="onde estão os ficheiros do CMS (por omissão, o próprio endereço do CMS)")
+ap.add_argument("--out", default=os.path.join(HERE, "index.html"))
+ARGS = ap.parse_args()
+if ARGS.cms:
+    SECTORS, BLOCKS = load_cms(ARGS.cms, ARGS.locale, ARGS.media_base or ARGS.cms)
+
 # ---------------------------------------------------------------- página
 PAGE = f'''<!DOCTYPE html>
 <html lang="pt">
@@ -387,11 +540,7 @@ PAGE = f'''<!DOCTYPE html>
 <body>
 {SPRITE}
 {header()}
-{banner("DSCF6037_3_6af4b2aeee601.mp4", "INTELIGÊNCIA ARTIFICIAL INTEGRADA", "h1", "font-family:poppins;font-size:52px;font-weight:100;", 'LAVADORA AUTÓNOMA <br><strong style="font-weight:900">RILEY ROBOT</strong>', BASE + "/produtos/183/riley-robot")}
-{banner("Sequencia_01_10_6af5aff952c60.mp4", "1986 - 2026", "h2", "font-family:poppins;font-size:52px", "A QUALIDADE APROXIMA-NOS<br> HÁ 40 ANOS", BASE + "/sobre-nos")}
-{sectors_section()}
-{destaques_section()}
-{world_section()}
+{render_blocks(BLOCKS)}
 {footer()}
 {chat_widget()}
 <loader aria-hidden="true"><div class="loader"></div></loader>
@@ -400,5 +549,5 @@ PAGE = f'''<!DOCTYPE html>
 </html>
 '''
 
-open(os.path.join(HERE, "index.html"), "w", encoding="utf-8").write(PAGE)
-print("index.html escrito:", len(PAGE), "bytes")
+open(ARGS.out, "w", encoding="utf-8").write(PAGE)
+print(ARGS.out, "escrito:", len(PAGE), "bytes", "(CMS: " + ARGS.cms + ")" if ARGS.cms else "(dados fixos)")

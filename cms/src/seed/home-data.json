@@ -156,6 +156,13 @@
      "filterLabel": "4/5 m3",
      "electric": false
     }
+   ],
+   "menuListTitle": "Varredoras",
+   "menuFilters": [
+    "4/5 m3",
+    "1 m3",
+    "6 m3",
+    "2 m3"
    ]
   },
   {
@@ -249,6 +256,12 @@
      "filterLabel": "GRANDE PORTE",
      "electric": false
     }
+   ],
+   "menuListTitle": "GRANDE PORTE",
+   "menuFilters": [
+    "GRANDE PORTE",
+    "MÉDIO PORTE",
+    "PEQUENO PORTE"
    ]
   },
   {
@@ -346,6 +359,12 @@
      "filterLabel": "",
      "electric": false
     }
+   ],
+   "menuListTitle": "NOREMAT",
+   "menuFilters": [
+    "NOREMAT",
+    "VANDAELE",
+    "MULAG"
    ]
   },
   {
@@ -415,6 +434,10 @@
      "filterLabel": "",
      "electric": false
     }
+   ],
+   "menuListTitle": "BEACHTECH",
+   "menuFilters": [
+    "BEACHTECH"
    ]
   },
   {
@@ -520,6 +543,11 @@
      "filterLabel": "CONDUTOR SENTADO",
      "electric": false
     }
+   ],
+   "menuListTitle": "LAVADORAS",
+   "menuFilters": [
+    "CONDUTOR APEADO",
+    "CONDUTOR SENTADO"
    ]
   }
  ],

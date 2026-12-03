@@ -12,7 +12,7 @@ import config from '../payload.config'
 import { slugify } from '../lib/slugify'
 
 type Data = Record<string, unknown>
-type Sector = { legacyId: number; name: string; image: string; categories: { legacyId: number; name: string }[]; products: Prod[] }
+type Sector = { legacyId: number; name: string; image: string; menuListTitle: string; menuFilters: string[]; categories: { legacyId: number; name: string }[]; products: Prod[] }
 type Prod = { path: string; name: string; shortText: string; cover: string; filterLabel: string; electric: boolean }
 type Featured = { path: string; name: string; cover: string; hover: string; electric: boolean }
 
@@ -64,6 +64,8 @@ async function main() {
       name: s.name,
       slug: await uniqueSlug(payload, 'categories', slugify(s.name), s.legacyId),
       legacyImageUrl: FILES + s.image,
+      menuListTitle: s.menuListTitle,
+      menuFilters: s.menuFilters.map((label) => ({ label })),
       order: order++,
       featured: true,
     })
@@ -83,6 +85,7 @@ async function main() {
   const productId = new Map<string, number | string>() // "9/ravo-r1" -> id
   const featuredPaths = new Set(seed.featured.map((f) => f.path))
   const hoverByPath = new Map(seed.featured.map((f) => [f.path, f.hover]))
+  let productOrder = 0
   for (const s of seed.sectors) {
     for (const p of s.products) {
       const [legacy, slug] = p.path.split('/')
@@ -93,6 +96,7 @@ async function main() {
         filterLabel: p.filterLabel || undefined,
         electric: p.electric,
         featured: featuredPaths.has(p.path),
+        order: productOrder++,
         categories: [sectorDocId.get(s.legacyId)!],
         legacyCoverUrl: FILES + p.cover,
         legacyHoverUrl: hoverByPath.has(p.path) ? FILES + hoverByPath.get(p.path) : undefined,
@@ -109,6 +113,7 @@ async function main() {
       slug: await uniqueSlug(payload, 'products', slug, Number(legacy)),
       electric: f.electric,
       featured: true,
+      order: productOrder++,
       legacyCoverUrl: FILES + f.cover,
       legacyHoverUrl: FILES + f.hover,
     })
