@@ -1,0 +1,549 @@
+{
+ "filesBase": "https://www.certoma.pt/storage/files/original/",
+ "sectors": [
+  {
+   "legacyId": 1,
+   "name": "Limpeza Urbana",
+   "image": "LimpezaUrbana_64dcd21cb9fd0.jpg",
+   "categories": [
+    {
+     "legacyId": 6,
+     "name": "Varredoras"
+    },
+    {
+     "legacyId": 8,
+     "name": "Lavadoras"
+    },
+    {
+     "legacyId": 7,
+     "name": "Aspiradores"
+    },
+    {
+     "legacyId": 9,
+     "name": "Remoção ervas daninhas"
+    },
+    {
+     "legacyId": 10,
+     "name": "Remoção de graffities"
+    },
+    {
+     "legacyId": 11,
+     "name": "Alta pressão"
+    },
+    {
+     "legacyId": 12,
+     "name": "Lavagem de contentores"
+    },
+    {
+     "legacyId": 13,
+     "name": "Carros de apoio"
+    },
+    {
+     "legacyId": 67,
+     "name": "ADN CANINO"
+    }
+   ],
+   "products": [
+    {
+     "path": "9/ravo-r1",
+     "name": "RAVO R1",
+     "shortText": "Ultra compacta",
+     "cover": "COVER_65a4fc00754b0.jpg",
+     "filterLabel": "1 m3",
+     "electric": false
+    },
+    {
+     "path": "22/ravo-r2",
+     "name": "RAVO R2",
+     "shortText": "Compacta e ágil",
+     "cover": "cover_R2_65c4bde057f77.jpg",
+     "filterLabel": "2 m3",
+     "electric": false
+    },
+    {
+     "path": "37/ravo-e2",
+     "name": "RAVO E2",
+     "shortText": "100% elétrica",
+     "cover": "cover_E2_65c4bd26a0c8c.png",
+     "filterLabel": "2 m3",
+     "electric": true
+    },
+    {
+     "path": "16/ravo-r5",
+     "name": "RAVO R5",
+     "shortText": "Nº 1 no mundo",
+     "cover": "cover_ravor5_65c4bf1f53058.jpg",
+     "filterLabel": "4/5 m3",
+     "electric": false
+    },
+    {
+     "path": "1/ravo-r5e",
+     "name": "RAVO R5e",
+     "shortText": "100% elétrica",
+     "cover": "cover_eletrica_65c4bf67cd8e1.jpg",
+     "filterLabel": "4/5 m3",
+     "electric": true
+    },
+    {
+     "path": "14/glutton-zen",
+     "name": "GLUTTON ZEN",
+     "shortText": "100% elétrica",
+     "cover": "cover_65a51a077c7bd.jpg",
+     "filterLabel": "1 m3",
+     "electric": true
+    },
+    {
+     "path": "26/green-machines-400",
+     "name": "Green Machines 400",
+     "shortText": "Mini varredora",
+     "cover": "GM2_S2D_659d828df3290.png",
+     "filterLabel": "1 m3",
+     "electric": false
+    },
+    {
+     "path": "12/green-machines-500-ze",
+     "name": "GREEN MACHINES 500 ZE",
+     "shortText": "100% elétrica",
+     "cover": "500ZECOVER_65c3a6e41fbfb.jpg",
+     "filterLabel": "1 m3",
+     "electric": true
+    },
+    {
+     "path": "25/green-machines-500-h2",
+     "name": "GREEN MACHINES 500 H2",
+     "shortText": "1ª varredora do mundo a hidrogénio",
+     "cover": "green_machines_product_inner_500h2_65c3af3f8f403.png",
+     "filterLabel": "1 m3",
+     "electric": true
+    },
+    {
+     "path": "11/green-machines-636",
+     "name": "GREEN MACHINES 636",
+     "shortText": "Eficaz e elegante",
+     "cover": "gm636stagevtuv_65c3aeaf591ba.png",
+     "filterLabel": "1 m3",
+     "electric": false
+    },
+    {
+     "path": "182/green-machines-720ze",
+     "name": "GREEN MACHINES 720ze",
+     "shortText": "Eficaz e elegante",
+     "cover": "GREEN_MACHINES720ZEs_fundo_6a871797de794.png",
+     "filterLabel": "1 m3",
+     "electric": false
+    },
+    {
+     "path": "27/macro-m40",
+     "name": "MACRO M40",
+     "shortText": "Limpeza extrema",
+     "cover": "MCROM40_65c3ac8230dd9.png",
+     "filterLabel": "4/5 m3",
+     "electric": false
+    },
+    {
+     "path": "10/macro-m60",
+     "name": "MACRO M60",
+     "shortText": "Limpeza Extrema",
+     "cover": "m60ezgif.comwebptopngconverter_65c3ade0b4a78.png",
+     "filterLabel": "6 m3",
+     "electric": false
+    },
+    {
+     "path": "8/disab-disa-clean",
+     "name": "DISAB DISA-CLEAN",
+     "shortText": "Varredora montada em chassis",
+     "cover": "DISABCLINE130scaled_659d81081de94.png",
+     "filterLabel": "4/5 m3",
+     "electric": false
+    }
+   ]
+  },
+  {
+   "legacyId": 2,
+   "name": "Águas e Saneamento",
+   "image": "Aguas_64dcde835ac75.jpg",
+   "categories": [
+    {
+     "legacyId": 48,
+     "name": "DESOBSTRUÇÃO E LIMPEZA DE COLETORES"
+    },
+    {
+     "legacyId": 55,
+     "name": "INSPEÇÃO VÍDEO"
+    },
+    {
+     "legacyId": 52,
+     "name": "DETEÇÃO DE FUGAS DE ÁGUA"
+    },
+    {
+     "legacyId": 59,
+     "name": "MONITORIZAÇÃO DA REDE"
+    },
+    {
+     "legacyId": 57,
+     "name": "FRESAGEM"
+    },
+    {
+     "legacyId": 61,
+     "name": "REABILITAÇÃO"
+    },
+    {
+     "legacyId": 69,
+     "name": "OBTURADORES"
+    },
+    {
+     "legacyId": 76,
+     "name": "JATOS"
+    },
+    {
+     "legacyId": 78,
+     "name": "MÁQUINA DE FUMO"
+    }
+   ],
+   "products": [
+    {
+     "path": "104/muller-helicopter",
+     "name": "MULLER HELICOPTER",
+     "shortText": "Limpeza e Desobstrução",
+     "cover": "HELICOPTER_Cover_65b7db3b5f65d.png",
+     "filterLabel": "",
+     "electric": false
+    },
+    {
+     "path": "103/muller-frontliner",
+     "name": "MULLER FRONTLINER",
+     "shortText": "Limpeza e Desobstrução",
+     "cover": "Frontliner_Cover_65b8d773a8940.jpg",
+     "filterLabel": "",
+     "electric": false
+    },
+    {
+     "path": "106/muller-recycling",
+     "name": "MULLER RECYCLING",
+     "shortText": "Limpeza e Desobstrução",
+     "cover": "cover_65b8d65794ba8.jpg",
+     "filterLabel": "",
+     "electric": false
+    },
+    {
+     "path": "102/muller-canalmaster",
+     "name": "MULLER CANALMASTER",
+     "shortText": "Limpeza e Desobstrução",
+     "cover": "BASIC_Cover_65b7d6c9b8a01.png",
+     "filterLabel": "",
+     "electric": false
+    },
+    {
+     "path": "105/muller-vacumaster",
+     "name": "MULLER VACUMASTER",
+     "shortText": "Limpeza e Desobstrução",
+     "cover": "VACUM_Cover_65b7d87ca6190.png",
+     "filterLabel": "",
+     "electric": false
+    },
+    {
+     "path": "169/metcar-19t",
+     "name": "METCAR 19T",
+     "shortText": "Limpeza e desobstrução",
+     "cover": "imagem_cover_65e064c273c8e.png",
+     "filterLabel": "GRANDE PORTE",
+     "electric": false
+    }
+   ]
+  },
+  {
+   "legacyId": 3,
+   "name": "Espaços Verdes",
+   "image": "Verdes_64dce78126d8a.jpg",
+   "categories": [
+    {
+     "legacyId": 39,
+     "name": "LIMPA BERMAS E TALUDES"
+    },
+    {
+     "legacyId": 30,
+     "name": "BIOTRITURADORES"
+    },
+    {
+     "legacyId": 44,
+     "name": "LIMPEZA DE FLORESTAS"
+    },
+    {
+     "legacyId": 80,
+     "name": "SOFTWARE DE GESTÃO"
+    }
+   ],
+   "products": [
+    {
+     "path": "84/noremat-vsv",
+     "name": "NOREMAT VSV",
+     "shortText": "",
+     "cover": "VSV_WHITE_65a94f71649b1.jpg",
+     "filterLabel": "",
+     "electric": false
+    },
+    {
+     "path": "76/noremat-magistra",
+     "name": "NOREMAT MAGISTRA",
+     "shortText": "",
+     "cover": "MAGISTRA_WHITE_65a947b2694c7.jpg",
+     "filterLabel": "",
+     "electric": false
+    },
+    {
+     "path": "79/noremat-optima",
+     "name": "NOREMAT OPTIMA",
+     "shortText": "",
+     "cover": "OTIMA_WHITE_65a949d28b9bb.jpg",
+     "filterLabel": "",
+     "electric": false
+    },
+    {
+     "path": "71/noremat-dextra",
+     "name": "NOREMAT DEXTRA",
+     "shortText": "",
+     "cover": "DEXTRA_WHITE_65a9480422e2b.jpg",
+     "filterLabel": "",
+     "electric": false
+    },
+    {
+     "path": "83/noremat-tonica",
+     "name": "NOREMAT TONICA",
+     "shortText": "",
+     "cover": "TONICA_WHITE_65a94bdbce0cc.jpg",
+     "filterLabel": "",
+     "electric": false
+    },
+    {
+     "path": "80/noremat-prodigia",
+     "name": "NOREMAT PRODIGIA",
+     "shortText": "",
+     "cover": "Prodigia_White_65a949e2d274b.jpg",
+     "filterLabel": "",
+     "electric": false
+    },
+    {
+     "path": "70/noremat-axiona",
+     "name": "NOREMAT AXIONA",
+     "shortText": "",
+     "cover": "AXIONA_WHITE_65a94d693f9a8.jpg",
+     "filterLabel": "",
+     "electric": false
+    },
+    {
+     "path": "82/noremat-sprinta",
+     "name": "NOREMAT SPRINTA",
+     "shortText": "",
+     "cover": "Sprinta_white_65a949b4b712f.jpg",
+     "filterLabel": "",
+     "electric": false
+    },
+    {
+     "path": "75/noremat-elenia",
+     "name": "NOREMAT ELENIA",
+     "shortText": "",
+     "cover": "Elenia_White_65a947c699a0b.jpg",
+     "filterLabel": "",
+     "electric": false
+    }
+   ]
+  },
+  {
+   "legacyId": 4,
+   "name": "Praias e Marinas",
+   "image": "Praias_64dce0270e0e4.jpg",
+   "categories": [
+    {
+     "legacyId": 26,
+     "name": "Limpeza de Praias"
+    }
+   ],
+   "products": [
+    {
+     "path": "175/beachtech-5500",
+     "name": "BEACHTECH 5500",
+     "shortText": "Limpeza de praias autopropulsionada",
+     "cover": "BeachTech_5500_Cover_660a989f9587a.png",
+     "filterLabel": "",
+     "electric": false
+    },
+    {
+     "path": "42/beachtech-3000",
+     "name": "BEACHTECH 3000",
+     "shortText": "Limpeza de praias",
+     "cover": "BeachTech_3000_cover_659ee089b6dd8.jpg",
+     "filterLabel": "",
+     "electric": false
+    },
+    {
+     "path": "41/beachtech-2500",
+     "name": "BEACHTECH 2500",
+     "shortText": "Limpeza de praias",
+     "cover": "bt_2500_cover_659edbb605d89.jpg",
+     "filterLabel": "",
+     "electric": false
+    },
+    {
+     "path": "40/beachtech-2000",
+     "name": "BEACHTECH 2000",
+     "shortText": "Limpeza de praias",
+     "cover": "BT2000_cover_659ed8ad50dae.jpg",
+     "filterLabel": "",
+     "electric": false
+    },
+    {
+     "path": "39/beachtech-1500",
+     "name": "BEACHTECH 1500",
+     "shortText": "Limpeza de praias",
+     "cover": "bt1500_cover_659ed596cd7d5.jpg",
+     "filterLabel": "",
+     "electric": false
+    },
+    {
+     "path": "38/beachtech-1000",
+     "name": "BEACHTECH 1000",
+     "shortText": "Limpeza de praias",
+     "cover": "beachtech1000_2_659ecdd6e1f68.jpg",
+     "filterLabel": "",
+     "electric": false
+    },
+    {
+     "path": "49/beachtech-sweepy",
+     "name": "BEACHTECH SWEEPY",
+     "shortText": "Limpeza de praias",
+     "cover": "BT_SWEEPY_copiar_65a01c04a5c53.jpg",
+     "filterLabel": "",
+     "electric": false
+    }
+   ]
+  },
+  {
+   "legacyId": 5,
+   "name": "Limpeza Industrial",
+   "image": "Limpezaindustrial_64dcdb08acf91.jpg",
+   "categories": [
+    {
+     "legacyId": 33,
+     "name": "LAVADORAS DE PAVIMENTOS"
+    },
+    {
+     "legacyId": 34,
+     "name": "VARREDORAS DE PAVIMENTOS"
+    },
+    {
+     "legacyId": 63,
+     "name": "LIMPEZA DE VIDROS"
+    },
+    {
+     "legacyId": 65,
+     "name": "VARREDORA ASPIRADORA"
+    },
+    {
+     "legacyId": 73,
+     "name": "ASPIRADORES"
+    },
+    {
+     "legacyId": 82,
+     "name": "LAVADORA AUTÓNOMA"
+    }
+   ],
+   "products": [
+    {
+     "path": "61/rcm-bit",
+     "name": "RCM BIT",
+     "shortText": "LAVADORA DE PAVIMENTOS",
+     "cover": "COVER_65a549531b029.jpg",
+     "filterLabel": "CONDUTOR APEADO",
+     "electric": false
+    },
+    {
+     "path": "62/rcm-byte-i",
+     "name": "RCM BYTE I",
+     "shortText": "LAVADORA DE PAVIMENTOS",
+     "cover": "cover_byte2_69b99bf0718e4.jpg",
+     "filterLabel": "CONDUTOR APEADO",
+     "electric": false
+    },
+    {
+     "path": "63/rcm-byte-ii",
+     "name": "RCM BYTE II",
+     "shortText": "LAVADORA DE PAVIMENTOS",
+     "cover": "cover_byte2SPROMO_69d3865572883.jpg",
+     "filterLabel": "CONDUTOR APEADO",
+     "electric": false
+    },
+    {
+     "path": "69/rcm-mega-i",
+     "name": "RCM MEGA I",
+     "shortText": "LAVADORA DE PAVIMENTOS",
+     "cover": "cover_65a6a0d0a2a46.jpg",
+     "filterLabel": "CONDUTOR APEADO",
+     "electric": false
+    },
+    {
+     "path": "73/rcm-mega-ii",
+     "name": "RCM MEGA II",
+     "shortText": "LAVADORA DE PAVIMENTOS",
+     "cover": "COVER_65a6a5c19ee50.jpg",
+     "filterLabel": "CONDUTOR APEADO",
+     "electric": false
+    },
+    {
+     "path": "77/rcm-link",
+     "name": "RCM LINK",
+     "shortText": "LAVADORA DE PAVIMENTOS",
+     "cover": "link531base1200x1172_6af1fb47752e4.png",
+     "filterLabel": "CONDUTOR SENTADO",
+     "electric": false
+    },
+    {
+     "path": "78/rcm-giga",
+     "name": "RCM GIGA",
+     "shortText": "LAVADORA DE PAVIMENTOS",
+     "cover": "COVER_65a7c304ec940.jpg",
+     "filterLabel": "CONDUTOR SENTADO",
+     "electric": false
+    },
+    {
+     "path": "74/rcm-icon",
+     "name": "RCM ICON",
+     "shortText": "LAVADORA DE PAVIMENTOS",
+     "cover": "cover_icon_69b99f4f228ab.jpg",
+     "filterLabel": "CONDUTOR SENTADO",
+     "electric": false
+    },
+    {
+     "path": "81/rcm-tera",
+     "name": "RCM TERA",
+     "shortText": "LAVADORA DE PAVIMENTOS",
+     "cover": "cover_65a7ffbeb1a71.jpg",
+     "filterLabel": "CONDUTOR SENTADO",
+     "electric": false
+    }
+   ]
+  }
+ ],
+ "featured": [
+  {
+   "path": "29/glutton-h2o",
+   "name": "Glutton H2O",
+   "cover": "cover_659e652fa27f2.png",
+   "hover": "GLUTTON_FAMALICAO_65c51b915092e.jpg",
+   "electric": true
+  },
+  {
+   "path": "74/rcm-icon",
+   "name": "RCM ICON",
+   "cover": "cover_icon_69b99f4f228ab.jpg",
+   "hover": "icon2_65a7b65b3c789.jpg",
+   "electric": false
+  },
+  {
+   "path": "141/adn-canino",
+   "name": "ADN CANINO",
+   "cover": "fotodealtaresolucaodogoldenretrieverisoladanofundobranco_65c3a50268d86.jpg",
+   "hover": "duasmeninaselegantesemumcampoensolaradocomcaes_65c51b0a3e698.jpg",
+   "electric": false
+  }
+ ]
+}

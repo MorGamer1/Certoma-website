@@ -1,0 +1,55 @@
+import type { CollectionConfig } from 'payload'
+import { isLoggedIn, publishedOrLoggedIn } from '../access'
+import { slugField } from '../lib/slugField'
+import { seoField } from '../lib/seoField'
+import { blocks } from '../blocks'
+
+export const Pages: CollectionConfig = {
+  slug: 'pages',
+  labels: { singular: 'Página', plural: 'Páginas' },
+  admin: {
+    group: 'Conteúdo',
+    useAsTitle: 'title',
+    defaultColumns: ['title', 'slug', 'parent', 'showInMenu', '_status'],
+    description: 'Uma página é um título e uma lista de blocos por ordem. O menu do site é a árvore de páginas.',
+    preview: (doc) => {
+      const base = process.env.PREVIEW_URL
+      return base ? `${base}/${doc.slug === 'inicio' ? '' : doc.slug}` : null
+    },
+  },
+  versions: { drafts: true, maxPerDoc: 20 },
+  access: { read: publishedOrLoggedIn, create: isLoggedIn, update: isLoggedIn, delete: isLoggedIn },
+  fields: [
+    slugField('title'),
+    {
+      name: 'parent',
+      label: 'Página-mãe',
+      type: 'relationship',
+      relationTo: 'pages',
+      filterOptions: ({ id }) => (id ? { id: { not_equals: id } } : true),
+      admin: { position: 'sidebar', description: 'Para páginas dentro de outra no menu.' },
+    },
+    { name: 'showInMenu', label: 'Mostrar no menu', type: 'checkbox', defaultValue: false, admin: { position: 'sidebar' } },
+    { name: 'menuLabel', label: 'Texto no menu', type: 'text', localized: true, admin: { position: 'sidebar', description: 'Se vazio, usa o título.' } },
+    { name: 'order', label: 'Ordem no menu', type: 'number', defaultValue: 0, admin: { position: 'sidebar' } },
+    {
+      type: 'tabs',
+      tabs: [
+        {
+          label: 'Conteúdo',
+          fields: [
+            { name: 'title', label: 'Título', type: 'text', required: true, localized: true },
+            {
+              name: 'blocks',
+              label: 'Blocos da página',
+              type: 'blocks',
+              blocks,
+              admin: { description: 'Arrasta para mudar a ordem. Cada bloco tem só os campos de que precisa.' },
+            },
+          ],
+        },
+        { label: 'SEO', fields: [seoField] },
+      ],
+    },
+  ],
+}

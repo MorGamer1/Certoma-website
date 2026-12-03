@@ -1,0 +1,89 @@
+# Certoma CMS (experimental, local)
+
+Backoffice experimental para o certoma.pt, feito com [Payload CMS](https://payloadcms.com) 3.
+Corre **só no teu computador**: sem servidor, sem Docker, sem Cloudflare. A base de dados é um ficheiro SQLite.
+Foi desenhado a partir das notas do vault (`Hidromaster Certoma/Website Rebuild/`, notas 04 a 06):
+uma página é uma lista de blocos, uma coleção por tipo de conteúdo, e uma caixa de pedidos.
+
+> Estado: experiência. Nada aqui altera o site público nem a recriação da página inicial.
+
+## Arrancar (3 comandos)
+
+Precisas de [Node.js](https://nodejs.org) 22.23.5 ou mais recente (a versão LTS 22 serve).
+
+```bash
+cd cms
+npm install
+npm run seed      # cria a base de dados e carrega o conteúdo da página inicial
+npm run dev       # http://localhost:3000  (abre o admin)
+```
+
+Entrada no admin (só para desenvolvimento local): `admin@certoma.local` / `certoma-local`.
+O primeiro arranque do `dev` demora um pouco porque compila cada ecrã na primeira vez que o abres.
+
+Outros comandos: `npm run reset` apaga a base de dados e os ficheiros enviados (depois `npm run seed` outra vez),
+`npm run typecheck` verifica o TypeScript, `npm run generate:types` atualiza `src/payload-types.ts` depois de mudares campos.
+
+## O que já existe
+
+| Menu do admin | O que é |
+| --- | --- |
+| Páginas | Título, endereço, página-mãe (menu) e **blocos**: banner com vídeo, slider de setores, produtos em destaque, "Descubra o nosso mundo", chamada para ação, texto e imagem. A página `inicio` está montada com os blocos da home atual. |
+| Produtos | 47 produtos (45 das listas dos setores + 2 destaques). Rascunho/publicado, destaques e características como listas, galeria, relacionados, transferências, SEO. Guarda o `legacyId` para manter `/produtos/{id}/{slug}`. |
+| Categorias | Uma árvore: os 5 setores no topo, 29 subcategorias por baixo. |
+| Marcas | Vazio por agora. |
+| Pedidos | Caixa de entrada dos formulários. Qualquer pessoa pode **criar** um pedido (`POST /api/requests`), só a equipa os **vê**. |
+| Newsletter | Subscritores com data de consentimento. |
+| Ficheiros | Imagens, mp4 e PDF. O texto alternativo é obrigatório. |
+| Utilizadores | Administrador (tudo) e Editor (conteúdo e pedidos, sem utilizadores nem definições). O primeiro utilizador é sempre administrador. Suporta chave de API para o site. |
+| Redirecionamentos | De/Para/301-302. |
+| Definições do site, Rodapé, Textos da interface | Empresa, emails por departamento, redes sociais, logótipos, ligações do rodapé, textos fixos PT/EN. |
+
+Português é o idioma por defeito, com inglês como segundo idioma (seletor "Local" no topo). Sem tradução, mostra-se o português.
+O admin aparece em português ou inglês conforme o idioma do browser.
+
+## Ver os dados pela API
+
+Com o servidor a correr (conteúdo publicado é público; rascunhos precisam de sessão ou chave de API):
+
+```
+http://localhost:3000/api/pages?where[slug][equals]=inicio&depth=1
+http://localhost:3000/api/products?where[slug][equals]=ravo-r1
+http://localhost:3000/api/categories?where[parent][exists]=false
+http://localhost:3000/api/globals/site-settings
+```
+
+É daqui que a página inicial estática vai ler os dados no passo seguinte.
+
+## Mexer na estrutura
+
+Tudo está em `src/`, em ficheiros pequenos:
+
+- `src/collections/*.ts`: cada tipo de conteúdo (campos, textos do admin, permissões).
+- `src/blocks/*.ts`: cada bloco das páginas; novos blocos registam-se em `src/blocks/index.ts`.
+- `src/globals/*.ts`: definições, rodapé, textos da interface.
+- `src/payload.config.ts`: idiomas, base de dados, lista de coleções.
+- `src/seed/`: o seed e os dados (`home-data.json`, extraídos do `build.py` da recriação).
+
+Em desenvolvimento, ao gravar um ficheiro o admin atualiza-se e a base de dados SQLite acompanha os campos novos sozinha.
+Se um campo antigo estiver a dar problemas, `npm run reset` e `npm run seed` recomeçam do zero.
+
+## Postgres (opcional)
+
+Para testar com Postgres como no servidor, põe no `.env`:
+
+```
+DATABASE_URL=postgres://utilizador:palavra-passe@localhost:5432/certoma
+```
+
+O resto é igual. Atenção: o modo "a base de dados acompanha os campos" só existe em desenvolvimento.
+Para produção com Postgres são precisas migrações (`npm run payload migrate:create`), a tratar quando se for ao servidor.
+
+## O que ainda não existe
+
+- Ligar o `build.py` (ou o Astro) a estes dados, para gerar a página inicial a partir do CMS.
+- Guardar na pasta "Ficheiros" as imagens e vídeos que hoje estão em URLs do site antigo (campos `legacy…Url`).
+- Formulários do site a gravar em Pedidos, com envio de email primeiro.
+- O botão "Pré-visualizar" (precisa da variável `PREVIEW_URL` com o endereço do site local).
+- Blocos das restantes páginas (história, testemunhos, pontos de assistência, listas de notícias…), notícias e campanhas como coleções, importação do critec.
+- Backups, Docker, deploy no servidor e Cloudflare Access (ficou de propósito para depois).
