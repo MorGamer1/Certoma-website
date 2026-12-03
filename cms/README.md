@@ -73,13 +73,15 @@ http://localhost:3000/api/globals/site-settings
 
 ## Ligar o site ao CMS
 
-Com o CMS a correr (`npm run dev`), noutro terminal, na pasta de cima (a do `build.py`):
+Com o CMS a correr (`npm run dev`), abre outra janela de comandos, vai à mesma pasta `cms` (com o Node no PATH, como nos passos acima) e corre:
 
 ```
-python3 build.py --cms http://127.0.0.1:3000 --out index-cms.html
+npm run site
 ```
 
-Abre `index-cms.html` no browser: é a mesma página inicial, mas feita com o que está no CMS. Sem `--cms`, o `build.py` continua a usar os dados fixos de sempre.
+Isto gera `index-cms.html` na pasta de cima (a do `build.mjs`). Só precisa do Node, o mesmo do CMS (não precisa de Python). Equivale a `node ../build.mjs --cms http://127.0.0.1:3000 --out ../index-cms.html`.
+
+Abre `index-cms.html` no browser: é a mesma página inicial, mas feita com o que está no CMS. Sem `--cms`, o `build.mjs` usa os dados fixos de sempre (`node ../build.mjs`).
 
 O que vem do CMS:
 
@@ -87,9 +89,9 @@ O que vem do CMS:
 - **Setores, subcategorias e produtos** dos menus grandes (nome, frase curta, imagem, etiqueta de filtro, 100% elétrico, ordem), com os filtros e o título da lista definidos em cada setor ("Título da lista no menu" e "Filtros no menu").
 - **Imagens e vídeos**: se o campo "Ficheiros" estiver preenchido usa o ficheiro enviado (servido pelo CMS); senão usa o endereço do site antigo (`legacy…Url`).
 
-Ainda é fixo no `build.py`: rodapé, menu lateral ("Sobre nós", "Notícias"…), logótipos e o botão do telefone. Blocos que o CMS já tem mas a página ainda não desenha ("cta", "texto e imagem") são ignorados com um aviso.
+Ainda é fixo no `build.mjs`: rodapé, menu lateral ("Sobre nós", "Notícias"…), logótipos e o botão do telefone. Blocos que o CMS já tem mas a página ainda não desenha ("cta", "texto e imagem") são ignorados com um aviso.
 
-Para confirmar que o CMS e os dados fixos dão a mesma página: `python3 verify/cmsparity.py` (com o CMS ligado e com o seed feito).
+Para confirmar que o CMS e os dados fixos dão a mesma página: `npm run site:check` (com o CMS ligado e com o seed feito).
 
 ## Mexer na estrutura
 
@@ -99,7 +101,7 @@ Tudo está em `src/`, em ficheiros pequenos:
 - `src/blocks/*.ts`: cada bloco das páginas; novos blocos registam-se em `src/blocks/index.ts`.
 - `src/globals/*.ts`: definições, rodapé, textos da interface.
 - `src/payload.config.ts`: idiomas, base de dados, lista de coleções.
-- `src/seed/`: o seed e os dados (`home-data.json`, extraídos do `build.py` da recriação).
+- `src/seed/`: o seed e os dados (`home-data.json`, extraídos do gerador da recriação; o `build.mjs` também os usa como dados fixos).
 
 Em desenvolvimento, ao gravar um ficheiro o admin atualiza-se e a base de dados SQLite acompanha os campos novos sozinha.
 Se um campo antigo estiver a dar problemas, `npm run reset` e `npm run seed` recomeçam do zero.
@@ -117,7 +119,7 @@ Para produção com Postgres são precisas migrações (`npm run payload migrate
 
 ## O que ainda não existe
 
-- Ligar o rodapé e o menu lateral ao CMS (a home e os menus de produtos já estão ligados), as páginas que não são a inicial, e depois passar o `build.py` para Astro.
+- Ligar o rodapé e o menu lateral ao CMS (a home e os menus de produtos já estão ligados), as páginas que não são a inicial, e depois passar o `build.mjs` para Astro.
 - Guardar na pasta "Ficheiros" as imagens e vídeos que hoje estão em URLs do site antigo (campos `legacy…Url`).
 - Formulários do site a gravar em Pedidos, com envio de email primeiro.
 - O botão "Pré-visualizar" (precisa da variável `PREVIEW_URL` com o endereço do site local).
