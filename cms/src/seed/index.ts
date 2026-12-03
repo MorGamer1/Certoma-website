@@ -10,6 +10,7 @@ import { readFileSync } from 'node:fs'
 import { getPayload, type Payload } from 'payload'
 import config from '../payload.config'
 import { slugify } from '../lib/slugify'
+import { exampleCodeBlocks } from './code-blocks'
 
 type Data = Record<string, unknown>
 type Sector = { legacyId: number; name: string; image: string; menuListTitle: string; menuFilters: string[]; categories: { legacyId: number; name: string }[]; products: Prod[] }
@@ -120,6 +121,13 @@ async function main() {
     productId.set(f.path, doc.id)
   }
 
+  // ---- blocos de código de exemplo (ficam disponíveis para usar nas páginas; a página inicial não os usa)
+  for (const cb of exampleCodeBlocks) {
+    const found = await payload.find({ collection: 'code-blocks', where: { slug: { equals: cb.slug } }, limit: 1, depth: 0 })
+    if (found.docs[0]) await payload.update({ collection: 'code-blocks', id: found.docs[0].id, data: cb as never })
+    else await payload.create({ collection: 'code-blocks', data: cb as never })
+  }
+
   // ---- página inicial: blocos pela ordem do site
   const home = {
     title: 'Início',
@@ -193,7 +201,7 @@ async function main() {
   })
 
   const counts = await Promise.all(
-    (['categories', 'products', 'pages'] as const).map(async (c) => `${c}: ${(await payload.count({ collection: c })).totalDocs}`),
+    (['categories', 'products', 'pages', 'code-blocks'] as const).map(async (c) => `${c}: ${(await payload.count({ collection: c })).totalDocs}`),
   )
   payload.logger.info(`Seed concluído (${counts.join(', ')}).`)
   await payload.destroy()

@@ -70,6 +70,7 @@ export interface Config {
     pages: Page;
     products: Product;
     categories: Category;
+    'code-blocks': CodeBlock;
     brands: Brand;
     requests: Request;
     'newsletter-subscribers': NewsletterSubscriber;
@@ -86,6 +87,7 @@ export interface Config {
     pages: PagesSelect<false> | PagesSelect<true>;
     products: ProductsSelect<false> | ProductsSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
+    'code-blocks': CodeBlocksSelect<false> | CodeBlocksSelect<true>;
     brands: BrandsSelect<false> | BrandsSelect<true>;
     requests: RequestsSelect<false> | RequestsSelect<true>;
     'newsletter-subscribers': NewsletterSubscribersSelect<false> | NewsletterSubscribersSelect<true>;
@@ -258,6 +260,21 @@ export interface Page {
             id?: string | null;
             blockName?: string | null;
             blockType: 'textImage';
+          }
+        | {
+            block: number | CodeBlock;
+            data?:
+              | {
+                  [k: string]: unknown;
+                }
+              | unknown[]
+              | string
+              | number
+              | boolean
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'codeBlock';
           }
       )[]
     | null;
@@ -499,6 +516,39 @@ export interface Brand {
   createdAt: string;
 }
 /**
+ * Cria aqui os teus próprios blocos escrevendo o código: HTML (com {{campos}}), CSS, JavaScript e a lista de campos que o editor vai preencher. Depois usa-os nas páginas com o bloco "Bloco de código".
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "code-blocks".
+ */
+export interface CodeBlock {
+  id: number;
+  name: string;
+  /**
+   * Parte do endereço do site. Deixa vazio para gerar automaticamente.
+   */
+  slug?: string | null;
+  description?: string | null;
+  /**
+   * {{campo}} escreve o valor (seguro). {{{campo}}} escreve sem escapar. {{#campo}}…{{/campo}} mostra só se tiver valor, e repete se for uma lista. {{^campo}}…{{/campo}} mostra se estiver vazio. {{.}} é o item atual numa lista de textos.
+   */
+  html: string;
+  /**
+   * O CSS fica fechado na caixa deste bloco, por isso "h2 { … }" só afeta os h2 daqui. O que escreveres fora de seletores (background, padding…) aplica-se à própria caixa. Podes usar as classes do site (btnBlue, t25, poppins…).
+   */
+  css?: string | null;
+  /**
+   * Corre no browser de quem visita o site, uma vez por cada cópia do bloco. "root" é a caixa do bloco.
+   */
+  js?: string | null;
+  /**
+   * Lista de campos. Tipos: text, textarea, link, image, number, checkbox, select (com "options": ["a","b"]) e list (com "fields": [ … ] lá dentro). Cada campo: "name" (o que usas no HTML), "label" (o que o editor vê), "default" e "help" são opcionais.
+   */
+  fields?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Tudo o que chega pelos formulários do site (orçamentos, contactos, "liguem-me", candidaturas, catálogos).
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -625,6 +675,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'categories';
         value: number | Category;
+      } | null)
+    | ({
+        relationTo: 'code-blocks';
+        value: number | CodeBlock;
       } | null)
     | ({
         relationTo: 'brands';
@@ -766,6 +820,14 @@ export interface PagesSelect<T extends boolean = true> {
               id?: T;
               blockName?: T;
             };
+        codeBlock?:
+          | T
+          | {
+              block?: T;
+              data?: T;
+              id?: T;
+              blockName?: T;
+            };
       };
   seo?:
     | T
@@ -861,6 +923,21 @@ export interface CategoriesSelect<T extends boolean = true> {
   order?: T;
   featured?: T;
   legacyId?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "code-blocks_select".
+ */
+export interface CodeBlocksSelect<T extends boolean = true> {
+  name?: T;
+  slug?: T;
+  description?: T;
+  html?: T;
+  css?: T;
+  js?: T;
+  fields?: T;
   updatedAt?: T;
   createdAt?: T;
 }

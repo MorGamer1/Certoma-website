@@ -93,6 +93,32 @@ Ainda é fixo no `build.mjs`: rodapé, menu lateral ("Sobre nós", "Notícias"�
 
 Para confirmar que o CMS e os dados fixos dão a mesma página: `npm run site:check` (com o CMS ligado e com o seed feito).
 
+## Blocos de código (criar blocos novos sem mexer no código do CMS)
+
+Para um bloco que não existe (uma faixa de aviso, cartões, uma grelha de logótipos…) não é preciso programar o CMS: cria-se **dentro do CMS**.
+
+1. No menu, **Conteúdo → Blocos de código → Criar novo**. Dá um nome (o endereço faz-se sozinho).
+2. Separador **HTML**: o desenho do bloco, com buracos para o texto. `{{texto}}` põe o conteúdo do campo "texto"; `{{#botaoTexto}}…{{/botaoTexto}}` só aparece se o campo estiver preenchido; `{{^x}}…{{/x}}` só aparece se estiver vazio; numa lista, `{{#cartoes}}…{{/cartoes}}` repete-se por cada cartão (e `{{.}}` ou `{{titulo}}` dentro dele). Com `{{{texto_html}}}` (3 chavetas) um campo de texto comprido sai com quebras de linha.
+3. Separador **CSS**: o que está fora de seletores aplica-se à caixa do bloco; o que está dentro só afeta este bloco (o CMS põe o prefixo sozinho).
+4. Separador **JavaScript** (opcional): corre uma vez por cada cópia do bloco, com `root` = a caixa do bloco.
+5. Separador **Campos**: a lista do que o editor vai preencher, em JSON. Tipos: `text`, `textarea`, `link`, `image`, `number`, `checkbox`, `select` (com `options`) e `list` (com `fields`, uma lista dentro não pode ter outra lista). Exemplo:
+
+```
+[
+  { "name": "texto", "label": "Texto", "type": "text" },
+  { "name": "botaoTexto", "label": "Texto do botão", "type": "text" },
+  { "name": "botaoLink", "label": "Ligação do botão", "type": "link" }
+]
+```
+
+Depois, numa página (por exemplo "Início"): **Adicionar bloco → Bloco de código**, escolhe o bloco no campo "Bloco" e aparece por baixo o formulário com os campos dele (um conjunto de campos por língua). Ao guardar, `npm run site` põe o bloco na página, com o CSS e o JS (uma vez por bloco, mesmo que o uses várias vezes).
+
+Regras de segurança: o HTML do bloco **não executa código** (os `{{…}}` só leem campos; não há lógica nem chamadas), e o texto que o editor escreve é sempre escapado (não entra HTML por um campo). Só administradores criam e mudam blocos de código; os editores só os usam. Erros no HTML ou nos campos aparecem no próprio editor ao guardar; se algo falhar na geração, o bloco é saltado com um aviso e a página não parte.
+
+O seed traz dois exemplos para copiar: "Faixa de aviso" e "Cartões de texto" (com lista de cartões). Eles só existem na base de dados; não estão ainda na página inicial.
+
+Testes do motor dos blocos: `npm test`.
+
 ## Mexer na estrutura
 
 Tudo está em `src/`, em ficheiros pequenos:
@@ -119,6 +145,7 @@ Para produção com Postgres são precisas migrações (`npm run payload migrate
 
 ## O que ainda não existe
 
+- Pré-visualização ao vivo dos blocos de código dentro do admin (hoje vê-se com `npm run site`).
 - Ligar o rodapé e o menu lateral ao CMS (a home e os menus de produtos já estão ligados), as páginas que não são a inicial, e depois passar o `build.mjs` para Astro.
 - Guardar na pasta "Ficheiros" as imagens e vídeos que hoje estão em URLs do site antigo (campos `legacy…Url`).
 - Formulários do site a gravar em Pedidos, com envio de email primeiro.

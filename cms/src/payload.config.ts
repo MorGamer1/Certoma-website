@@ -10,6 +10,7 @@ import { fileURLToPath } from 'url'
 
 import { Brands } from './collections/Brands'
 import { Categories } from './collections/Categories'
+import { CodeBlocks } from './collections/CodeBlocks'
 import { Media } from './collections/Media'
 import { NewsletterSubscribers } from './collections/NewsletterSubscribers'
 import { Pages } from './collections/Pages'
@@ -36,7 +37,7 @@ export default buildConfig({
     importMap: { baseDir: path.resolve(dirname) },
     meta: { titleSuffix: ' – Certoma CMS' },
   },
-  collections: [Pages, Products, Categories, Brands, Requests, NewsletterSubscribers, Media, Users, Redirects],
+  collections: [Pages, Products, Categories, CodeBlocks, Brands, Requests, NewsletterSubscribers, Media, Users, Redirects],
   globals: [SiteSettings, Footer, UiStrings],
   localization: {
     locales: [

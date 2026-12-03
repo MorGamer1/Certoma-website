@@ -16,6 +16,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
+import { renderBlockHtml, scopedCss, scopedJs } from './cms/src/lib/render-block.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const BASE = 'https://www.certoma.pt'
@@ -170,6 +171,18 @@ async function loadCms(cms, locale, mediaBase) {
         type: t, title: b.title || '', button_label: b.buttonLabel || 'Saiba Mais', button_link: b.buttonLink || '',
         image: media(img, b.legacyImageUrl), width: isDoc ? img.width : null, height: isDoc ? img.height : null,
       })
+    } else if (t === 'codeBlock') {
+      // "Bloco de código": o código (html, css, js, campos) vem junto, porque a página é lida com depth=1
+      const cb = b.block
+      if (!cb || typeof cb !== 'object') {
+        console.error('aviso: um "Bloco de código" da página aponta para um bloco que já não existe; foi ignorado')
+        blocks.push({ type: 'codeBlockMissing' })
+      } else {
+        blocks.push({
+          type: t, slug: cb.slug, name: cb.name, html: cb.html || '', css: cb.css || '', js: cb.js || '', fields: cb.fields || '',
+          data: b.data && typeof b.data === 'object' ? b.data : {}, ctx: { siteBase: BASE, mediaBase },
+        })
+      }
     } else {
       blocks.push({ type: t })
     }
@@ -390,6 +403,24 @@ function worldSection(b) {
     `<div class="animateWorld"><img src="${e(b.image || '')}" id="animateWordImg" width="${b.width || 1920}" height="${b.height || 406}" alt=""></div></section>`
 }
 
+// CSS e JS dos blocos de código usados na página: uma vez por bloco, mesmo que apareça várias vezes
+const CB_CSS = new Map()
+const CB_JS = new Map()
+const safeComment = (t) => String(t).replace(/--+/g, '-')
+
+function codeBlockSection(b) {
+  const r = renderBlockHtml({ slug: b.slug, html: b.html, fields: b.fields }, b.data, b.ctx)
+  if (r.error) {
+    console.error(`aviso: o bloco de código "${b.name}" tem um erro e não foi desenhado: ${r.error}`)
+    return `<!-- bloco de código "${safeComment(b.name)}" com erro: ${safeComment(r.error)} -->`
+  }
+  if (!CB_CSS.has(b.slug)) {
+    CB_CSS.set(b.slug, scopedCss(b.slug, b.css))
+    CB_JS.set(b.slug, scopedJs(b.slug, b.js))
+  }
+  return r.html
+}
+
 /** Um bloco do CMS -> uma secção da página, pela ordem recebida. */
 function renderBlocks(blocks) {
   const out = []
@@ -401,6 +432,8 @@ function renderBlocks(blocks) {
     } else if (b.type === 'categorySlider') out.push(sectorsSection(b))
     else if (b.type === 'featuredProducts') out.push(destaquesSection(b))
     else if (b.type === 'discover') out.push(worldSection(b))
+    else if (b.type === 'codeBlock') out.push(codeBlockSection(b))
+    else if (b.type === 'codeBlockMissing') out.push('<!-- bloco de código em falta -->')
     else {
       // blocos que o CMS já tem mas o front-end ainda não desenha (cta, textImage...)
       console.error(`aviso: o bloco '${b.type}' ainda não tem desenho no front-end; foi ignorado`)
@@ -472,6 +505,10 @@ function chatWidget() {
 }
 
 // ---------------------------------------------------------------- página
+const BODY_BLOCKS = renderBlocks(BLOCKS)
+const cbJoin = (m) => [...m.values()].filter(Boolean).join('\n\n')
+const CB_STYLE = cbJoin(CB_CSS) ? `<style data-code-blocks>\n${cbJoin(CB_CSS).replace(/<\/style/gi, '<\\/style')}\n</style>\n` : ''
+const CB_SCRIPT = cbJoin(CB_JS) ? `<script data-code-blocks>\n${cbJoin(CB_JS).replace(/<\/script/gi, '<\\/script')}\n</script>\n` : ''
 const PAGE = `<!DOCTYPE html>
 <html lang="pt">
 <head>
@@ -481,16 +518,16 @@ const PAGE = `<!DOCTYPE html>
 <meta name="description" content="Recriação da página inicial da Certoma (teste de fidelidade). Não é o site oficial.">
 <meta name="robots" content="noindex,nofollow">
 <link rel="stylesheet" href="assets/css/home.css">
-</head>
+${CB_STYLE}</head>
 <body>
 ${SPRITE}
 ${header()}
-${renderBlocks(BLOCKS)}
+${BODY_BLOCKS}
 ${footer()}
 ${chatWidget()}
 <loader aria-hidden="true"><div class="loader"></div></loader>
 <script src="assets/js/home.js"></script>
-</body>
+${CB_SCRIPT}</body>
 </html>
 `
 
