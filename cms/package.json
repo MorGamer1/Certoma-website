@@ -14,6 +14,7 @@
     "generate:types": "cross-env NODE_OPTIONS=--no-deprecation payload generate:types",
     "generate:importmap": "cross-env NODE_OPTIONS=--no-deprecation payload generate:importmap",
     "site": "node ../build.mjs --cms http://127.0.0.1:3000 --out ../index-cms.html",
+    "pages": "node ../build-pages.mjs --cms http://127.0.0.1:3000 --out ..",
     "site:check": "node ../verify/cmsparity.mjs",
     "test": "node --test",
     "typecheck": "tsc --noEmit",

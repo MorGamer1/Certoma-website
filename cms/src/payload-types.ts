@@ -276,6 +276,75 @@ export interface Page {
             blockName?: string | null;
             blockType: 'codeBlock';
           }
+        | {
+            title: string;
+            /**
+             * Usa <p>, <h3>, <ul>, <a>… Scripts e atributos onclick/onload etc. são retirados automaticamente.
+             */
+            html?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'pageText';
+          }
+        | {
+            title: string;
+            /**
+             * Cada morada aparece com o mapa por cima (primeiro à direita, depois à esquerda).
+             */
+            offices?:
+              | {
+                  name: string;
+                  address?: string | null;
+                  gps?: string | null;
+                  lat: number;
+                  lng: number;
+                  hours?: string | null;
+                  phone?: string | null;
+                  fax?: string | null;
+                  id?: string | null;
+                }[]
+              | null;
+            introTitle?: string | null;
+            introText?: string | null;
+            socialLabel?: string | null;
+            formButtonLabel?: string | null;
+            formButtonLink?: string | null;
+            departments?:
+              | {
+                  name: string;
+                  email: string;
+                  icon: string;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'contactsOverview';
+          }
+        | {
+            anchor?: string | null;
+            formId: number;
+            formKind?: string | null;
+            title: string;
+            intro?: string | null;
+            fields?:
+              | {
+                  name: string;
+                  label: string;
+                  type?: ('text' | 'email' | 'number' | 'textarea') | null;
+                  required?: boolean | null;
+                  id?: string | null;
+                }[]
+              | null;
+            consentText?: string | null;
+            consentLinkLabel?: string | null;
+            consentLinkUrl?: string | null;
+            consentEnd?: string | null;
+            submitLabel: string;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'contactForm';
+          }
       )[]
     | null;
   /**
@@ -825,6 +894,72 @@ export interface PagesSelect<T extends boolean = true> {
           | {
               block?: T;
               data?: T;
+              id?: T;
+              blockName?: T;
+            };
+        pageText?:
+          | T
+          | {
+              title?: T;
+              html?: T;
+              id?: T;
+              blockName?: T;
+            };
+        contactsOverview?:
+          | T
+          | {
+              title?: T;
+              offices?:
+                | T
+                | {
+                    name?: T;
+                    address?: T;
+                    gps?: T;
+                    lat?: T;
+                    lng?: T;
+                    hours?: T;
+                    phone?: T;
+                    fax?: T;
+                    id?: T;
+                  };
+              introTitle?: T;
+              introText?: T;
+              socialLabel?: T;
+              formButtonLabel?: T;
+              formButtonLink?: T;
+              departments?:
+                | T
+                | {
+                    name?: T;
+                    email?: T;
+                    icon?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        contactForm?:
+          | T
+          | {
+              anchor?: T;
+              formId?: T;
+              formKind?: T;
+              title?: T;
+              intro?: T;
+              fields?:
+                | T
+                | {
+                    name?: T;
+                    label?: T;
+                    type?: T;
+                    required?: T;
+                    id?: T;
+                  };
+              consentText?: T;
+              consentLinkLabel?: T;
+              consentLinkUrl?: T;
+              consentEnd?: T;
+              submitLabel?: T;
               id?: T;
               blockName?: T;
             };

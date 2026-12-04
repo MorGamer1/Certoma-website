@@ -2,27 +2,33 @@
 /**
  * Gera as páginas interiores (Contactos, Sobre Nós, …) como ficheiros .html na pasta do projeto.
  *
- * Uso:  node build-pages.mjs [--only contactos,sobre-nos] [--out pasta]
- * Cada página está em pages/<nome>.mjs (HTML escrito a partir do site original) e usa o mesmo cabeçalho,
- * rodapé e botão de chamada da página inicial (layout.mjs). As ligações entre páginas recriadas apontam
- * para os ficheiros locais; as restantes continuam a apontar para o site real.
+ * Uso:  node build-pages.mjs [--only contactos,sobre-nos] [--out pasta] [--cms http://127.0.0.1:3000 [--locale pt]]
+ *
+ * Há duas origens de páginas:
+ *   - dados (CMS): as páginas feitas de blocos (contactos, políticas…) vêm de cms/src/seed/inner-pages.json
+ *     ou, com --cms, da API do CMS (o que se edita no admin muda a página gerada). Ver page-blocks.mjs.
+ *   - módulos: as restantes ainda estão em pages/<nome>.mjs (HTML escrito a partir do site original).
+ * Se a mesma página existir nas duas, ganha a dos dados. Todas usam o mesmo cabeçalho, rodapé e botão de chamada
+ * da página inicial (layout.mjs). As ligações entre páginas recriadas apontam para os ficheiros locais; as restantes
+ * continuam a apontar para o site real.
  */
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
-import { SPRITE, createLayout, loadFixedData, loadPages, localLinks, pageLinks } from './layout.mjs'
+import { SPRITE, createLayout, loadFixedData, localLinks, pageLinks } from './layout.mjs'
+import { loadAllPages } from './page-blocks.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
-const { values: ARGS } = parseArgs({ options: { only: { type: 'string' }, out: { type: 'string', default: HERE } } })
+const { values: ARGS } = parseArgs({ options: { only: { type: 'string' }, out: { type: 'string', default: HERE }, cms: { type: 'string' }, locale: { type: 'string', default: 'pt' } } })
 const OUT = resolve(ARGS.out)
 mkdirSync(OUT, { recursive: true })
 
 const { sectors } = loadFixedData()
 const layout = createLayout(sectors)
 
-// páginas
-const pages = await loadPages()
+// páginas: dados (ficheiro de sementes ou CMS) + módulos que ainda não foram migrados
+const pages = await loadAllPages({ cms: ARGS.cms, locale: ARGS.locale })
 const only = ARGS.only ? ARGS.only.split(',') : null
 
 // mapa "caminho no site real" -> ficheiro local

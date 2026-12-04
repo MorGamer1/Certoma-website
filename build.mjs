@@ -17,7 +17,8 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { renderBlockHtml, scopedCss, scopedJs } from './cms/src/lib/render-block.mjs'
-import { BASE, SPRITE, ico, e, createLayout, loadFixedData, loadPages, localLinks, pageLinks } from './layout.mjs'
+import { BASE, SPRITE, ico, e, createLayout, loadFixedData, localLinks, pageLinks } from './layout.mjs'
+import { loadAllPages } from './page-blocks.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 
@@ -302,6 +303,6 @@ ${CB_SCRIPT}</body>
 
 const out = resolve(ARGS.out)
 // as páginas interiores já recriadas (pages/*.mjs) navegam localmente; o resto continua a apontar para o site real
-const HTML = localLinks(PAGE, pageLinks(await loadPages()))
+const HTML = localLinks(PAGE, pageLinks(await loadAllPages({ cms: ARGS.cms, locale: ARGS.locale })))
 writeFileSync(out, HTML, 'utf8')
 console.log(out, 'escrito:', [...HTML].length, 'caracteres', ARGS.cms ? `(CMS: ${ARGS.cms})` : '(dados fixos)')

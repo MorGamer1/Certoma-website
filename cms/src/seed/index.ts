@@ -1,7 +1,7 @@
 /**
- * Preenche o CMS com o conteúdo que hoje aparece na página inicial da recriação
- * (setores, categorias, produtos, destaques, rodapé), vindo de src/seed/home-data.json.
- * É seguro correr várias vezes: atualiza o que já existe (pelo ID do site antigo) em vez de duplicar.
+ * Preenche o CMS com o conteúdo que hoje aparece na recriação: página inicial (setores, categorias, produtos,
+ * destaques, rodapé) a partir de src/seed/home-data.json, e as páginas interiores feitas de blocos
+ * (contactos, políticas…) a partir de src/seed/inner-pages.json.
  *
  *   npm run seed
  */
@@ -165,6 +165,15 @@ async function main() {
   const existing = await payload.find({ collection: 'pages', where: { slug: { equals: 'inicio' } }, limit: 1, depth: 0, draft: true })
   if (existing.docs[0]) await payload.update({ collection: 'pages', id: existing.docs[0].id, data: home as never, draft: false })
   else await payload.create({ collection: 'pages', data: home as never, draft: false })
+
+  // ---- páginas interiores feitas de blocos (contactos, políticas…): src/seed/inner-pages.json
+  //      O mesmo ficheiro é lido por ../build-pages.mjs quando não há CMS ligado.
+  const inner = JSON.parse(readFileSync(new URL('./inner-pages.json', import.meta.url), 'utf8')) as { pages: Data[] }
+  for (const page of inner.pages) {
+    const found = await payload.find({ collection: 'pages', where: { slug: { equals: page.slug as string } }, limit: 1, depth: 0, draft: true })
+    if (found.docs[0]) await payload.update({ collection: 'pages', id: found.docs[0].id, data: page as never, draft: false })
+    else await payload.create({ collection: 'pages', data: page as never, draft: false })
+  }
 
   // ---- definições, rodapé e textos fixos
   await payload.updateGlobal({

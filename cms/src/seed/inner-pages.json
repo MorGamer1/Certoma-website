@@ -1,0 +1,146 @@
+{
+  "_comment": "Páginas interiores no formato do CMS (locale pt). Usado pela seed do CMS e pelo build-pages.mjs quando não há CMS ligado.",
+  "pages": [
+    {
+      "slug": "contactos",
+      "title": "Contactos",
+      "blocks": [
+        {
+          "blockType": "contactsOverview",
+          "title": "Contactos",
+          "offices": [
+            {
+              "name": "SEDE",
+              "address": "Zona Industrial de Viadores, lote 36,\n3050-481 - Mealhada, Portugal",
+              "gps": "40. 20' 53'' N 8. 26' 52'' O",
+              "lat": 40.348056,
+              "lng": -8.447778,
+              "hours": "2ª a 6ª feira\n09h00 - 12h30 | 14h00 - 18h30",
+              "phone": "231 947 620",
+              "fax": "231 947 621"
+            },
+            {
+              "name": "FILIAL",
+              "address": "Rua Comandante Sacadura Cabral, 91, Arm. A, AP 1049,\n2671-801 - Sto. António dos Cavaleiros, Portugal",
+              "gps": "38. 49' 4'' N 9. 9' 19'' O",
+              "lat": 38.817778,
+              "lng": -9.155278,
+              "hours": "2ª a 6ª feira\n09h00 - 12h30",
+              "phone": "219 898 950",
+              "fax": "219 898 959"
+            }
+          ],
+          "introTitle": "Contacte-nos",
+          "introText": "Fale connosco. Preencha o formulário para qualquer informação complementar. Daremos resposta o mais breve possível. Ou se preferir envie um email diretamente para um dos nossos departamentos.",
+          "socialLabel": "SOCIAL",
+          "formButtonLabel": "Preencher o Formulário",
+          "formButtonLink": "#contactForm",
+          "departments": [
+            {
+              "name": "Comercial",
+              "email": "vendas@certoma.pt",
+              "icon": "hand-shake"
+            },
+            {
+              "name": "Marketing",
+              "email": "marketing@certoma.pt",
+              "icon": "speaker"
+            },
+            {
+              "name": "Administrativo",
+              "email": "contabilidade@certoma.pt",
+              "icon": "calculator"
+            },
+            {
+              "name": "Assistência Técnica",
+              "email": "posvenda@certoma.pt",
+              "icon": "assistencia"
+            }
+          ]
+        },
+        {
+          "blockType": "contactForm",
+          "anchor": "contactForm",
+          "formId": 1,
+          "formKind": "contact",
+          "title": "Preencha o Formulário",
+          "intro": "",
+          "fields": [
+            {
+              "name": "nome",
+              "label": "NOME*",
+              "type": "text",
+              "required": true
+            },
+            {
+              "name": "email",
+              "label": "EMAIL*",
+              "type": "email",
+              "required": true
+            },
+            {
+              "name": "tel",
+              "label": "TELEFONE*",
+              "type": "number",
+              "required": true
+            },
+            {
+              "name": "entidade",
+              "label": "ENTIDADE*",
+              "type": "text",
+              "required": true
+            },
+            {
+              "name": "msg",
+              "label": "MENSAGEM*",
+              "type": "textarea",
+              "required": true
+            }
+          ],
+          "consentText": "Autorizo o uso dos meus dados pessoais de acordo com a",
+          "consentLinkLabel": "política de privacidade",
+          "consentLinkUrl": "/politica-de-privacidade",
+          "consentEnd": ".",
+          "submitLabel": "Enviar"
+        }
+      ],
+      "_status": "published"
+    },
+    {
+      "slug": "politica-de-privacidade",
+      "title": "Política de Privacidade",
+      "blocks": [
+        {
+          "blockType": "pageText",
+          "title": "Política de Privacidade",
+          "html": "\n<p style=\"text-align:center\"><strong><span style=\"color:black\">POLÍTICA DE PRIVACIDADE E TRATAMENTO DE DADOS</span></strong></p>\n<p><strong><span style=\"color:black\">//Objetivo da Política</span></strong></p>\n<p><span style=\"color:black\">O objetivo desta política é definir de que forma são tratados e utilizados os dados fornecidos, seja através de ferramentas manuais ou automatizadas, de todos os dados pessoais dos colaboradores, clientes, fornecedores, parceiros, visitantes do website e todos os outros cidadãos que possam relacionar-se com a Certoma – Comércio Técnico de Máquinas, Lda.</span></p>\n<p><span style=\"color:black\">A presente política representa o compromisso da empresa em cumprir os princípios de tratamento e direitos dos titulares de acordo com o espelhado no Regulamento (EU) 2016/679, Regulamento Geral de Proteção de Dados, doravante designado por “RGPD”, relativo à proteção de pessoas singulares no que diz respeito ao tratamento de dados pessoais no âmbito organizacional.</span></p>\n<p><span style=\"color:black\">Reservamo-nos o direito de melhorar continuamente os nossos métodos de comunicação e comprometemo-nos a exercer sobre esta política uma lógica de melhoria continua.</span></p>\n<p><strong><span style=\"color:black\">//Âmbito da Política</span></strong></p>\n<p><span style=\"color:black\">Esta política aplica-se a todos os dados pessoais, sendo que consideramos que dados pessoais são:</span></p>\n<ul><li><span style=\"color:black\">“qualquer informação, de qualquer natureza e independentemente do respetivo suporte, incluindo som e imagem, relativa a uma pessoa singular identificada ou identificável”;</span></li><li><span style=\"color:black\">“(…) informação relativa a uma pessoa singular identificada ou identificável («titular dos dados»)” sendo que “(…) é considerada identificável uma pessoa singular que possa ser identificada, direta ou indiretamente, em especial por referência a um identificador, como por exemplo um nome, um número de identificação, dados de localização, identificadores por via eletrónica ou a um ou mais elementos específicos da identidade física, fisiológica, genética, mental, económica, cultural ou social dessa pessoa singular.” (Artigo 4º, do RGPD).</span></li></ul>\n<p><span style=\"color:black\">De acordo com o artigo 2º do RGPD, esta política aplica-se “(…) ao tratamento de dados pessoais por meios total ou parcialmente automatizados, bem como ao tratamento por meios não automatizados de dados pessoais contidos em ficheiros ou a eles destinados.”.</span></p>\n<p><strong><span style=\"color:black\">//Finalidade do tratamento dos dados</span></strong></p>\n<p><span style=\"color:black\">Os dados recolhidos pela Certoma destinam-se a:</span></p>\n<ul><li><span style=\"color:black\">Execução de contratos, faturação, questionários de satisfação, comunicações com os clientes, fornecedores e outros parceiros de negócios;</span></li><li><span style=\"color:black\">Análise estatística;</span></li><li style=\"text-align:justify\"><span style=\"color:black\">Marketing, através do envio de newsletters com informações pertinentes sobre os nossos produtos, recomendações, serviços prestados, últimas entregas, campanhas e outras atividades de marketing, bem como informação generalista sobre os sectores aos quais nos dedicamos;</span></li><li><span style=\"color:black\">Processamento de pedidos de informação/apoio e de eventuais reclamações;</span></li><li><span style=\"color:black\">Candidaturas de emprego e constituição de processos de RH.</span></li></ul>\n<p><span style=\"color:black\">O tratamento da informação recolhida tem como finalidade assegurar os mais elevados níveis de excelência de serviço e comunicação com os nossos clientes e melhorar continuamente a capacidade de satisfazer as suas necessidades.</span></p>\n<p><span style=\"color:black\">Os dados recolhidos nos formulários dos websites destinam-se ao processamento dos pedidos dos utilizadores, e não serão utilizados para qualquer outro processamento. Caso não autorize o tratamento dos seus dados, não poderemos aceitar o seu registo no website.</span></p>\n<p><strong><span style=\"color:black\">//Responsabilidades</span></strong></p>\n<p><span style=\"color:black\">As regras que permitem aos colaboradores ter conhecimento de todas as suas responsabilidades, deveres e formas de atuação constam do Regulamento Interno da empresa, assegurando que a clareza e transparência das normas é transversal a toda a organização.</span></p>\n<p><span style=\"color:black\">Todos os Colaboradores da Certoma são responsáveis pelo cumprimento das regras definidas, bem como por comunicar ao superior hierárquico qualquer anomalia ou violação desta Política e da proteção de dados.</span></p>\n<p><strong><span style=\"color:black\">//Quando e como são recolhidos os dados</span></strong></p>\n<p><span style=\"color:black\">A Certoma recolhe os dados pessoais através de:</span></p>\n<ul><li><span style=\"color:black\">Preenchimento de formulários/matrizes, de pedidos de contacto, no website, por e-mail ou em papel;</span></li><li><span style=\"color:black\">Solicitação eletrónica de envio de newsletters;</span></li><li><span style=\"color:black\">Candidaturas e/ou abertura de processos no âmbito do departamento de recursos humanos;</span></li><li><span style=\"color:black\">Contactos presenciais;</span></li><li><span style=\"color:black\">Abertura de fichas de cliente, notas de encomenda, faturação e outros processos legais e/ou contabilísticos;</span></li><li><span style=\"color:black\">Comunicações através de correio, correio eletrónico, telefone, redes sociais.</span></li></ul>\n<p><span style=\"color:black\">A Certoma assume que os dados recolhidos foram inseridos, fornecidos ou disponibilizados pelo respetivo titular, e que a sua inserção nas bases de dados foi autorizada pelo próprio, sendo os mesmos verdadeiros e exatos.</span></p>\n<p><span style=\"color:black\">Os titulares dos dados pessoais são informados se a recolha dos mesmos constitui ou não uma obrigação legal ou contratual ou um requisito necessário para celebrar um contrato, bem como se o titular está obrigado a fornecer os dados pessoais e as eventuais consequências de não fornecer esses dados.</span></p>\n<p><span style=\"color:black\">Acresce clarificar que apenas serão recolhidos e pedidos os dados estritamente necessários à prestação dos serviços em causa. Os dados pessoais dos Clientes podem ser recolhidos e inseridos pela Certoma em bases de dados automatizadas para a realização de atividades incluídas no âmbito das finalidades da sua recolha e tratamento.</span></p>\n<p><strong><span style=\"color:black\">//Tempo de conservação dos dados pessoais</span></strong></p>\n<p><span style=\"color:black\">Os dados pessoais serão objeto de conservação apenas pelo período necessário para as finalidades que motivaram a sua recolha ou o seu posterior tratamento, estando garantido o cumprimento de todas as normas jurídicas aplicáveis em matéria de arquivo.</span></p>\n<p><strong><span style=\"color:black\">//Direitos dos titulares dos dados</span></strong></p>\n<p><span style=\"color:black\">Nos termos da legislação em vigor, é garantido ao titular dos dados: o direito de acesso, atualização, retificação ou eliminação dos seus dados pessoais, em qualquer altura, bem como o direito de oposição à utilização dos dados facultados para fins de marketing.</span></p>\n<p><span style=\"color:black\">Para o exercício dos seus direitos, poderá contactar-nos:<br>\nPor E-mail:</span> marketing@certoma.pt<br>\n<span style=\"color:black\">Via Postal: Para a nossa sede, sita na Zona Industrial de Viadores, Lote 36, 3050-481 Mealhada</span></p>\n<p><strong><span style=\"color:black\">//Medidas Técnicas e Organizacionais</span></strong></p>\n<p><span style=\"color:black\">A Certoma adota todas as medidas técnicas e organizacionais necessárias à proteção das informações pessoais que lhe são confiadas, de acordo com o art.º 35 da Constituição da República Portuguesa e no Regulamento Geral de Proteção de Dados 2016/679, de 27/04/2016.</span></p>\n<ul><li style=\"text-align:justify\"><span style=\"color:black\">Dando acesso a todos os que o solicitem aos seus dados pessoais, permitindo a sua retificação e atualização, e informação da finalidade dos dados;</span></li><li><span style=\"color:black\">Mediante a assinatura de acordos de confidencialidade com os seus colaboradores;</span></li><li style=\"text-align:justify\"><span style=\"color:black\">Os titulares dos dados têm direito a: acesso aos seus dados; pedido de retificação dos dados; eliminação dos dados; limitação do tratamento; portabilidade dos dados; oposição. Contudo, estes direitos podem ser limitados, de acordo com aquilo que está previsto no artigo 23.º do RGPD, principalmente no que diz respeito: segurança do Estado; defesa; segurança pública; situações de inspeção por autoridades de controlo; defesa dos titulares dos dados ou de outrem; execução de ações cíveis;</span></li><li style=\"text-align:justify\"><span style=\"color:black\">O propósito da recolha e tratamento dos dados é informado no ato do consentimento. Os dados recolhidos de colaboradores, clientes, fornecedores e outros parceiros são utilizados para fins contratuais, legais e contabilísticos;</span></li><li style=\"text-align:justify\"><span style=\"color:black\">A Certoma informa regularmente os seus Clientes e parceiros de negócios dos produtos/serviços que comercializa, ou quaisquer outras informações consideradas relevantes através de envio de newsletter. A assinatura de newsletters pode ser cancelada pelo titular dos dados a qualquer momento. O armazenamento de dados pessoais que permitem o envio de newsletters pode ser revogado a qualquer momento. Para efeitos de revogação do consentimento ou cancelamento de subscrição, o endereço correspondente pode ser encontrado em cada newsletter;</span></li><li style=\"text-align:justify\"><span style=\"color:black\">Não haverá transferência de dados pessoais recolhidos pelo serviço de newsletter para terceiros.</span></li></ul>\n<p><strong><span style=\"color:black\">//Medidas de segurança</span></strong></p>\n<p><span style=\"color:black\">A Certoma obriga-se a tomar as medidas de segurança apropriadas contra a destruição, perda, modificação, acesso ou a difusão acidental ou não autorizada e não pode ser responsabilizada por qualquer facto ilícito que não esteja na sua disponibilidade impedir e prever, nomeadamente através de:</span></p>\n<ul><li style=\"text-align:justify\"><span style=\"color:black\">Uso de mecanismos de encriptação da informação, tanto no seu armazenamento como na sua transmissão;</span></li><li style=\"text-align:justify\"><span style=\"color:black\">Proteção dos sistemas informáticos por antivírus fidedigno e permanentemente atualizado;</span></li><li style=\"text-align:justify\"><span style=\"color:black\">Acesso a todos os meios eletrónicos (PC, portáteis, tablets, smartphones, etc.) devidamente protegidos por password ou dados biométricos;</span></li><li style=\"text-align:justify\"><span style=\"color:black\">Adoção de medidas de segurança físicas e lógicas que entendemos serem indispensáveis à proteção dos dados pessoais dos nossos clientes, ao nível da infraestrutura física da empresa.</span></li></ul>\n<p><span style=\"color:black\">Em situação de falha de segurança a Certoma procurará informar a autoridade de controlo nacional (artigo 51.º RGDP) e junto desta entidade solicitar apoio para minimizar os danos decorrentes da falha.</span></p>\n<p><span style=\"color:black\">A Certoma pode comunicar os seus dados pessoais a terceiros, desde que:</span></p>\n<p><span style=\"color:black\">·</span> <span style=\"color:black\">Tenha o consentimento dos utilizadores, de forma inequívoca;</span></p>\n<ul><li style=\"text-align:justify\"><span style=\"color:black\">Na sequência do cumprimento de uma obrigação legal, de uma deliberação da Comissão Nacional de Proteção de Dados (CNPD) ou de uma ordem judicial;</span></li><li style=\"text-align:justify\"><span style=\"color:black\">Necessário para a proteção dos interesses vitais dos utilizadores ou qualquer outra finalidade legítima prevista na lei.</span></li></ul>\n<p><span style=\"color:black\">Apenas utilizadores devidamente autorizados, definidos com base nos princípios need to know e least privileges, poderão aceder aos recursos e informações disponibilizadas nas bases de dados geridas ou desenvolvidas pela Certoma.</span></p>\n<p><span style=\"color:black\">O utilizador apenas está autorizado a fazer uso dos conteúdos da nossa aplicação única e exclusivamente para os fins a que se destinam, sendo-lhe expressamente proibido, reproduzir, publicar ou divulgar publicamente, distribuir ou, por qualquer outra forma, tornar os conteúdos acessíveis a terceiros, para fins de comunicação pública ou de comercialização, sendo-lhe ainda vedado proceder a qualquer alteração dos conteúdos.</span></p>\n<p><span style=\"color:black\">A Certoma garante a eliminação dos dados, assim que estes deixem de ser necessários em termos legais, financeiros e contabilísticos.</span></p>\n<p><strong><span style=\"color:black\">//Visitas ao website</span></strong></p>\n<p>Ao visitar o nosso website, o nosso servidor Web guarda, por norma, entre outros dados sobre o navegador e o sistema operativo utilizado, as páginas da Web visitadas no nosso website e a data da visita. Esta tecnologia não identifica o utilizador, apenas nos permite compilar estatísticas agregadas sobre os nossos visitantes e a sua utilização do website. Utilizamos este tipo de dados para melhorar o conteúdo e a funcionalidade do nosso website e das atualizações por mensagem de correio eletrónico, para melhor entender os nossos clientes e visitantes e para melhorar os serviços que disponibilizamos.<br>\n<br>\n<strong>//Política de cookies</strong></p>\n<p><span style=\"color:black\">Utilizamos cookies para analisar o comportamento do cliente, administrar o site e recolher informações sobre os utilizadores, com o intuito de personalizar e aprimorar a sua experiência connosco.</span></p>\n<p><span style=\"color:black\">Um cookie é um pequeno ficheiro de texto armazenado no seu computador ou dispositivos móveis. Os cookies armazenam informações que são usadas para ajudar a fazer com que os sites funcionem. Só podemos aceder aos cookies criados pelo nosso site. Pode controlar os seus cookies ao nível do navegador. Ao desativar os cookies, pode impedir o uso de determinadas funções.</span></p>\n<p><span style=\"color:black\">Nós usamos cookies para os seguintes fins:</span></p>\n<ul><li><span style=\"color:black\"><strong>Cookies necessários</strong> – são necessários para que possa usar alguns recursos importantes no nosso site. Esses cookies não recolhem nenhuma informação pessoal.</span></li><li style=\"text-align:justify\"><span style=\"color:black\"><strong>Cookies de funcionalidade</strong> – fornecem funcionalidade que torna o uso do nosso serviço mais conveniente e possibilita o fornecimento de recursos mais personalizados. Por exemplo, eles podem lembrar o seu nome e e-mail em formulários.</span></li><li style=\"text-align:justify\"><span style=\"color:black\"><strong>Cookies analíticos</strong> – são utilizados ​​para monitorizar o uso e o desempenho do nosso site e serviços.</span></li><li style=\"text-align:justify\"><span style=\"color:black\"><strong>Cookies de publicidade</strong> – são utilizados ​​para fornecer anúncios relevantes de acordo com as suas preferências.</span></li><li style=\"text-align:justify\"><span style=\"color:black\"><strong>Cookies de sessão</strong> - são temporários, permanecem nos cookies do seu navegador de internet (browser) até sair do site. A informação obtida permite identificar problemas e fornecer uma melhor experiência de navegação.</span></li></ul>\n<p><span style=\"color:black\">Usamos o Google Analytics para medir o tráfego no nosso site. O Google tem sua própria Política de Privacidade. Se não pretender que as suas visitas a sítios Web sejam detetadas pelo Google Analytics, aceda a</span> <a href=\"http://tools.google.com/dlpage/gaoptout\" target=\"_blank\" rel=\"noopener\"><span style=\"color:blue\">http://tools.google.com/dlpage/gaoptout</span></a></p>\n<p><strong><span style=\"color:black\">//Uso de cookies na abertura das nossas newsletters</span></strong></p>\n<p><span style=\"color:black\">As nossas newsletters podem, para fins estatísticos, conter um único \"pixel\" que nos permite saber se são abertas e verificar os cliques através de links ou anúncios dentro da newsletter. O utilizador tem sempre a possibilidade de desativar o envio da newsletter no próprio documento.</span></p>\n<p><span style=\"color:black\">Os cookies armazenados no seu computador podem ser removidos através das configurações do seu navegador. Para obter mais informações sobre os cookies, incluindo para saber que cookies foram instalados e como podem ser geridos e eliminados, consulte</span> <a href=\"http://www.allaboutcookies.org/\" target=\"_blank\" rel=\"noopener\"><span style=\"color:blue\">www.allaboutcookies.org</span></a><span style=\"color:black\">.</span></p>\n<p><strong><span style=\"color:black\">//Alterações à Política de privacidade</span></strong></p>\n<p><span style=\"color:black\">Reservamo-nos o direito para atualizar e alterar a nossa política a qualquer altura, sendo da nossa responsabilidade informar os clientes das alterações que alterem o consentimento alcançado anteriormente, ficando ao critério destes a continuidade do ato contratual.</span></p>\n<p><span style=\"color:black\">Caso sejam realizadas alterações materiais a esta política, os clientes serão notificados por e-mail ou através de uma notificação no nosso website.</span></p>\n<p><strong><span style=\"color:black\">//Questões e Sugestões</span></strong></p>\n<p><span style=\"color:black\">A recolha e o tratamento de dados pessoais serão efetuados de acordo com a legislação aplicável e vigente, e em consonância com as orientações da Comissão Nacional de Proteção de Dados.</span></p>\n<p><span style=\"color:black\">Qualquer questão relativa à recolha e ao tratamento da informação dos Clientes Certoma será regida pela lei em vigor.</span></p>\n<p><span style=\"color:black\">Para saber mais sobre a forma como a Certoma trata os seus dados pessoais, ou para esclarecer qualquer dúvida, reclamação ou comentário sobre a Política de Privacidade, por favor entre em contacto:<br>\nPor E-mail:</span> marketing@certoma.pt<br>\n<span style=\"color:black\">Via Postal: Para a nossa sede, sita na Zona Industrial de Viadores, Lote 36, 3050-481 Mealhada</span></p>\n<p>&nbsp;</p>\n<p>&nbsp;</p>\n<p>&nbsp;</p>\n"
+        }
+      ],
+      "_status": "published"
+    },
+    {
+      "slug": "cookies",
+      "title": "Política de qualidade",
+      "blocks": [
+        {
+          "blockType": "pageText",
+          "title": "Política de Qualidade",
+          "html": "<ul>\n<li><span style=\"background-color:white\"><span style=\"color:black\">Adotar uma postura de fortíssima orientação para o cliente, no sentido de satisfazer cada vez mais as necessidades por si expressas;</span></span></li>\n<li><span style=\"background-color:white\"><span style=\"color:black\">Oferecer aos seus clientes equipamentos, produtos e serviços de qualidade que satisfaçam plenamente as suas expectativas, e que mantenham a empresa como “empresa de referência” no sector, cumprindo os requisitos legais;</span></span></li>\n<li><span style=\"background-color:white\"><span style=\"color:black\">Fomentar a formação e atualização profissional de todos os seus colaboradores, pois a sua participação é fundamental na melhoria contínua da eficiência e competência técnica dos seus serviços.</span></span></li>\n<li><span style=\"background-color:white\"><span style=\"color:black\">Cumprir os requisitos e melhorar continuamente a eficácia do sistema de gestão da Qualidade.</span></span></li>\n</ul>"
+        }
+      ],
+      "_status": "published"
+    },
+    {
+      "slug": "avaliacao-de-fornecedores",
+      "title": "Avaliação de fornecedores",
+      "blocks": [
+        {
+          "blockType": "pageText",
+          "title": "AVALIAÇÃO DE FORNECEDORES",
+          "html": "<p>A metodologia implementada para avaliação dos nossos fornecedores qualificados tem como objetivo melhorar continuamente o nosso e o vosso desempenho. A avaliação é anual e consiste na análise do cumprimento das condições de cada encomenda efetuada ao longo do ano, permitindo classificar cada fornecedor como:</p>\n<p><strong>Apto</strong>, quando reúne todas as condições para ser fornecedor qualificado da Certoma</p>\n<p><strong>Apto, mas com reservas</strong>, quando reúne as condições, mas tem dificuldade em cumprir os prazos de entrega e, por essa razão, a empresa terá que programar melhor as encomendas</p>\n<p><strong>Não reúne as cond</strong>ições, quando o fornecedor não cumpre o mínimo para ser considerado um fornecedor qualificado. Neste último caso, o fornecedor é eliminado da Lista de Fornecedores Qualificados, ficando, no entanto, como reserva, para casos de necessidade extrema.</p>"
+        }
+      ],
+      "_status": "published"
+    }
+  ]
+}
