@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { loadPages } from './layout.mjs'
-import { BASE, aos, sp, socialsRow, field, recaptchaBox, mapEmbed, e } from './pages/_helpers.mjs'
+import { BASE, aos, sp, socialsRow, field, recaptchaBox, mapEmbed, productPicker, e } from './pages/_helpers.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 
@@ -106,16 +106,52 @@ ${sp('30')}
 </section>`
 }
 
-/** Formulário: o mesmo aspeto do site; só valida no navegador (a recriação não envia nada). */
-function contactForm(b) {
+/** O <form>: campos, consentimento, reCAPTCHA (marcador) e botão. Só valida no navegador (a recriação não envia nada). */
+function formHtml(b, { layout }) {
   const id = num(b.formId, 1)
   const fields = (b.fields || []).map((f) => {
+    const fid = `f${id}-${f.name}`
+    if (f.type === 'productSelect') {
+      return productPicker({ id: fid, label: T(f.label), required: f.required === true, sectors: layout?.sectors || [],
+        ...(T(f.placeholder) ? { placeholder: T(f.placeholder) } : {}), ...(T(f.hint) ? { hint: T(f.hint) } : {}) })
+    }
     const kind = ['text', 'email', 'number', 'textarea'].includes(f.type) ? f.type : 'text'
-    return field(`f${id}-${f.name}`, esc(f.label), kind, f.required === false ? '' : ' data-required')
+    return field(fid, esc(f.label), kind, f.required === false ? '' : ' data-required')
   }).join('\n')
   const consentLink = T(b.consentLinkLabel)
     ? ` <a class="c-blue text-decoration-underline" href="${e(T(b.consentLinkUrl).startsWith('/') ? BASE + b.consentLinkUrl : T(b.consentLinkUrl) || '#')}">${esc(b.consentLinkLabel)}</a>`
     : ''
+  return `<form class="formBuild" id="formBuild-${id}" novalidate data-form="${e(T(b.formKind) || 'contact')}">
+<input type="hidden" name="formid" value="${id}">
+${fields}
+<div class="formBuild-input rgpd"${aos()}><label for="f${id}-rgpd">${esc(b.consentText)}${consentLink}${esc(b.consentEnd)}</label><input id="f${id}-rgpd" type="checkbox" name="f${id}-rgpd" data-required></div>
+${recaptchaBox}
+<button type="submit" id="submitForm-${id}"${aos()}>${esc(b.submitLabel)}</button>
+${sp('15')}
+<div class="alert" id="returnResult-${id}" style="display:none" role="status"></div>
+</form>`
+}
+
+/**
+ * Formulário. variant "page" (por omissão): secção com título grande, como em Contactos.
+ * variant "narrow": coluna estreita com dois títulos, como em Pedir orçamento.
+ */
+function contactForm(b, ctx) {
+  if (b.variant === 'narrow') {
+    return `<section>
+${sp('90')}
+<div class="container-fluid"><div class="row justify-content-center"><div class="col-12 col-md-10 col-lg-8 col-xxl-3">
+<div class="t25 poppins light text-center text-uppercase"${aos()}>${esc(b.title)}</div>
+${sp('30')}
+<div class="t18 text-center"${aos('up', 100)}>${esc(b.intro)}</div>
+${sp('30')}
+<div class="t25 poppins light text-center text-uppercase"${aos('up', 300)}>${esc(b.subtitle)}</div>
+${sp('30')}
+${formHtml(b, ctx)}
+</div></div></div>
+${sp('90')}
+</section>`
+  }
   return `<section id="${e(T(b.anchor) || 'contactForm')}">
 ${sp('90 md-spacer30')}
 <div class="container-fluid">
@@ -126,15 +162,7 @@ ${sp('30')}
 ${sp('30')}
 </div></div>
 <div class="row justify-content-center"><div class="col-12 col-lg-10 col-xxl-3">
-<form class="formBuild" id="formBuild-${id}" novalidate data-form="${e(T(b.formKind) || 'contact')}">
-<input type="hidden" name="formid" value="${id}">
-${fields}
-<div class="formBuild-input rgpd"${aos()}><label for="f${id}-rgpd">${esc(b.consentText)}${consentLink}${esc(b.consentEnd)}</label><input id="f${id}-rgpd" type="checkbox" name="f${id}-rgpd" data-required></div>
-${recaptchaBox}
-<button type="submit" id="submitForm-${id}"${aos()}>${esc(b.submitLabel)}</button>
-${sp('15')}
-<div class="alert" id="returnResult-${id}" style="display:none" role="status"></div>
-</form>
+${formHtml(b, ctx)}
 </div></div>
 </div>
 ${sp('60')}

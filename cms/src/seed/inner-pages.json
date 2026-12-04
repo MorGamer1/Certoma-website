@@ -107,6 +107,60 @@
       "_status": "published"
     },
     {
+      "slug": "pedir-orcamento",
+      "title": "Pedir Orçamento",
+      "_status": "published",
+      "blocks": [
+        {
+          "blockType": "contactForm",
+          "variant": "narrow",
+          "anchor": "",
+          "formId": 4,
+          "formKind": "quote",
+          "title": "Pedido de orçamento ou demonstração",
+          "intro": "",
+          "subtitle": "Preencha o formulário",
+          "fields": [
+            {
+              "name": "nome",
+              "label": "NOME*",
+              "type": "text",
+              "required": true
+            },
+            {
+              "name": "email",
+              "label": "EMAIL*",
+              "type": "email",
+              "required": true
+            },
+            {
+              "name": "tel",
+              "label": "TELEFONE*",
+              "type": "number",
+              "required": true
+            },
+            {
+              "name": "entidade",
+              "label": "ENTIDADE/EMPRESA*",
+              "type": "text",
+              "required": true
+            },
+            {
+              "name": "produto",
+              "label": "PRODUTO DE INTERESSE",
+              "type": "productSelect",
+              "required": false
+            }
+          ],
+          "consentText": "Autorizo o uso dos meus dados pessoais de acordo com a",
+          "consentLinkLabel": "política de privacidade",
+          "consentLinkUrl": "/politica-de-privacidade",
+          "consentEnd": ".",
+          "submitLabel": "Enviar"
+        }
+      ]
+    },
+    {
       "slug": "politica-de-privacidade",
       "title": "Política de Privacidade",
       "blocks": [

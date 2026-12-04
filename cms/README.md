@@ -44,11 +44,11 @@ Notas:
 
 | Menu do admin | O que é |
 | --- | --- |
-| Páginas | Título, endereço, página-mãe (menu) e **blocos**: banner com vídeo, slider de setores, produtos em destaque, "Descubra o nosso mundo", chamada para ação, texto e imagem, bloco de código, e os das páginas interiores (texto de página, contactos, formulário de contacto). A página `inicio` está montada com os blocos da home atual; `contactos`, `politica-de-privacidade`, `cookies` (a "Política de qualidade") e `avaliacao-de-fornecedores` com os das páginas interiores. |
+| Páginas | Título, endereço, página-mãe (menu) e **blocos**: banner com vídeo, slider de setores, produtos em destaque, "Descubra o nosso mundo", chamada para ação, texto e imagem, bloco de código, e os das páginas interiores (texto de página, contactos, formulário de contacto). A página `inicio` está montada com os blocos da home atual; `contactos`, `pedir-orcamento`, `politica-de-privacidade`, `cookies` (a "Política de qualidade") e `avaliacao-de-fornecedores` com os das páginas interiores. |
 | Produtos | 47 produtos (45 das listas dos setores + 2 destaques). Rascunho/publicado, destaques e características como listas, galeria, relacionados, transferências, SEO. Guarda o `legacyId` para manter `/produtos/{id}/{slug}`. |
 | Categorias | Uma árvore: os 5 setores no topo, 29 subcategorias por baixo. |
 | Marcas | Vazio por agora. |
-| Pedidos | Caixa de entrada dos formulários. Qualquer pessoa pode **criar** um pedido (`POST /api/requests`), só a equipa os **vê**. |
+| Pedidos | Caixa de entrada dos formulários. Qualquer pessoa pode **criar** um pedido (`POST /api/requests`), só a equipa os **vê**. Os pedidos de orçamento têm ainda a **categoria** escolhida e o **texto livre** do campo "Produto de interesse" (para quando a pessoa escreve um modelo que não está na lista). |
 | Newsletter | Subscritores com data de consentimento. |
 | Ficheiros | Imagens, mp4 e PDF. O texto alternativo é obrigatório. |
 | Utilizadores | Administrador (tudo) e Editor (conteúdo e pedidos, sem utilizadores nem definições). O primeiro utilizador é sempre administrador. Suporta chave de API para o site. |
@@ -89,9 +89,9 @@ O que vem do CMS:
 - **Setores, subcategorias e produtos** dos menus grandes (nome, frase curta, imagem, etiqueta de filtro, 100% elétrico, ordem), com os filtros e o título da lista definidos em cada setor ("Título da lista no menu" e "Filtros no menu").
 - **Imagens e vídeos**: se o campo "Ficheiros" estiver preenchido usa o ficheiro enviado (servido pelo CMS); senão usa o endereço do site antigo (`legacy…Url`).
 
-### Páginas interiores (Contactos e páginas de texto)
+### Páginas interiores (Contactos, Pedir orçamento e páginas de texto)
 
-Quatro páginas interiores já vêm do CMS: **Contactos**, **Política de privacidade**, **Política de qualidade** (endereço `cookies`, como no site real) e **Avaliação de fornecedores**. Gera-as com:
+Cinco páginas interiores já vêm do CMS: **Contactos**, **Pedir orçamento**, **Política de privacidade**, **Política de qualidade** (endereço `cookies`, como no site real) e **Avaliação de fornecedores**. Gera-as com:
 
 ```
 node ../build-pages.mjs --cms http://127.0.0.1:3000 --out ..
@@ -101,11 +101,22 @@ node ../build-pages.mjs --cms http://127.0.0.1:3000 --out ..
 
 - **Texto de página**: título + HTML (campo de código). Serve para políticas e textos corridos. `<script>` e atributos `onclick=`/`onload=` etc. são retirados ao gerar.
 - **Contactos (moradas e departamentos)**: moradas com mapa (latitude/longitude), horário, telefone e fax; texto de apresentação; departamentos com email e ícone.
-- **Formulário de contacto**: título, campos (nome interno, etiqueta, tipo, obrigatório), consentimento e botão. A recriação só valida no navegador: **não envia nada**.
+- **Formulário de contacto**: título, campos (nome interno, etiqueta, tipo, obrigatório), consentimento e botão. A recriação só valida no navegador: **não envia nada**. O campo **Aspeto** escolhe entre a secção da página de Contactos e a coluna estreita do Pedir orçamento (que tem um "Segundo título" por cima dos campos). O tipo de campo **Produto de interesse** desenha a caixa de pesquisa com lista por categorias (ver abaixo); aceita ainda "Texto de ajuda dentro do campo" e "Nota no fim da lista", por idioma.
 
-Só entram as páginas **publicadas** (rascunhos não saem). Uma página do CMS com um bloco que a recriação ainda não desenha é saltada com um aviso. As páginas que ainda não estão no CMS (Sobre nós, Assistência, Aluguer, Pedir orçamento, Recrutamento, Merchandising) continuam em `../pages/*.mjs` e saem iguais, com ou sem `--cms`.
+Só entram as páginas **publicadas** (rascunhos não saem). Uma página do CMS com um bloco que a recriação ainda não desenha é saltada com um aviso. As páginas que ainda não estão no CMS (Sobre nós, Assistência, Aluguer, Recrutamento x2, Merchandising) continuam em `../pages/*.mjs` e saem iguais, com ou sem `--cms`.
+
+Com `--cms`, as imagens dos produtos usam por defeito o endereço do próprio CMS; se o site for servido de outro sítio, junta `--media-base https://endereco-das-imagens`.
 
 Sem `--cms`, o `build-pages.mjs` usa `src/seed/inner-pages.json`, o mesmo ficheiro que o `npm run seed` carrega para o CMS.
+
+#### Campo "Produto de interesse" (Pedir orçamento)
+
+É um campo de pesquisa com lista incorporada. A pessoa pode:
+
+- **escrever**: a pesquisa ignora acentos e maiúsculas, aceita várias palavras ("lavadora autónoma") e mostra o caminho de cada resultado (Setor › Categoria › Produto);
+- **abrir a lista**: árvore Setor › Categoria › grupo (Condutor apeado, Condutor sentado…) › Produto, tal como nos menus do site. Setas ↑↓ navegam, → ← abrem e fecham, Enter escolhe, Esc fecha.
+
+Uma categoria sem produtos na lista também pode ser escolhida (guarda `categoria:<id>`), e um texto que não esteja na lista fica como texto livre. O campo é opcional. A lista **segue o CMS**: um produto aparece sob a subcategoria em que estiver no CMS, e produtos novos entram sozinhos ao gerar com `--cms`. (Sem a subcategoria do produto no CMS, fica na primeira categoria do setor, como nos menus.) Nada é enviado: só o valor escolhido é guardado no formulário, localmente.
 
 Ainda é fixo no `build.mjs`: rodapé, menu lateral ("Sobre nós", "Notícias"…), logótipos e o botão do telefone. Blocos que o CMS já tem mas a página ainda não desenha ("cta", "texto e imagem") são ignorados com um aviso.
 
@@ -165,7 +176,7 @@ Para produção com Postgres são precisas migrações (`npm run payload migrate
 ## O que ainda não existe
 
 - Pré-visualização ao vivo dos blocos de código dentro do admin (hoje vê-se com `npm run site`).
-- Ligar o rodapé e o menu lateral ao CMS (a home, os menus de produtos e quatro páginas interiores já estão ligados), as restantes páginas interiores (Sobre nós, Assistência, Aluguer, Pedir orçamento, Recrutamento, Merchandising) e depois passar o `build.mjs` para Astro.
+- Ligar o rodapé e o menu lateral ao CMS (a home, os menus de produtos e cinco páginas interiores já estão ligados), as restantes páginas interiores (Sobre nós, Assistência, Aluguer, Recrutamento x2, Merchandising) e depois passar o `build.mjs` para Astro.
 - Guardar na pasta "Ficheiros" as imagens e vídeos que hoje estão em URLs do site antigo (campos `legacy…Url`).
 - Formulários do site a gravar em Pedidos, com envio de email primeiro.
 - O botão "Pré-visualizar" (precisa da variável `PREVIEW_URL` com o endereço do site local).

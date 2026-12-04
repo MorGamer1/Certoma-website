@@ -322,17 +322,27 @@ export interface Page {
             blockType: 'contactsOverview';
           }
         | {
+            variant?: ('page' | 'narrow') | null;
             anchor?: string | null;
             formId: number;
             formKind?: string | null;
             title: string;
             intro?: string | null;
+            subtitle?: string | null;
             fields?:
               | {
                   name: string;
                   label: string;
-                  type?: ('text' | 'email' | 'number' | 'textarea') | null;
+                  type?: ('text' | 'email' | 'number' | 'textarea' | 'productSelect') | null;
                   required?: boolean | null;
+                  /**
+                   * Vazio = "Pesquise ou escolha na lista". A lista de produtos vem dos setores, categorias e produtos do CMS.
+                   */
+                  placeholder?: string | null;
+                  /**
+                   * Vazio = "Não encontra? Escreva livremente o que procura."
+                   */
+                  hint?: string | null;
                   id?: string | null;
                 }[]
               | null;
@@ -633,6 +643,14 @@ export interface Request {
   phone?: string | null;
   company?: string | null;
   product?: (number | null) | Product;
+  /**
+   * Quando a pessoa escolheu uma categoria (ainda não sabe o modelo) e não um produto.
+   */
+  category?: (number | null) | Category;
+  /**
+   * O que a pessoa escreveu em "Produto de interesse" quando não escolheu nenhum da lista.
+   */
+  productText?: string | null;
   message?: string | null;
   consent?: boolean | null;
   sourceUrl?: string | null;
@@ -941,11 +959,13 @@ export interface PagesSelect<T extends boolean = true> {
         contactForm?:
           | T
           | {
+              variant?: T;
               anchor?: T;
               formId?: T;
               formKind?: T;
               title?: T;
               intro?: T;
+              subtitle?: T;
               fields?:
                 | T
                 | {
@@ -953,6 +973,8 @@ export interface PagesSelect<T extends boolean = true> {
                     label?: T;
                     type?: T;
                     required?: T;
+                    placeholder?: T;
+                    hint?: T;
                     id?: T;
                   };
               consentText?: T;
@@ -1102,6 +1124,8 @@ export interface RequestsSelect<T extends boolean = true> {
   phone?: T;
   company?: T;
   product?: T;
+  category?: T;
+  productText?: T;
   message?: T;
   consent?: T;
   sourceUrl?: T;

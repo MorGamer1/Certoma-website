@@ -3,6 +3,7 @@
  * Gera as páginas interiores (Contactos, Sobre Nós, …) como ficheiros .html na pasta do projeto.
  *
  * Uso:  node build-pages.mjs [--only contactos,sobre-nos] [--out pasta] [--cms http://127.0.0.1:3000 [--locale pt]]
+ *       (com --cms, os menus e a lista do campo "Produto de interesse" também vêm do CMS)
  *
  * Há duas origens de páginas:
  *   - dados (CMS): as páginas feitas de blocos (contactos, políticas…) vêm de cms/src/seed/inner-pages.json
@@ -16,15 +17,16 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
-import { SPRITE, createLayout, loadFixedData, localLinks, pageLinks } from './layout.mjs'
+import { SPRITE, createLayout, loadCmsCatalog, loadFixedData, localLinks, pageLinks } from './layout.mjs'
 import { loadAllPages } from './page-blocks.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
-const { values: ARGS } = parseArgs({ options: { only: { type: 'string' }, out: { type: 'string', default: HERE }, cms: { type: 'string' }, locale: { type: 'string', default: 'pt' } } })
+const { values: ARGS } = parseArgs({ options: { only: { type: 'string' }, out: { type: 'string', default: HERE }, cms: { type: 'string' }, locale: { type: 'string', default: 'pt' }, 'media-base': { type: 'string' } } })
 const OUT = resolve(ARGS.out)
 mkdirSync(OUT, { recursive: true })
 
-const { sectors } = loadFixedData()
+// setores, categorias e produtos (menus e campo "Produto de interesse"): do CMS com --cms, senão os dados fixos
+const { sectors } = ARGS.cms ? await loadCmsCatalog(ARGS.cms, ARGS.locale, ARGS['media-base'] || ARGS.cms) : loadFixedData()
 const layout = createLayout(sectors)
 
 // páginas: dados (ficheiro de sementes ou CMS) + módulos que ainda não foram migrados

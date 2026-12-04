@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { cleanHtml, dataPage, loadFixedPages, renderPageBlock, supportsBlocks } from '../../page-blocks.mjs'
+import { buildProductTree, productPicker } from '../../pages/_helpers.mjs'
 
 const layout = { header: () => '', footer: () => '' }
 const ctx = { layout }
@@ -59,6 +60,64 @@ test('supportsBlocks só aceita blocos conhecidos', () => {
 test('dataPage dá o nome do ficheiro local e as páginas fixas estão completas', () => {
   assert.equal(dataPage({ slug: 'a/b', title: 'x', blocks: [] }).file, 'a-b.html')
   const pages = loadFixedPages()
-  assert.deepEqual(pages.map((p) => p.slug).sort(), ['avaliacao-de-fornecedores', 'contactos', 'cookies', 'politica-de-privacidade'])
+  assert.deepEqual(pages.map((p) => p.slug).sort(), ['avaliacao-de-fornecedores', 'contactos', 'cookies', 'pedir-orcamento', 'politica-de-privacidade'])
   for (const p of pages) assert.ok(p.body(ctx).length > 200, p.slug)
+})
+
+// setores no formato do menu: [id, nome, [[idCat, nomeCat]], título, filtros, [[caminho, nome, frase, imagem, filtro, elétrico, idCat?]]]
+const SECTORS = [
+  [1, 'Industrial', [[10, 'Lavadoras'], [11, 'Aspiradores']], 'LAVADORAS', ['TUDO', 'APEADO', 'SENTADO'], [
+    ['61/rcm-bit', 'RCM BIT', 'Lavadora', 'x.jpg', 'APEADO', 0],
+    ['77/rcm-link', 'RCM LINK', 'Lavadora', 'x.jpg', 'SENTADO', 0],
+    ['90/aspi-1', 'ASPI 1 <b>', '', 'x.jpg', '', 1, 11],
+  ]],
+  [2, 'Praias', [], 'BEACHTECH', ['TUDO'], [['40/bt-2000', 'BT 2000', '', 'x.jpg', '', 0]]],
+]
+
+test('buildProductTree: 1.ª categoria por omissão, idCat manda, filtros em grupos, setor sem categorias', () => {
+  const t = buildProductTree(SECTORS)
+  assert.equal(t.length, 2)
+  assert.equal(t[0].count, 3)
+  const [lav, asp] = t[0].categories
+  assert.deepEqual(lav.groups.map((g) => [g.label, g.products.map((p) => p.name)]), [['APEADO', ['RCM BIT']], ['SENTADO', ['RCM LINK']]])
+  assert.deepEqual(asp.groups.map((g) => g.products.map((p) => p.name)), [['ASPI 1 <b>']])
+  assert.equal(asp.groups[0].products[0].electric, true)
+  assert.equal(t[1].categories.length, 1)
+  assert.equal(t[1].categories[0].virtual, true)
+  assert.equal(t[1].categories[0].groups[0].products[0].name, 'BT 2000')
+  assert.deepEqual(buildProductTree(), [])
+})
+
+test('productPicker: árvore acessível, valores escapados, pesquisa sem acentos e categoria sem produtos escolhível', () => {
+  const html = productPicker({ id: 'f9-produto', label: 'Produto', sectors: [...SECTORS, [3, 'Águas', [[30, 'Inspeção vídeo']], 'X', ['TUDO'], []]] })
+  assert.match(html, /role="combobox"[^>]*aria-controls="f9-produto-panel"/)
+  assert.match(html, /<input id="f9-produto" type="hidden" name="f9-produto" value="">/)
+  assert.match(html, /name="f9-produto-texto"/)
+  assert.match(html, /data-value="61\/rcm-bit"[^>]*data-path="Industrial › Lavadoras › APEADO"/)
+  assert.match(html, /data-kind="category" data-value="categoria:30"/)
+  assert.match(html, /data-search="[^"]*inspecao video/)
+  assert.match(html, /ASPI 1 &lt;b&gt;/)
+  assert.match(html, /data-path="Praias"/) // setor sem categorias: sem o nível repetido
+  assert.doesNotMatch(html, /<b>/)
+  assert.doesNotMatch(html, /data-required/)
+  assert.match(productPicker({ id: 'a', required: true, sectors: [] }), /data-required/)
+  // todos os ids dos itens são únicos
+  const ids = [...html.matchAll(/ id="(f9-produto-o\d+)"/g)].map((m) => m[1])
+  assert.equal(new Set(ids).size, ids.length)
+})
+
+test('contactForm: campo de produto usa os setores do layout; variante estreita tem dois títulos', () => {
+  const block = {
+    blockType: 'contactForm', variant: 'narrow', formId: 4, formKind: 'quote', title: 'Pedido', subtitle: 'Preencha', submitLabel: 'Enviar',
+    fields: [{ name: 'nome', label: 'NOME*', type: 'text', required: true }, { name: 'produto', label: 'PRODUTO', type: 'productSelect', required: false, hint: 'Escreva à vontade' }],
+  }
+  const html = renderPageBlock(block, { layout: { sectors: SECTORS } })
+  assert.match(html, /col-md-10 col-lg-8 col-xxl-3/)
+  assert.match(html, /Pedido<\/div>[\s\S]*Preencha<\/div>/)
+  assert.match(html, /id="f4-produto-q"/)
+  assert.match(html, /RCM BIT/)
+  assert.match(html, /Escreva à vontade/)
+  assert.doesNotMatch(html, /id="f4-produto-q"[^>]*data-required/)
+  // sem setores no layout, o campo existe na mesma (texto livre)
+  assert.match(renderPageBlock(block, { layout: {} }), /id="f4-produto-q"/)
 })

@@ -17,7 +17,7 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { renderBlockHtml, scopedCss, scopedJs } from './cms/src/lib/render-block.mjs'
-import { BASE, SPRITE, ico, e, createLayout, loadFixedData, localLinks, pageLinks } from './layout.mjs'
+import { BASE, SPRITE, ico, e, createLayout, loadFixedData, loadCmsCatalog, cmsGet, refId, localLinks, pageLinks } from './layout.mjs'
 import { loadAllPages } from './page-blocks.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
@@ -47,61 +47,16 @@ function loadFixed() {
 }
 
 // ---------------------------------------------------------------- dados do CMS
-async function cmsGet(base, path, params) {
-  const url = base.replace(/\/+$/, '') + path + '?' + new URLSearchParams(params).toString()
-  try {
-    const r = await fetch(url, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(30000) })
-    if (!r.ok) throw new Error(`${r.status} ${r.statusText}`)
-    return await r.json()
-  } catch (ex) {
-    console.error(`Não consegui ler o CMS em ${url}\n  ${ex.cause?.code ?? ex.message}\n  (o CMS está ligado? corre 'npm run dev' na pasta cms/)`)
-    process.exit(1)
-  }
-}
-
-/** Uma relação vem como número/texto (profundidade 0) ou como documento (profundidade 1). */
-const refId = (x) => (x && typeof x === 'object' ? x.id : x)
+// (a leitura de categorias e produtos está em layout.mjs: também serve as páginas interiores)
 
 /** Lê categorias, produtos e a página "inicio" do CMS e devolve { sectors, blocks } na forma que o resto do script usa. */
 async function loadCms(cms, locale, mediaBase) {
-  const q = { locale, limit: '1000', depth: '1' }
-  const cats = (await cmsGet(cms, '/api/categories', { sort: 'order', ...q })).docs
-  const prods = (await cmsGet(cms, '/api/products', { sort: 'order', ...q })).docs
-  const pages = (await cmsGet(cms, '/api/pages', { 'where[slug][equals]': 'inicio', ...q })).docs
+  const { sectors, prods, media, domId, byId } = await loadCmsCatalog(cms, locale, mediaBase)
+  const pages = (await cmsGet(cms, '/api/pages', { 'where[slug][equals]': 'inicio', locale, limit: '1000', depth: '1' })).docs
   if (!pages.length) {
     console.error("O CMS não tem a página 'inicio' publicada (corre 'npm run seed' na pasta cms/).")
     process.exit(1)
   }
-
-  const media = (m, legacy = '') => {
-    if (m && typeof m === 'object' && m.url) return m.url.startsWith('http') ? m.url : mediaBase.replace(/\/+$/, '') + m.url
-    return legacy || ''
-  }
-  // o front-end usa estes valores em ids de HTML e em data-*; a 1.ª escolha é o ID do site antigo
-  const domId = (c) => c.legacyId || `n${c.id}`
-
-  const byId = new Map(cats.map((c) => [c.id, c]))
-  const sectorDocs = cats.filter((c) => !c.parent)
-  const children = new Map()
-  for (const c of cats) {
-    if (!c.parent) continue
-    const k = refId(c.parent)
-    if (!children.has(k)) children.set(k, [])
-    children.get(k).push(c)
-  }
-
-  const productRow = (p) => [
-    `${p.legacyId || p.id}/${p.slug}`, p.name, p.shortText || '', media(p.cover, p.legacyCoverUrl), p.filterLabel || '', p.electric ? 1 : 0,
-  ]
-
-  const sectors = sectorDocs.map((sec) => {
-    const kids = children.get(sec.id) || []
-    const ids = new Set([sec.id, ...kids.map((k) => k.id)])
-    const items = prods.filter((p) => (p.categories || []).some((x) => ids.has(refId(x)))).map(productRow)
-    const title = sec.menuListTitle || (kids.length ? kids[0].name : sec.name)
-    const filters = ['TUDO', ...(sec.menuFilters || []).map((f) => f.label)]
-    return [domId(sec), sec.name, kids.map((k) => [domId(k), k.name]), title, filters, items]
-  })
 
   const prodById = new Map(prods.map((p) => [p.id, p]))
   const blocks = []
