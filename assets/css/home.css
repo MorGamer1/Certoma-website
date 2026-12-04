@@ -8,6 +8,7 @@
 @font-face{font-family:"Hind Madurai";font-style:normal;font-weight:300;font-display:swap;src:url(../fonts/hind-madurai-latin-300-normal.woff2) format("woff2")}
 @font-face{font-family:"Hind Madurai";font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/hind-madurai-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"Hind Madurai";font-style:normal;font-weight:500;font-display:swap;src:url(../fonts/hind-madurai-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Hind Madurai";font-style:normal;font-weight:600;font-display:swap;src:url(../fonts/hind-madurai-latin-600-normal.woff2) format("woff2")}
 @font-face{font-family:"Hind Madurai";font-style:normal;font-weight:700;font-display:swap;src:url(../fonts/hind-madurai-latin-700-normal.woff2) format("woff2")}
 @font-face{font-family:Poppins;font-style:normal;font-weight:200;font-display:swap;src:url(../fonts/poppins-latin-200-normal.woff2) format("woff2")}
 @font-face{font-family:Poppins;font-style:normal;font-weight:300;font-display:swap;src:url(../fonts/poppins-latin-300-normal.woff2) format("woff2")}
@@ -33,7 +34,12 @@ table{caption-side:bottom;border-collapse:collapse}
 [hidden]{display:none!important}
 
 /* ---------- Grelha (subconjunto do Bootstrap 5) ---------- */
-.container-fluid{--bs-gutter-x:1.5rem;--bs-gutter-y:0;width:100%;padding-right:calc(var(--bs-gutter-x)*.5);padding-left:calc(var(--bs-gutter-x)*.5);margin-right:auto;margin-left:auto}
+.container,.container-fluid{--bs-gutter-x:1.5rem;--bs-gutter-y:0;width:100%;padding-right:calc(var(--bs-gutter-x)*.5);padding-left:calc(var(--bs-gutter-x)*.5);margin-right:auto;margin-left:auto}
+@media (min-width:576px){.container{max-width:540px}}
+@media (min-width:768px){.container{max-width:720px}}
+@media (min-width:992px){.container{max-width:960px}}
+@media (min-width:1200px){.container{max-width:1140px}}
+@media (min-width:1400px){.container{max-width:1320px}}
 .row{--bs-gutter-x:1.5rem;--bs-gutter-y:0;display:flex;flex-wrap:wrap;margin-top:calc(-1*var(--bs-gutter-y));margin-right:calc(-.5*var(--bs-gutter-x));margin-left:calc(-.5*var(--bs-gutter-x))}
 .row>*{flex-shrink:0;width:100%;max-width:100%;padding-right:calc(var(--bs-gutter-x)*.5);padding-left:calc(var(--bs-gutter-x)*.5);margin-top:var(--bs-gutter-y)}
 .gx-0{--bs-gutter-x:0}
@@ -126,6 +132,8 @@ a,a:hover{color:initial;text-decoration:none}
 
 /* espaçadores */
 .spacer90{grid-column:inherit;height:90px;width:100%}
+.spacer120{grid-column:inherit;height:120px;width:100%}
+.spacer150{grid-column:inherit;height:150px;width:100%}
 .spacer60{grid-column:inherit;height:60px;width:100%}
 .spacer30{grid-column:inherit;height:30px;width:100%}
 .spacer15{grid-column:inherit;height:15px;width:100%}
@@ -349,9 +357,9 @@ loader.active{opacity:1;pointer-events:unset}
 .chatContent{position:absolute;right:-500px;bottom:0;width:350px;padding:35px 25px;background:rgb(255,255,255);box-shadow:rgba(0,0,0,.1) 0 3px 30px 0;transition:.3s ease-in-out}
 .chatContent.active{right:0}
 .formBuild-input{position:relative;padding-bottom:30px}
-.formBuild-input label{display:inline-block;margin-bottom:8px;font-weight:700;color:rgb(29,29,27);line-height:21px}
-.formBuild-input input{width:100%;height:47px;border:1px solid rgb(171,171,171);padding:12px;background:rgb(255,255,255);border-radius:3px;font-size:14px;font-family:inherit;color:rgb(0,0,0)}
-.formBuild button{width:100%;height:53px;background:rgb(28,61,118);color:rgb(255,255,255);border:1px solid rgb(28,61,118);border-radius:3px;font-size:14px;text-transform:uppercase;cursor:pointer;font-family:inherit;transition:300ms ease-in-out}
+.formBuild-input label{display:inline-block;margin-bottom:8px;font-weight:700;color:rgb(29,29,27);line-height:inherit}
+.formBuild-input input{width:100%;border:1px solid rgb(171,171,171);padding:12px;background:rgb(255,255,255);border-radius:3px;font-size:inherit;line-height:inherit;font-family:inherit;color:rgb(0,0,0)}
+.formBuild button{width:100%;padding:15px 20px;background:rgb(28,61,118);color:rgb(255,255,255);border:1px solid rgb(28,61,118);border-radius:3px;font-size:inherit;line-height:inherit;text-transform:uppercase;cursor:pointer;font-family:inherit;transition:300ms ease-in-out}
 .formBuild button:hover{background:rgb(255,255,255);color:rgb(28,61,118)}
 @media (max-width:1150px){header{zoom:1}.desktopMenu{display:none}.mobileMenu{display:flex}.filterMobile{display:flex}.filterDesktop{display:none}.menuProductContent{height:100vh}}
 @media (max-width:992px){

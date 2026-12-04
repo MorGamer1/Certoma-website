@@ -34,3 +34,11 @@ elements, same thresholds), the "Descubra o mundo" image reveal (0 → 145.5 px 
 - Footer certificate images and the electric-vehicle badge point to `/images/...` files that fail on the live site (redirect loop), so they never show.
 - "Política de qualidade" links to `/cookies`; the highlights counter says "/4" with only 3 slides; the "Descubra o mundo" reveal stops updating if you scroll past its range
   quickly (the image can stay partly revealed); copyright still says 2023.
+
+## Inner pages (2026-12-04)
+Measured in the same way (live page in Chrome through an iframe, recreation in headless Chrome with gray images of the natural sizes) at 1920, 1440, 768 and 390 px.
+- Contactos, Sobre Nós: every element compared (76 and 135 rows), no difference above 0.6 px.
+- Pedir orçamento, Recrutamento (+ candidatura), Merchandising, Avaliação de fornecedores, Política de qualidade (`/cookies`), Assistência e Manutenção, Aluguer Operacional, Política de privacidade: document height and each section height identical (Avaliação de fornecedores differs by one text line at 768 px, font rendering).
+- Política de privacidade: all 84 text blocks identical (hash of the normalised text).
+- Not the same on purpose: forms do not submit, reCAPTCHA is a placeholder, maps are coordinate embeds, Font Awesome glyphs are SVG.
+- Not done: Notícias, Elétricos, Usados, Catálogos, product pages.

@@ -1,14 +1,17 @@
-# Certoma – home page recreation (fidelity test)
+# Certoma – home page and inner pages recreation (fidelity test)
 
-An independent rebuild of the certoma.pt home page, written from scratch (own HTML/CSS/JS) from measurements of the live page.
+An independent rebuild of the certoma.pt home page and its main inner pages, written from scratch (own HTML/CSS/JS) from measurements of the live page.
 **This is a test/study page, not the official site** – it is marked `noindex` and should not be published.
 
 ## Open it
-Double-click `index.html`. It needs an internet connection: product images, the two banner videos and the logos are
+Double-click `index.html`; the menus and footer link to the recreated inner pages (the other links still go to the real site). It needs an internet connection: product images, the two banner videos and the logos are
 hot-linked from certoma.pt (nothing is copied). Fonts are bundled locally.
 
 ## Files
 - `index.html` – generated output (single page, no framework)
+- `contactos.html`, `sobre-nos.html`, `pedir-orcamento.html`, `recrutamento.html`, `recrutamento-candidatura.html`, `assistencia-e-manutencao.html`, `aluguer-operacional.html`, `merchandising.html`, `avaliacao-de-fornecedores.html`, `cookies.html` (the live page titled "Política de qualidade"), `politica-de-privacidade.html` – generated inner pages. Forms only validate in the browser: **nothing is sent anywhere**.
+- `layout.mjs` – header, footer, chat button and icons shared by every page; `pages/*.mjs` – one module per inner page; `node build-pages.mjs [--only slug,slug]` regenerates the HTML files
+- `assets/css/grid.css` (Bootstrap-style grid and utilities), `assets/css/pages.css` (inner-page styles), `assets/js/pages.js` (forms, history panels, carousels, sticky product nav)
 - `assets/css/home.css` – styles (same class names as the original, so the same measurement script runs on both)
 - `assets/js/home.js` – vanilla JS: header state, mega menu / side menu / search panels, carousels (replaces Slick), scroll reveal (replaces AOS), "Descubra o mundo" image reveal
 - `assets/fonts/` – Poppins and Hind Madurai (SIL OFL 1.1, via Fontsource)

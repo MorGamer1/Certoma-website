@@ -47,6 +47,7 @@
    * ------------------------------------------------------------------ */
   function updateHeader() {
     var open = $('.menuProductContent.active');
+    if (header.hasAttribute('data-solid')) return; // páginas interiores: cabeçalho branco desde o início
     header.classList.toggle('navWhite', !open && window.scrollY <= 255);
   }
   window.addEventListener('scroll', updateHeader, { passive: true });
@@ -191,7 +192,7 @@
   }
   Carousel.prototype.settings = function () {
     var w = window.innerWidth, s = { show: this.o.show, arrows: false }, bp = (this.o.responsive || []).slice().sort(function (a, b) { return a.breakpoint - b.breakpoint; });
-    for (var i = 0; i < bp.length; i++) { if (w <= bp[i].breakpoint) { for (var k in bp[i].settings) s[k] = bp[i].settings[k]; break; } }
+    for (var i = 0; i < bp.length; i++) { if (w < bp[i].breakpoint) { for (var k in bp[i].settings) s[k] = bp[i].settings[k]; break; } }
     return s;
   };
   Carousel.prototype.build = function () {
@@ -230,7 +231,8 @@
     var margin = parseFloat(fs.marginLeft) + parseFloat(fs.marginRight);
     $$('.slick-slide', this.track).forEach(function (s) { s.style.width = (self.W - margin) + 'px'; });
     this.track.style.width = Math.ceil(this.W * (this.N + this.before + this.after)) + 'px';
-    this.max = o.infinite ? this.N : Math.max(0, this.N - Math.ceil(this.show));
+    this.listW = listW;
+    this.max = o.infinite ? this.N : Math.max(0, Math.ceil(this.N - this.show));
     if (this.cur > this.max) this.cur = this.max;
     this.go(this.cur, false);
   };
@@ -241,7 +243,8 @@
       var off = -this.W * this.show + (o.center ? this.W * Math.floor(this.show / 2) - this.W : 0);
       return Math.ceil(-this.W * i + off);
     }
-    return -this.W * i;
+    // Finito: o último slide encosta ao fim da lista (como o Slick com `show` fracionário, ex. 2,3)
+    return -Math.min(this.W * i, Math.max(0, this.W * this.N - this.listW));
   };
   Carousel.prototype.go = function (i, animate, opt) {
     var o = this.o, self = this, dur = (opt && opt.duration) || o.speed, ease = (opt && opt.easing) || 'ease';
@@ -344,6 +347,8 @@
     var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { self.layout(); }, 120); });
     $$('a,img', list).forEach(function (n) { n.setAttribute('draggable', 'false'); });
   };
+
+  window.CertomaCarousel = Carousel; // usado pelas páginas interiores (assets/js/pages.js)
 
   function initCarousels() {
     var cats = $('#slideCats');

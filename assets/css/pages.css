@@ -1,0 +1,133 @@
+/* Regras extra das páginas interiores (Contactos, Sobre Nós, Assistência…).
+   Vêm a seguir ao home.css. Lidas das folhas de estilo do site original (style.css). */
+
+.px-80{padding-left:80px;padding-right:80px}
+
+/* mapas (Contactos) */
+.iframeMap iframe{width:calc(100% + (var(--bs-gutter-x,1.5rem) * .5 * 2));height:590px;margin-right:calc(var(--bs-gutter-x,1.5rem) * -.5);margin-left:calc(var(--bs-gutter-x,1.5rem) * -.5);border:0}
+.fixMap{position:relative;overflow:hidden;height:580px}
+.fixMap iframe{margin-top:-46px;height:626px}
+
+/* formulários */
+.formBuild-input textarea{width:100%;border:1px solid rgb(171,171,171);border-radius:3px;padding:12px;font-family:inherit;font-size:inherit;color:rgb(0,0,0);background:#fff;line-height:inherit;resize:vertical;margin:0}
+.formBuild-input label{text-transform:uppercase}
+.ofertaInput,.orcamentoInputProduct{padding:0}
+.formBuild-input label.error,.formBuild-input.rgpd label.error{font-size:12px;color:red;position:absolute;left:0;bottom:8px;font-weight:400;text-transform:uppercase}
+.formBuild-input.rgpd label{font-weight:400;color:rgb(171,171,171);text-transform:unset;margin-bottom:0}
+.formBuild-input.rgpd input{width:14px;height:auto;margin-right:8px}
+.formBuild-input.rgpd{display:flex;flex-direction:row-reverse;align-items:center;justify-content:start}
+.formBuild-input.recaptchaForm{display:flex;justify-content:center}
+
+/* ícones de contacto */
+.contactIcon{width:60px;height:50px;display:flex;justify-content:center}
+
+/* textos */
+.textSpacer p{line-height:30px;margin-bottom:30px}
+.certificadoText{max-width:216px}
+.ajustAqualidade{margin-top:-130px}
+.line180{width:180px;height:1px;background:rgb(29,29,27)}
+.customList ul{list-style-type:none;padding:0;margin:0}
+.customList ul li::before{content:"";display:inline-block;width:1em;height:1em;vertical-align:-.1em;margin-right:10px;background:rgb(28,61,118);-webkit-mask:var(--ico-check) center/contain no-repeat;mask:var(--ico-check) center/contain no-repeat}
+/* Seta longa dos botões: no original é um glifo Font Awesome de 25px (::before) dentro de um inline-block;
+   aqui é uma caixa de dimensões fixas com o SVG sobreposto, para a caixa de linha dar o mesmo resultado em qualquer tipo de letra. */
+.fa.fixLongArrow{display:inline-block;position:relative;width:1.25em;height:25px;vertical-align:-2.95px;line-height:1}
+.fa.fixLongArrow svg{position:absolute;left:13px;top:6px;width:25.8px;height:20.6px}
+.fa.fixLongArrow.tight{height:12px;vertical-align:2px}
+.fa.fixLongArrow.tight svg{top:-1.5px}
+
+/* banners das páginas */
+#bannerAbout img{min-height:540px;object-fit:cover}
+.bannerSobreNosContent{position:absolute;left:50%;min-width:320px;width:30%;right:0;top:50%;transform:translate(-50%,-50%)}
+.bannerAssistencia{position:absolute;left:0;right:0;bottom:120px}
+.bannerAssistenciaImg{min-height:300px;object-fit:cover}
+.bannerProductContent{position:absolute;left:0;right:0;bottom:0;z-index:1}
+.bannerProductImg{width:100%;max-height:calc(100vh - 73px)}
+.backgroundAjust{background-repeat:no-repeat;background-position:center center;background-size:cover}
+.ajustRecContent{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%)}
+
+/* imagens com proporção fixa */
+.rectangleImg,.vantagensImg,.cubeImg,.squareImgCover,.rectangleImgCover{position:relative;width:100%;background:rgb(255,255,255)}
+.rectangleImg::after,.vantagensImg::after,.cubeImg::after,.squareImgCover::after,.rectangleImgCover::after{content:"";display:block;padding-bottom:76%}
+.rectangleImg img,.vantagensImg img,.cubeImg img,.squareImgCover img,.rectangleImgCover img{position:absolute;width:100%;height:100%;object-fit:contain}
+.vantagensImg::after{padding-bottom:58%}
+
+/* história (Sobre Nós) */
+.itemHistory,.oldHistory{cursor:pointer}
+.itemHistory>div,.oldHistory>div>div{transition:300ms ease-in-out}
+.itemHistory:hover>div,.oldHistory:hover>div>div{transform:translateY(20px)}
+.itemHistory img,.oldHistory img{width:100px;height:100px;object-fit:cover;border-radius:50%;margin:auto;display:block;transition:300ms ease-in-out}
+.itemHistory:hover img,.oldHistory:hover img{transform:scale(1.3)}
+.titleHoverArrow{position:relative}
+.titleHoverArrow::after{content:"";display:inline-block;width:1em;height:1em;line-height:1;position:absolute;right:-21px;top:50%;transform:translateY(-80%);opacity:0;transition:300ms ease-in-out;background:currentColor;-webkit-mask:var(--ico-arrow) center/contain no-repeat;mask:var(--ico-arrow) center/contain no-repeat}
+.itemHistory:hover .titleHoverArrow::after,.oldHistory:hover .titleHoverArrow::after{opacity:1;transform:translateY(-50%)}
+.lineHistory>div{width:100%;border-width:2px;border-style:solid solid dashed;border-color:transparent transparent rgb(112,112,112);border-radius:50%;height:97px;transform:rotate(6deg)}
+.lineHistory.inverted>div{transform:rotate(174deg);margin-top:35px}
+.historiaFull{position:fixed;inset:0;display:flex;background:rgb(255,255,255);z-index:9999;opacity:0;pointer-events:none;transition:300ms ease-in-out}
+.historiaFull.active{opacity:1;pointer-events:unset}
+.fixCloseBtnArea{width:100px;height:100%;flex:0 0 auto}
+.historiaCloseArea{width:100px;height:100%;position:fixed;left:0;top:0;bottom:0;display:flex;z-index:999999;justify-content:center;align-items:center}
+.textAreaHistoria{width:30vw;flex:0 0 auto;padding:0 30px}
+.imagesDouble{width:30vw;flex:0 0 auto;padding:0 30px}
+.imagesMain{width:50vw;flex:0 0 auto;padding:0 30px}
+.historiaArea{display:flex;overflow-x:auto;width:100%;align-items:center}
+.oldHistory{width:500px;height:100%;display:flex;justify-content:center;align-items:center;flex:0 0 auto}
+.oldHistory>div{width:160px}
+
+/* candidatura (ficheiro anexo) e botão voltar */
+.inputfile{position:absolute;opacity:0}
+.inputfile+label{border:1px solid rgb(171,171,171);border-radius:3px;padding:12px 32px;color:rgb(29,29,27)}
+.btnVoltar i{background:rgb(245,245,245);width:55px;height:55px;border-radius:30px;display:flex;justify-content:center;align-items:center;font-size:21px;color:rgb(112,112,112);margin-top:5px}
+
+/* merchandising e marcas */
+.merchandisingItem .merchandisingBtn{display:block;opacity:0;transition:300ms ease-in-out}
+.merchandisingItem:hover .merchandisingBtn{opacity:1}
+.slideBrands .slick-track{display:flex;align-items:center}
+.brandImg{margin:0 30px}
+
+/* espaço do cabeçalho fixo */
+.fakeHeaderSpace{display:block;height:80px}
+
+@media screen and (max-width:768px){
+  .btnVoltar{display:flex;flex-direction:row-reverse;justify-content:start;align-items:center;margin-bottom:15px}
+  .btnVoltar span{margin-left:8px}
+  .btnVoltar i{width:38px;height:38px;margin:0}
+  .bannerProductContent{position:relative}
+  .bannerProductContent .c-white{color:rgb(29,29,27)}
+  .lineHistory{display:none}
+  .itemHistory{width:100% !important}
+  .historiaArea{flex-direction:column;overflow:hidden auto;width:100%;align-items:center}
+  .textAreaHistoria{width:100%;padding:0 15px;margin-top:15px}
+  .historiaCloseArea{width:100%;height:60px;justify-content:start;padding:0 15px}
+  .fixCloseBtnArea{width:100%;height:60px}
+  .imagesDouble,.imagesMain{width:100%;padding:0 15px;margin-top:15px}
+  .oldHistory{width:100%}
+  .ajustRecContent{position:unset;transform:unset}
+  .ajustRecContent .c-white{color:rgb(29,29,27)}
+  .merchandisingItem .merchandisingBtn{opacity:1}
+}
+@media screen and (max-width:500px){
+  .fakeHeaderSpace{height:69px}
+  .t50,.t80{line-height:35px}
+  .ajustAqualidade{margin-top:0}
+  .bannerSobreNosContent{top:auto;transform:translateX(-50%);bottom:50px}
+  .iframeMap iframe{width:100%;height:265px;margin:0}
+  .bannerProductImg{min-height:332px;object-fit:cover}
+  .bannerAssistencia{bottom:30px}
+}
+
+/* ---- base das páginas interiores ---- */
+:root{
+  --ico-check:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cpath d='M173.9 439.4 7.5 273a25 25 0 0 1 0-35.4l35.4-35.4a25 25 0 0 1 35.4 0L192 315.9 433.7 74.2a25 25 0 0 1 35.4 0l35.4 35.4a25 25 0 0 1 0 35.4L209.3 439.4a25 25 0 0 1-35.4 0Z'/%3E%3C/svg%3E");
+  --ico-arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cpath d='M16 247h437l-135-135 11-11 156 156-156 156-11-11 135-135H16z'/%3E%3C/svg%3E");
+}
+.recaptchaForm iframe{border:0;display:block}
+
+/* Navegação de produto (Aluguer Operacional) */
+#productNav .productNavFix{top:0;left:0;right:0;z-index:50;background:rgb(245,245,245)}
+.productNavFake{width:100%;height:0}
+.productNavItem{margin-left:15px;margin-right:15px;position:relative;letter-spacing:1.4px;font-weight:500}
+.productNavItem::after{content:'';display:block;height:1px;background:rgb(28,61,118);position:absolute;left:0;right:100%;bottom:0;transition:all ease-in-out 300ms}
+.productNavItem:hover::after,.productNavItem.active::after{right:0}
+.productNavItem:hover,.productNavItem.active{color:rgb(28,61,118)}
+.btnTransparentWhite{color:rgb(255,255,255);border:1px solid rgb(255,255,255)}
+.btnTransparentWhite:hover{color:rgb(255,255,255);background:rgb(28,61,118);border:1px solid rgb(28,61,118)}
