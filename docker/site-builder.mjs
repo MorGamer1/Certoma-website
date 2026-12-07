@@ -8,15 +8,17 @@
  *     /__build/rebuild  -> gera já, mesmo sem alterações
  *
  * Página "Em breve" (caixa "Mostrar a página Em breve" em Definições do site):
- *   - ligada: o nginx responde a tudo com manutencao.html (503), exceto a quem abriu o link secreto
- *     /__preview?key=PREVIEW_KEY (fica um cookie de 30 dias; /__preview?off apaga-o).
+ *   - ligada: o nginx pergunta a /__auth (aqui) se cada visita pode ver o site. Pode se:
+ *       · tiver sessão no admin do CMS (cookie payload-token, confirmado no CMS), ou
+ *       · tiver aberto o link secreto /__preview?key=PREVIEW_KEY (cookie de 30 dias; /__preview?off apaga-o).
+ *     Os outros veem manutencao.html (503).
  *   - as páginas do site NÃO são geradas de novo por isto: só muda o que o nginx mostra.
  *
  * Só usa módulos do Node (sem npm install).
  */
-import { spawn, execFile } from 'node:child_process'
+import { spawn } from 'node:child_process'
 import { createHash, randomBytes } from 'node:crypto'
-import { cpSync, mkdirSync, rmSync, readdirSync, writeFileSync } from 'node:fs'
+import { cpSync, mkdirSync, rmSync, readdirSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { join } from 'node:path'
 
@@ -28,7 +30,6 @@ const TMP = '/tmp/site-build'
 
 const COLLECTIONS = ['pages', 'products', 'categories', 'code-blocks', 'media']
 const GLOBALS = ['footer', 'ui-strings'] // site-settings é tratado à parte (ver settingsParts)
-const NGINX_MAINT = process.env.NGINX_MAINT_CONF || '/etc/nginx/certoma-maintenance.conf'
 
 // chave do link secreto: do Portainer (PREVIEW_KEY) ou gerada a cada arranque (aparece nos logs)
 let PREVIEW_KEY = process.env.PREVIEW_KEY || ''
@@ -80,23 +81,44 @@ async function settingsParts() {
   return { site: hash(site), maint: hash(maint), on: Boolean(d.maintenanceMode) }
 }
 
-/** Escreve as regras do nginx (vazias = site normal) e recarrega-o. */
-async function applyMaintenance(on) {
-  const rules = on
-    ? `# gerado por site-builder.mjs — página "Em breve" LIGADA
-set $certoma_maint 1;
-if ($cookie_certoma_preview = "${PREVIEW_KEY}") { set $certoma_maint 0; }
-if ($uri ~ ^/(assets/|api/media/|__build/|__preview|manutencao\\.html$)) { set $certoma_maint 0; }
-if ($certoma_maint) { return 503; }
-`
-    : '# gerado por site-builder.mjs — página "Em breve" desligada\n'
-  writeFileSync(NGINX_MAINT, rules)
-  await new Promise((res) => execFile('nginx', ['-s', 'reload'], (err) => {
-    if (err) log('AVISO: não consegui recarregar o nginx: ' + err.message)
-    res()
-  }))
+/** Guarda o estado do interruptor (o nginx pergunta-o a /__auth em cada página). */
+function applyMaintenance(on) {
   maintenanceOn = on
-  log(on ? 'página "Em breve" LIGADA (o site verdadeiro só pelo link secreto)' : 'página "Em breve" desligada — site normal')
+  log(on ? 'página "Em breve" LIGADA (o site verdadeiro só com sessão no admin ou o link secreto)' : 'página "Em breve" desligada — site normal')
+}
+
+// ---- quem pode ver o site com a página "Em breve" ligada ----
+const sessionCache = new Map() // token -> { ok, until }
+
+function readCookies(header = '') {
+  const out = {}
+  for (const part of header.split(';')) {
+    const i = part.indexOf('=')
+    if (i > 0) out[part.slice(0, i).trim()] = decodeURIComponent(part.slice(i + 1).trim())
+  }
+  return out
+}
+
+/** A sessão do admin é válida? Pergunta ao CMS e guarda a resposta 60 s (as páginas abrem sem esperar). */
+async function hasCmsSession(token) {
+  if (!token) return false
+  const hit = sessionCache.get(token)
+  if (hit && hit.until > Date.now()) return hit.ok
+  let ok = false
+  try {
+    const r = await fetch(CMS + '/api/users/me', { headers: { Authorization: `JWT ${token}` } })
+    ok = r.ok && Boolean((await r.json())?.user)
+  } catch {}
+  if (sessionCache.size > 500) sessionCache.clear()
+  sessionCache.set(token, { ok, until: Date.now() + 60_000 })
+  return ok
+}
+
+async function canSeeSite(cookieHeader) {
+  if (!maintenanceOn) return true
+  const c = readCookies(cookieHeader)
+  if (c.certoma_preview && c.certoma_preview === PREVIEW_KEY) return true
+  return hasCmsSession(c['payload-token'])
 }
 
 function run(args) {
@@ -139,6 +161,7 @@ async function build(reason) {
 async function tick() {
   try {
     const fp = await fingerprint()
+    if (fp.on !== maintenanceOn) applyMaintenance(fp.on) // primeiro o interruptor, depois as páginas
     if (fp.site !== state.lastFingerprint) {
       await build(state.lastFingerprint ? 'conteúdo alterado no CMS' : 'arranque')
       if (state.status === 'ok') { state.lastFingerprint = fp.site; state.lastMaint = fp.maint }
@@ -148,7 +171,6 @@ async function tick() {
         .then(() => { state.lastMaint = fp.maint; log('página "Em breve" atualizada.') })
         .catch((err) => log('ERRO na página "Em breve": ' + err.message))
     }
-    if (fp.on !== maintenanceOn && state.lastBuild) await applyMaintenance(fp.on)
   } catch (err) {
     state.status = state.lastBuild ? state.status : 'à espera do CMS'
     log(`CMS ainda não responde (${err.message}). Volto a tentar.`)
@@ -157,6 +179,10 @@ async function tick() {
 }
 
 createServer(async (req, res) => {
+  if (req.url.startsWith('/__auth')) {
+    res.writeHead((await canSeeSite(req.headers.cookie)) ? 204 : 401).end()
+    return
+  }
   if (req.url.startsWith('/__preview')) {
     const q = new URL(req.url, 'http://x').searchParams
     const cookie = (v, age) => `certoma_preview=${v}; Path=/; Max-Age=${age}; HttpOnly; SameSite=Lax`

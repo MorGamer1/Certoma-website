@@ -10,8 +10,12 @@ sem instalar nada nem precisar de administrador.
 
 | Container | O que é | Porta no servidor | Endereço sugerido |
 |---|---|---|---|
-| `certoma-cms` | Admin + API (Payload). Base de dados SQLite e ficheiros em volumes. | 30300 | `cms.navegamoreira.casa` |
-| `certoma-site` | O site estático gerado a partir do CMS (nginx). **Refaz-se sozinho** uns segundos depois de gravares no admin. | 30390 | `certoma.navegamoreira.casa` |
+| `certoma-cms` | Admin + API (Payload). Base de dados SQLite e ficheiros em volumes. | 30300 | opcional: `cms.navegamoreira.casa` |
+| `certoma-site` | O site estático gerado a partir do CMS (nginx). **Refaz-se sozinho** uns segundos depois de gravares no admin. Também serve o admin em `/admin`. | 30390 | `certoma.navegamoreira.casa` |
+
+**Usa o admin pelo endereço do site** (`https://certoma.navegamoreira.casa/admin`, ou `http://casa.local:30390/admin` em casa).
+Assim o login vale também para o site, e com a página "Em breve" ligada continuas a ver o site verdadeiro.
+O endereço próprio do CMS (porta 30300) continua a funcionar, mas aí o site não sabe que tens sessão.
 
 Como funciona por dentro:
 
@@ -51,8 +55,8 @@ Testa na rede de casa: `http://casa.local:30300/admin` e `http://casa.local:3039
 
 Zero Trust › Networks › Tunnels › o teu túnel › **Public hostnames › Add**:
 
-- `cms.navegamoreira.casa` → `http://IP-do-servidor:30300`
-- `certoma.navegamoreira.casa` → `http://IP-do-servidor:30390`
+- `certoma.navegamoreira.casa` → `http://IP-do-servidor:30390` (site **e** admin em `/admin`: chega este)
+- opcional: `cms.navegamoreira.casa` → `http://IP-do-servidor:30300`
 
 (Se o `cloudflared` estiver num container na mesma rede Docker, podes usar `http://certoma-cms:3000` e `http://certoma-site:8080`.)
 
@@ -61,9 +65,12 @@ Zero Trust › Networks › Tunnels › o teu túnel › **Public hostnames › 
 O admin é público na internet assim que o túnel o publica, e o site é uma cópia de teste com o conteúdo da Certoma.
 Zero Trust › Access › **Applications › Add › Self-hosted**:
 
-- Domínios: os dois de cima
+- Domínios: os de cima
 - Política: **Allow › Emails ›** o teu email (e de quem mais precisar)
 - Login: **One-time PIN** (código por email, grátis)
+
+Quando um dia o site ficar aberto ao público, mantém uma aplicação do Access só para o caminho `/admin`
+(Domínio `certoma.navegamoreira.casa`, Path `admin`), para o admin continuar trancado.
 
 No trabalho: abres o endereço, recebes o código por email, entras. O login do CMS fica como segunda fechadura.
 
@@ -77,8 +84,13 @@ No admin: **Definições › Definições do site › Página "Em breve" / manut
 - **As páginas do site não são geradas de novo** quando ligas ou desligas: ficam onde estão. O nginx só escolhe o que mostra.
   Mudar só os textos da página "Em breve" refaz só essa página.
 
-**Ver o site verdadeiro com a página ligada:** abre `https://certoma.navegamoreira.casa/__preview?key=A-TUA-CHAVE`
-uma vez nesse browser. Fica um cookie de 30 dias. Para voltar a ver como um visitante: `/__preview?off`.
+**Ver o site verdadeiro com a página ligada** (os clientes continuam a ver "Em breve"):
+
+1. **Com sessão no admin**: entra em `https://certoma.navegamoreira.casa/admin`. A partir daí, nesse browser, o site
+   aparece normal. Ao sair do admin (Log out), voltas a ver a página "Em breve" como um cliente.
+   Funciona para qualquer utilizador do CMS, administrador ou editor.
+2. **Link secreto**, para mostrar a alguém sem conta no CMS: `https://certoma.navegamoreira.casa/__preview?key=A-CHAVE`
+   uma vez nesse browser. Fica um cookie de 30 dias. Para voltar a ver como um visitante: `/__preview?off`.
 
 A chave é a variável `PREVIEW_KEY` do stack (12+ letras, números, `-` ou `_`). Se ficar vazia, é gerada uma nova a cada
 arranque do `certoma-site` e aparece nos logs dele.
