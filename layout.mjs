@@ -341,13 +341,15 @@ export function createLayout(SECTORS) {
   return { header, footer, chatWidget, socials, sectors: SECTORS }
 }
 
-/** Troca ligações para o site real por ficheiros locais, para as páginas já recriadas navegarem entre si. */
-export function localLinks(html, files) {
+/** Troca ligações para o site real por ficheiros locais, para as páginas já recriadas navegarem entre si.
+ *  clean = true (servidor): endereços limpos, "/" para o início e "/contactos" em vez de "contactos.html". */
+export function localLinks(html, files, clean = false) {
   // files: { 'contactos': 'contactos.html', '': 'index.html', … }
   return html.replace(/href="https:\/\/www\.certoma\.pt(\/[^"#]*)?(#[^"]*)?"/g, (m, path, hash) => {
     const key = (path || '').replace(/^\//, '')
     const f = files[key]
-    return f ? `href="${f}${hash || ''}"` : m
+    if (!f) return m
+    return `href="${clean ? '/' + f.replace(/(^|\/)index\.html$/, '').replace(/\.html$/, '') : f}${hash || ''}"`
   })
 }
 

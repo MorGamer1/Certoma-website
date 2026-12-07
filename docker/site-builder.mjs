@@ -140,8 +140,9 @@ async function build(reason) {
     rmSync(TMP, { recursive: true, force: true })
     mkdirSync(TMP, { recursive: true })
     // --media-base / -> imagens enviadas no CMS ficam como /api/media/…, servidas pelo nginx a partir do CMS
-    let out = await run(['build.mjs', '--cms', CMS, '--media-base', '/', '--out', join(TMP, 'index.html')])
-    out += await run(['build-pages.mjs', '--cms', CMS, '--media-base', '/', '--out', TMP])
+    // --clean-urls: ligações "/" e "/contactos" em vez de "index.html" e "contactos.html"
+    let out = await run(['build.mjs', '--cms', CMS, '--media-base', '/', '--out', join(TMP, 'index.html'), '--clean-urls'])
+    out += await run(['build-pages.mjs', '--cms', CMS, '--media-base', '/', '--out', TMP, '--clean-urls'])
     out += await run(['build-maintenance.mjs', '--cms', CMS, '--media-base', '/', '--out', TMP])
     // páginas de categoria, índice da pesquisa e páginas provisórias de produto (endereços limpos: /categorias/x)
     out += await run(['build-categories.mjs', '--cms', CMS, '--media-base', '/', '--out', TMP, '--clean-urls', ...(process.env.INDEXABLE === '1' ? ['--indexable'] : [])])

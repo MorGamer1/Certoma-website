@@ -21,7 +21,7 @@ import { SPRITE, createLayout, loadCmsCatalog, loadFixedData, localLinks, pageLi
 import { loadAllPages } from './page-blocks.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
-const { values: ARGS } = parseArgs({ options: { only: { type: 'string' }, out: { type: 'string', default: HERE }, cms: { type: 'string' }, locale: { type: 'string', default: 'pt' }, 'media-base': { type: 'string' } } })
+const { values: ARGS } = parseArgs({ options: { only: { type: 'string' }, out: { type: 'string', default: HERE }, cms: { type: 'string' }, locale: { type: 'string', default: 'pt' }, 'media-base': { type: 'string' }, 'clean-urls': { type: 'boolean', default: false } } })
 const OUT = resolve(ARGS.out)
 mkdirSync(OUT, { recursive: true })
 
@@ -64,7 +64,7 @@ ${layout.chatWidget()}
 
 for (const p of pages) {
   if (only && !only.includes(p.slug)) continue
-  const html = localLinks(shell(p), LINKS)
+  const html = localLinks(shell(p), LINKS, ARGS['clean-urls'])
   const file = join(OUT, LINKS[p.slug])
   writeFileSync(file, html, 'utf8')
   console.log(file, 'escrito:', [...html].length, 'caracteres')
