@@ -11,7 +11,8 @@ export const SearchSettings: GlobalConfig = {
   },
   access: { read: anyone, update: isLoggedIn },
   fields: [
-    { name: 'featuredTitle', label: 'Título', type: 'text', localized: true, defaultValue: 'Produtos em destaque' },
+    // Sem uso desde que os destaques passaram a carrossel sem título. Fica escondido (não apagado) para não mexer na tabela.
+    { name: 'featuredTitle', label: 'Título', type: 'text', localized: true, defaultValue: 'Produtos em destaque', admin: { hidden: true } },
     {
       name: 'featuredProducts',
       label: 'Produtos em destaque',

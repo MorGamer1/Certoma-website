@@ -283,7 +283,7 @@ for (const s of catalog) {
     for (const p of sub.products) {
       items.push({
         type: 'p', t: p.name, s: `${s.name} › ${sub.name}${p.group && p.group !== sub.name ? ' › ' + p.group : ''}`,
-        u: rootRel('produtos/' + p.slug), i: p.cover,
+        u: rootRel('produtos/' + p.slug), i: p.cover, ...(p.electric ? { e: 1 } : {}),
         k: [p.name, p.brand, p.shortText, p.group, p.filter, sub.name, s.name, ...(p.tags || []), ...sub.tags, ...s.tags].filter(Boolean).join(' '),
       })
     }
@@ -291,7 +291,6 @@ for (const s of catalog) {
 }
 const index = {
   contact: rootRel('contactos'),
-  featuredTitle: searchSettings.title,
   // só produtos que existem no catálogo publicado, pela ordem escolhida no CMS
   featured: searchSettings.featured.map((slug) => rootRel('produtos/' + slug)).filter((u) => items.some((it) => it.u === u)),
   suggestions: searchSettings.suggestions,

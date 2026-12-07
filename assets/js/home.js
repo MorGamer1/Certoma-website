@@ -171,21 +171,58 @@
       '</span><span><span class="searchName">' + esc(it.t) + '</span><span class="searchPath">' + esc(it.s) + '</span></span></a>';
   }
   // barra vazia: sugestões e produtos em destaque (Definições › Pesquisa no CMS)
-  function renderSearchStart() {
-    var out = $('#searchResults'), html = '';
-    var sug = searchIndex.suggestions || [];
+  // Vista inicial (campo vazio): sugestões + carrossel de produtos em destaque, igual ao "Destaques"/"Produtos Relacionados".
+  // É construída uma vez e só se esconde/mostra, para o carrossel não ser recriado a cada tecla.
+  var searchStartEl = null, searchSlider = null;
+  function buildSearchStart() {
+    var wrap = document.createElement('div'); wrap.className = 'searchStart';
+    var html = '', sug = searchIndex.suggestions || [];
     if (sug.length) html += '<div class="searchSuggestions" role="group" aria-label="Sugestões de pesquisa">' + sug.map(function (t) {
       return '<button type="button" class="searchChip" data-term="' + esc(t) + '">' + esc(t) + '</button>';
     }).join('') + '</div>';
     var byUrl = {};
     searchIndex.items.forEach(function (it) { byUrl[it.u] = it; });
     var feat = (searchIndex.featured || []).map(function (u) { return byUrl[u]; }).filter(Boolean);
-    if (feat.length) html += '<div class="searchGroup"><div class="searchGroupTitle t14 bold text-uppercase ls4">' + esc(searchIndex.featuredTitle || 'Produtos em destaque') + '</div>' +
-      '<div class="searchFeatured">' + feat.map(function (it) {
-        return '<a class="searchCard" href="' + searchHref(it.u) + '"><span class="searchCardImg">' + (it.i ? '<img src="' + esc(it.i) + '" alt="" loading="lazy">' : '') + '</span>' +
-          '<span class="searchName">' + esc(it.t) + '</span><span class="searchPath">' + esc(it.s) + '</span></a>';
-      }).join('') + '</div></div>';
-    out.innerHTML = html;
+    var icon = function (n) { return '<i class="fa"><svg aria-hidden="true"><use href="#i-' + n + '"/></svg></i>'; };
+    if (feat.length) html += '<div class="searchFeatured"><div class="slideDestaque" id="searchSlider">' + feat.map(function (it) {
+        return '<div class="itemDestaque"><div class="bg-lightGray"><a href="' + searchHref(it.u) + '" class="productMenuItem" style="height:100%;display:flow-root">' +
+          '<div class="position-relative"><div class="squareImg">' + (it.i ? '<img src="' + esc(it.i) + '" class="prodImg imgProdDefault" alt="' + esc(it.t) + '" loading="lazy">' : '') + '</div>' +
+          (it.e ? '<img src="https://www.certoma.pt/images/eletric.svg" class="eletricIcon m-3" alt="Elétrico">' : '') + '</div>' +
+          '<div class="d-flex justify-content-between align-items-center m-3"><div class="t20 bold text-uppercase me-2">' + esc(it.t) + '</div>' +
+          '<div class="arrowProductDestaque">' + icon('arrow-right') + '</div></div></a></div></div>';
+      }).join('') + '</div>' +
+      '<div class="arrowsMobile"><div class="leftMobile searchPrev" role="button" tabindex="0" aria-label="Anterior">' + icon('arrow-left') + '</div>' +
+      '<div class="countMobile"><span class="c-blue searchCount">1</span><span class="c-gray">/<span class="searchTotal">' + feat.length + '</span></span></div>' +
+      '<div class="rightMobile searchNext" role="button" tabindex="0" aria-label="Seguinte">' + icon('arrow-right') + '</div></div></div>';
+    wrap.innerHTML = html;
+    return wrap;
+  }
+  function renderSearchStart() {
+    var out = $('#searchResults');
+    if (!searchStartEl) searchStartEl = buildSearchStart();
+    $$(':scope > :not(.searchStart)', out).forEach(function (n) { n.remove(); });
+    if (searchStartEl.parentNode !== out) out.appendChild(searchStartEl);
+    searchStartEl.hidden = false;
+    var el = $('#searchSlider', searchStartEl);
+    if (!el || !window.CertomaCarousel) return;
+    if (searchSlider) { searchSlider.layout(); return; }
+    var count = $('.searchCount', searchStartEl), total = $('.searchTotal', searchStartEl),
+      l = $('.searchPrev', searchStartEl), r = $('.searchNext', searchStartEl);
+    searchSlider = new window.CertomaCarousel(el, {
+      show: 3, infinite: false, speed: 500, pauseOnHover: false,
+      responsive: [{ breakpoint: 800, settings: { show: 2 } }, { breakpoint: 500, settings: { show: 1 } }],
+      onChange: function (c) {
+        if (count) count.textContent = c.cur + 1;
+        if (total) total.textContent = c.max + 1;
+        if (l) l.classList.toggle('slick-disabled', c.cur <= 0);
+        if (r) r.classList.toggle('slick-disabled', c.cur >= c.max);
+      }
+    });
+    [[l, 'prev'], [r, 'next']].forEach(function (p) {
+      if (!p[0]) return;
+      p[0].addEventListener('click', function () { searchSlider[p[1]](); });
+      p[0].addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); searchSlider[p[1]](); } });
+    });
   }
   function runSearch(text) {
     var out = $('#searchResults');
