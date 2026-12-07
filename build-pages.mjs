@@ -17,7 +17,7 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
-import { SPRITE, createLayout, loadCmsCatalog, loadFixedData, localLinks, pageLinks } from './layout.mjs'
+import { ASSET_V, SPRITE, createLayout, loadCmsCatalog, loadFixedData, localLinks, pageLinks } from './layout.mjs'
 import { loadAllPages } from './page-blocks.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
@@ -45,9 +45,9 @@ const shell = (p) => `<!DOCTYPE html>
 <title>${p.title} - ${SITE}</title>
 <meta name="description" content="Recriação da página «${p.title}» da Certoma (teste de fidelidade). Não é o site oficial.">
 <meta name="robots" content="noindex,nofollow">
-<link rel="stylesheet" href="assets/css/home.css">
-<link rel="stylesheet" href="assets/css/grid.css">
-<link rel="stylesheet" href="assets/css/pages.css">
+<link rel="stylesheet" href="assets/css/home.css?v=${ASSET_V}">
+<link rel="stylesheet" href="assets/css/grid.css?v=${ASSET_V}">
+<link rel="stylesheet" href="assets/css/pages.css?v=${ASSET_V}">
 </head>
 <body data-page="${p.slug}">
 ${SPRITE}
@@ -56,8 +56,8 @@ ${p.body({ layout })}
 ${layout.footer()}
 ${layout.chatWidget()}
 <loader aria-hidden="true"><div class="loader"></div></loader>
-<script src="assets/js/home.js"></script>
-<script src="assets/js/pages.js"></script>
+<script src="assets/js/home.js?v=${ASSET_V}"></script>
+<script src="assets/js/pages.js?v=${ASSET_V}"></script>
 </body>
 </html>
 `

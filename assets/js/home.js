@@ -131,7 +131,7 @@
   // os números têm de ser iguais ("4.000 m²/h" = "4000 m2/h").
   var searchIndex = null, searchWaiting = null, searchContent = null;
   function siteRoot() {
-    var s = $('script[src$="assets/js/home.js"]');
+    var s = $('script[src*="assets/js/home.js"]');
     return s ? s.src.replace(/assets\/js\/home\.js(\?.*)?$/, '') : location.origin + '/';
   }
   function loadScript(file, cb) {

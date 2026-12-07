@@ -17,7 +17,7 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { renderBlockHtml, scopedCss, scopedJs } from './cms/src/lib/render-block.mjs'
-import { BASE, SPRITE, ico, e, createLayout, loadFixedData, loadCmsCatalog, cmsGet, refId, localLinks, pageLinks } from './layout.mjs'
+import { ASSET_V, BASE, SPRITE, ico, e, createLayout, loadFixedData, loadCmsCatalog, cmsGet, refId, localLinks, pageLinks } from './layout.mjs'
 import { loadAllPages } from './page-blocks.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
@@ -243,7 +243,7 @@ const PAGE = `<!DOCTYPE html>
 <title>Início - Certoma - Comércio Técnico De Máquinas Lda</title>
 <meta name="description" content="Recriação da página inicial da Certoma (teste de fidelidade). Não é o site oficial.">
 <meta name="robots" content="noindex,nofollow">
-<link rel="stylesheet" href="assets/css/home.css">
+<link rel="stylesheet" href="assets/css/home.css?v=${ASSET_V}">
 ${CB_STYLE}</head>
 <body>
 ${SPRITE}
@@ -252,7 +252,7 @@ ${BODY_BLOCKS}
 ${footer()}
 ${chatWidget()}
 <loader aria-hidden="true"><div class="loader"></div></loader>
-<script src="assets/js/home.js"></script>
+<script src="assets/js/home.js?v=${ASSET_V}"></script>
 ${CB_SCRIPT}</body>
 </html>
 `

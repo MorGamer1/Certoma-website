@@ -2,11 +2,23 @@
  * Partes comuns a todas as páginas: ícones, cabeçalho (com menus), rodapé e botão de chamada.
  * Usado por build.mjs (página inicial) e build-pages.mjs (páginas interiores).
  */
+import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
+
+/** Versão dos ficheiros CSS/JS (resumo do conteúdo): vai no endereço (?v=…), para o browser e o Cloudflare
+ *  irem buscar a versão nova sempre que um ficheiro muda, em vez de mostrarem a antiga guardada em cache. */
+export const ASSET_V = (() => {
+  const h = createHash('sha1')
+  for (const f of ['css/home.css', 'css/grid.css', 'css/pages.css', 'js/home.js', 'js/pages.js']) {
+    const p = join(HERE, 'assets', f)
+    if (existsSync(p)) h.update(readFileSync(p))
+  }
+  return h.digest('hex').slice(0, 10)
+})()
 export const BASE = 'https://www.certoma.pt'
 
 // ---------------------------------------------------------------- ícones

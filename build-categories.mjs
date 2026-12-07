@@ -20,7 +20,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
-import { BASE, SPRITE, cmsGet, createLayout, e, loadCmsCatalog, loadFixedData, pageLinks, refId } from './layout.mjs'
+import { ASSET_V, BASE, SPRITE, cmsGet, createLayout, e, loadCmsCatalog, loadFixedData, pageLinks, refId } from './layout.mjs'
 import { loadAllPages } from './page-blocks.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
@@ -224,9 +224,9 @@ function shell(pg) {
 ${pg.image ? `<meta property="og:image" content="${e(pg.image)}">\n` : ''}<meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${e(title)}">
 <meta name="twitter:description" content="${e(desc)}">
-<link rel="stylesheet" href="${root}assets/css/home.css">
-<link rel="stylesheet" href="${root}assets/css/grid.css">
-<link rel="stylesheet" href="${root}assets/css/pages.css">
+<link rel="stylesheet" href="${root}assets/css/home.css?v=${ASSET_V}">
+<link rel="stylesheet" href="${root}assets/css/grid.css?v=${ASSET_V}">
+<link rel="stylesheet" href="${root}assets/css/pages.css?v=${ASSET_V}">
 <script type="application/ld+json">${breadcrumbJsonLd(pg.trail)}</script>
 </head>
 <body data-page="categoria">
@@ -239,8 +239,8 @@ ${sp('90 md-spacer60')}</div></div></div></section></main>
 ${layout.footer()}
 ${layout.chatWidget()}
 <loader aria-hidden="true"><div class="loader"></div></loader>
-<script src="${root}assets/js/home.js"></script>
-<script src="${root}assets/js/pages.js"></script>
+<script src="${root}assets/js/home.js?v=${ASSET_V}"></script>
+<script src="${root}assets/js/pages.js?v=${ASSET_V}"></script>
 </body>
 </html>
 `
