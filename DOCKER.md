@@ -10,8 +10,8 @@ sem instalar nada nem precisar de administrador.
 
 | Container | O que é | Porta no servidor | Endereço sugerido |
 |---|---|---|---|
-| `certoma-cms` | Admin + API (Payload). Base de dados SQLite e ficheiros em volumes. | 3000 | `cms.navegamoreira.casa` |
-| `certoma-site` | O site estático gerado a partir do CMS (nginx). **Refaz-se sozinho** uns segundos depois de gravares no admin. | 8090 | `certoma.navegamoreira.casa` |
+| `certoma-cms` | Admin + API (Payload). Base de dados SQLite e ficheiros em volumes. | 30300 | `cms.navegamoreira.casa` |
+| `certoma-site` | O site estático gerado a partir do CMS (nginx). **Refaz-se sozinho** uns segundos depois de gravares no admin. | 30390 | `certoma.navegamoreira.casa` |
 
 Como funciona por dentro:
 
@@ -42,7 +42,7 @@ Portainer › **Stacks › Add stack › Repository**:
 **Deploy the stack.** A 1.ª vez demora alguns minutos (instala as dependências e compila o Next.js).
 Nos logs do `certoma-cms` deves ver `Seed concluído…` e `Pronto em http://0.0.0.0:3000/admin`.
 
-Testa na rede de casa: `http://casa.local:3000/admin` e `http://casa.local:8090`.
+Testa na rede de casa: `http://casa.local:30300/admin` e `http://casa.local:30390`.
 
 > Os logs da 1.ª vez mostram o email e a palavra-passe do admin (é o seed que os escreve). Se não quiseres que fiquem lá,
 > muda a palavra-passe no admin depois de entrares.
@@ -51,8 +51,8 @@ Testa na rede de casa: `http://casa.local:3000/admin` e `http://casa.local:8090`
 
 Zero Trust › Networks › Tunnels › o teu túnel › **Public hostnames › Add**:
 
-- `cms.navegamoreira.casa` → `http://IP-do-servidor:3000`
-- `certoma.navegamoreira.casa` → `http://IP-do-servidor:8090`
+- `cms.navegamoreira.casa` → `http://IP-do-servidor:30300`
+- `certoma.navegamoreira.casa` → `http://IP-do-servidor:30390`
 
 (Se o `cloudflared` estiver num container na mesma rede Docker, podes usar `http://certoma-cms:3000` e `http://certoma-site:8080`.)
 

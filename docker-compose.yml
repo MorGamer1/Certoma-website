@@ -25,7 +25,7 @@ services:
       - cms-data:/app/cms/data      # base de dados SQLite (o conteúdo todo)
       - cms-media:/app/cms/media    # imagens, vídeos e PDF enviados
     ports:
-      - "3000:3000"                 # admin: http://IP-do-servidor:3000/admin
+      - "30300:3000"                # admin: http://IP-do-servidor:30300/admin (porta do servidor : porta dentro do container)
     restart: unless-stopped
 
   site:
@@ -39,7 +39,7 @@ services:
       - CHECK_EVERY=15              # segundos entre verificações de alterações no CMS
       - PREVIEW_KEY=${PREVIEW_KEY:-}  # link secreto: /__preview?key=ESTA-CHAVE (vazio = nova a cada arranque, ver logs)
     ports:
-      - "8090:8080"                 # site: http://IP-do-servidor:8090
+      - "30390:8080"                # site: http://IP-do-servidor:30390 (porta do servidor : porta dentro do container)
     depends_on:
       - cms
     restart: unless-stopped
