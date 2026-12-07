@@ -411,3 +411,14 @@ loader.active{opacity:1;pointer-events:unset}
 .searchThumb img{max-width:100%;max-height:100%;object-fit:contain}
 .searchEmpty a{color:rgb(28,61,118);text-decoration:underline}
 @media (max-width:768px){.searchResults{max-height:none}.searchGrid{grid-template-columns:1fr}}
+/* pesquisa: barra vazia (sugestões + produtos em destaque) */
+.searchSuggestions{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:30px}
+.searchChip{border:1px solid rgb(171,171,171);background:transparent;border-radius:30px;padding:6px 16px;font-size:14px;letter-spacing:1.4px;text-transform:uppercase;color:rgb(29,29,27);cursor:pointer;transition:300ms ease-in-out}
+.searchChip:hover,.searchChip:focus-visible{border-color:rgb(28,61,118);color:rgb(28,61,118);outline:none}
+.searchFeatured{display:grid;grid-template-columns:repeat(3,1fr);gap:20px 30px;padding-top:10px}
+.searchCard{display:block;color:rgb(29,29,27);text-decoration:none}
+.searchCard:hover .searchName,.searchCard:focus-visible .searchName{color:rgb(28,61,118)}
+.searchCardImg{display:block;position:relative;border-bottom:1px solid rgb(171,171,171);margin-bottom:10px}
+.searchCardImg::after{content:"";display:block;padding-bottom:52%}
+.searchCardImg img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+@media (max-width:768px){.searchFeatured{grid-template-columns:repeat(2,1fr);gap:15px}}

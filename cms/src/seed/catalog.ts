@@ -21,9 +21,11 @@ const catalog = JSON.parse(readFileSync(new URL('./catalog.json', import.meta.ur
   filesBase: string
   sectors: Sector[]
   products: Product[]
+  search: { featuredTitle: string; featured: number[]; suggestions: string[] }
 }
 
 type Id = number | string
+
 
 async function findOne(payload: Payload, collection: 'categories' | 'products' | 'brands', where: Record<string, unknown>) {
   const { docs } = await payload.find({ collection, where: where as never, limit: 1, depth: 0, draft: true })
@@ -101,6 +103,19 @@ export async function importCatalog(payload: Payload) {
         draft: false,
       })
     }
+  }
+  // pesquisa: produtos em destaque e sugestões por omissão, só se ainda estiverem vazios (não apaga escolhas feitas no admin)
+  const search = (await payload.findGlobal({ slug: 'search-settings', depth: 0 })) as { featuredProducts?: unknown[]; suggestions?: unknown[] }
+  if (!search.featuredProducts?.length && !search.suggestions?.length) {
+    const ids: Id[] = []
+    for (const legacyId of catalog.search.featured) {
+      const doc = await findOne(payload, 'products', { legacyId: { equals: legacyId } })
+      if (doc) ids.push(doc.id)
+    }
+    await payload.updateGlobal({
+      slug: 'search-settings',
+      data: { featuredTitle: catalog.search.featuredTitle, featuredProducts: ids, suggestions: catalog.search.suggestions.map((term) => ({ term })) } as never,
+    })
   }
   payload.logger.info(`Catálogo: ${catalog.sectors.length} setores, ${subId.size} subcategorias, ${catalog.products.length} produtos, ${brands.size} marcas.`)
 }

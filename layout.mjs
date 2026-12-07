@@ -228,7 +228,7 @@ export function createLayout(SECTORS) {
       '<form action="#" onsubmit="return false"><div class="mobileSearchTitle">' +
       `<div class="closeBtn" data-action="close-search" role="button" aria-label="Fechar">${ico('times')}</div>` +
       '<label class="t25 light text-uppercase" for="searchInput">Pesquisar</label></div>' +
-      `<div class="formSearchInput"><input id="searchInput" type="text" placeholder="O que procura? Ex.: varredora elétrica, lavadora, praias" autocomplete="off" aria-controls="searchResults"><button type="submit" aria-label="Pesquisar">${ico('search')}</button></div></form>` +
+      `<div class="formSearchInput"><input id="searchInput" type="text" placeholder="O que procura?" autocomplete="off" aria-controls="searchResults"><button type="submit" aria-label="Pesquisar">${ico('search')}</button></div></form>` +
       // resultados (assets/js/home.js, índice em search-index.js gerado por build-categories.mjs)
       '<div class="searchResults" id="searchResults" aria-live="polite"></div>' +
       '</div></div></div></div></div></div>')

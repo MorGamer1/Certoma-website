@@ -74,7 +74,23 @@ async function loadCatalog() {
   })
 }
 
+/** Pesquisa (Definições › Pesquisa no CMS): título, produtos em destaque (slugs) e sugestões. */
+async function loadSearchSettings() {
+  if (!ARGS.cms) {
+    const c = JSON.parse(readFileSync(join(HERE, 'cms', 'src', 'seed', 'catalog.json'), 'utf8'))
+    const bySlug = new Map(c.products.map((p) => [p.legacyId, p.slug]))
+    return { title: c.search?.featuredTitle || '', featured: (c.search?.featured || []).map((id) => bySlug.get(id)).filter(Boolean), suggestions: c.search?.suggestions || [] }
+  }
+  const g = await cmsGet(ARGS.cms, '/api/globals/search-settings', { locale: ARGS.locale, depth: '1' })
+  return {
+    title: g.featuredTitle || '',
+    featured: (g.featuredProducts || []).map((p) => (p && typeof p === 'object' ? p.slug : null)).filter(Boolean),
+    suggestions: (g.suggestions || []).map((x) => x.term).filter(Boolean),
+  }
+}
+
 const catalog = await loadCatalog()
+const searchSettings = await loadSearchSettings()
 const { sectors: MENU } = ARGS.cms ? await loadCmsCatalog(ARGS.cms, ARGS.locale, ARGS['media-base'] || ARGS.cms) : loadFixedData()
 const layout = createLayout(MENU)
 const LINKS = pageLinks(await loadAllPages({ cms: ARGS.cms, locale: ARGS.locale }), MENU)
@@ -273,7 +289,14 @@ for (const s of catalog) {
     }
   }
 }
-const index = { contact: rootRel('contactos'), items }
+const index = {
+  contact: rootRel('contactos'),
+  featuredTitle: searchSettings.title,
+  // só produtos que existem no catálogo publicado, pela ordem escolhida no CMS
+  featured: searchSettings.featured.map((slug) => rootRel('produtos/' + slug)).filter((u) => items.some((it) => it.u === u)),
+  suggestions: searchSettings.suggestions,
+  items,
+}
 writeFileSync(join(OUT, 'search-index.js'), `/* Gerado por build-categories.mjs — não editar */\nwindow.CERTOMA_SEARCH=${JSON.stringify(index)};\n`, 'utf8')
 
 console.log(`${n} páginas de categoria, ${stubs} páginas provisórias de produto e search-index.js (${items.length} entradas) em ${OUT}` +

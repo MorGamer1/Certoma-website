@@ -21,6 +21,7 @@ import { Users } from './collections/Users'
 import { Footer } from './globals/Footer'
 import { SiteSettings } from './globals/SiteSettings'
 import { UiStrings } from './globals/UiStrings'
+import { SearchSettings } from './globals/SearchSettings'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 
@@ -38,7 +39,7 @@ export default buildConfig({
     meta: { titleSuffix: ' – Certoma CMS' },
   },
   collections: [Pages, Products, Categories, CodeBlocks, Brands, Requests, NewsletterSubscribers, Media, Users, Redirects],
-  globals: [SiteSettings, Footer, UiStrings],
+  globals: [SiteSettings, Footer, UiStrings, SearchSettings],
   localization: {
     locales: [
       { label: 'Português', code: 'pt' },

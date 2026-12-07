@@ -2777,5 +2777,26 @@
     "eletricos"
    ]
   }
- ]
+ ],
+ "search": {
+  "featuredTitle": "Produtos em destaque",
+  "featured": [
+   183,
+   16,
+   175,
+   104,
+   79,
+   81
+  ],
+  "suggestions": [
+   "Varredora",
+   "Lavadora",
+   "Aspirador",
+   "Desobstrução",
+   "Inspeção vídeo",
+   "Praias",
+   "Limpa-bermas",
+   "Elétrico"
+  ]
+ }
 }

@@ -87,7 +87,7 @@
     $$('.menuBtn.open').forEach(function (b) { b.classList.remove('open'); });
     $('.menuRight').classList.remove('active');
   }
-  function openSearch() { var s = $('#searchModal'); s.classList.add('active'); body.classList.add('noScroll'); loadSearchIndex(function () {}); setTimeout(function () { $('#searchInput').focus(); }, 50); }
+  function openSearch() { var s = $('#searchModal'); s.classList.add('active'); body.classList.add('noScroll'); loadSearchIndex(function () { if (!$('#searchInput').value.trim()) renderSearchStart(); }); setTimeout(function () { $('#searchInput').focus(); }, 50); }
   function closeSearch() { $('#searchModal').classList.remove('active'); body.classList.remove('noScroll'); }
 
   // menu grande: mostra os produtos da subcategoria escolhida (data-sub) e liga o título à página dela
@@ -164,10 +164,33 @@
     for (var n = 0; n < nameWords.length; n++) if (nameWords[n] === q || (nameWords[n].indexOf(q) === 0 && q.length >= 2)) { best += 2; break; }
     return best;
   }
+  var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  function searchHref(u) { return /^https?:|^\//.test(u) ? u : siteRoot() + u; }
+  function productLink(it, cls) {
+    return '<a class="searchItem ' + cls + '" href="' + searchHref(it.u) + '"><span class="searchThumb">' + (it.i ? '<img src="' + esc(it.i) + '" alt="" loading="lazy">' : '') +
+      '</span><span><span class="searchName">' + esc(it.t) + '</span><span class="searchPath">' + esc(it.s) + '</span></span></a>';
+  }
+  // barra vazia: sugestões e produtos em destaque (Definições › Pesquisa no CMS)
+  function renderSearchStart() {
+    var out = $('#searchResults'), html = '';
+    var sug = searchIndex.suggestions || [];
+    if (sug.length) html += '<div class="searchSuggestions" role="group" aria-label="Sugestões de pesquisa">' + sug.map(function (t) {
+      return '<button type="button" class="searchChip" data-term="' + esc(t) + '">' + esc(t) + '</button>';
+    }).join('') + '</div>';
+    var byUrl = {};
+    searchIndex.items.forEach(function (it) { byUrl[it.u] = it; });
+    var feat = (searchIndex.featured || []).map(function (u) { return byUrl[u]; }).filter(Boolean);
+    if (feat.length) html += '<div class="searchGroup"><div class="searchGroupTitle t14 bold text-uppercase ls4">' + esc(searchIndex.featuredTitle || 'Produtos em destaque') + '</div>' +
+      '<div class="searchFeatured">' + feat.map(function (it) {
+        return '<a class="searchCard" href="' + searchHref(it.u) + '"><span class="searchCardImg">' + (it.i ? '<img src="' + esc(it.i) + '" alt="" loading="lazy">' : '') + '</span>' +
+          '<span class="searchName">' + esc(it.t) + '</span><span class="searchPath">' + esc(it.s) + '</span></a>';
+      }).join('') + '</div></div>';
+    out.innerHTML = html;
+  }
   function runSearch(text) {
     var out = $('#searchResults');
     var qs = norm(text).split(' ').filter(Boolean).map(stem);
-    if (!qs.length) { out.innerHTML = ''; return; }
+    if (!qs.length) { renderSearchStart(); return; }
     var hits = [];
     searchIndex.items.forEach(function (it) {
       var total = 0;
@@ -177,18 +200,16 @@
     hits.sort(function (a, b) { return b.score - a.score || a.it.t.localeCompare(b.it.t); });
     var cats = hits.filter(function (h) { return h.it.type === 'c'; }).slice(0, 6);
     var prods = hits.filter(function (h) { return h.it.type === 'p'; });
-    var root = siteRoot(), esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-    var href = function (u) { return /^https?:|^\//.test(u) ? u : root + u; };
-    var html = '';
+    var MAX = 6, html = '';
     if (!hits.length) {
-      html = '<p class="searchEmpty t18">Sem resultados para «' + esc(text) + '». Experimente outra palavra (ex.: varredora, aspirador, praias) ou <a href="' + href(searchIndex.contact || 'contactos') + '">fale connosco</a>.</p>';
+      html = '<p class="searchEmpty t18">Sem resultados para «' + esc(text) + '». Experimente outra palavra (ex.: varredora, aspirador, praias) ou <a href="' + searchHref(searchIndex.contact || 'contactos') + '">fale connosco</a>.</p>';
     } else {
       if (cats.length) html += '<div class="searchGroup"><div class="searchGroupTitle t14 bold text-uppercase ls4">Categorias</div>' + cats.map(function (h) {
-        return '<a class="searchItem searchCat" href="' + href(h.it.u) + '"><span class="searchName">' + esc(h.it.t) + '</span><span class="searchPath">' + esc(h.it.s) + '</span></a>';
+        return '<a class="searchItem searchCat" href="' + searchHref(h.it.u) + '"><span class="searchName">' + esc(h.it.t) + '</span><span class="searchPath">' + esc(h.it.s) + '</span></a>';
       }).join('') + '</div>';
-      if (prods.length) html += '<div class="searchGroup"><div class="searchGroupTitle t14 bold text-uppercase ls4">Produtos <span class="c-gray">(' + prods.length + ')</span></div><div class="searchGrid">' + prods.slice(0, 24).map(function (h) {
-        return '<a class="searchItem searchProd" href="' + href(h.it.u) + '"><span class="searchThumb">' + (h.it.i ? '<img src="' + esc(h.it.i) + '" alt="" loading="lazy">' : '') + '</span><span><span class="searchName">' + esc(h.it.t) + '</span><span class="searchPath">' + esc(h.it.s) + '</span></span></a>';
-      }).join('') + '</div>' + (prods.length > 24 ? '<p class="c-gray t14">Mostram-se 24 de ' + prods.length + '. Escreva mais uma palavra para afinar.</p>' : '') + '</div>';
+      if (prods.length) html += '<div class="searchGroup"><div class="searchGroupTitle t14 bold text-uppercase ls4">Produtos</div><div class="searchGrid">' +
+        prods.slice(0, MAX).map(function (h) { return productLink(h.it, 'searchProd'); }).join('') + '</div>' +
+        (prods.length > MAX ? '<p class="c-gray t14">Mais ' + (prods.length - MAX) + ' produto' + (prods.length - MAX === 1 ? '' : 's') + (cats.length ? ' nas categorias acima' : '') + '. Escreva mais uma palavra para afinar.</p>' : '') + '</div>';
     }
     out.innerHTML = html;
   }
@@ -522,6 +543,11 @@
     var si = $('#searchInput');
     if (si) {
       si.addEventListener('input', onSearchInput);
+      $('#searchResults').addEventListener('click', function (ev) {
+        var chip = ev.target.closest && ev.target.closest('.searchChip');
+        if (!chip) return;
+        si.value = chip.dataset.term; si.focus(); onSearchInput();
+      });
       si.form.addEventListener('submit', function (ev) { ev.preventDefault(); onSearchInput(); var first = $('#searchResults a'); if (first && si.value.trim()) first.focus(); });
       // ?pesquisa=… abre a pesquisa com o termo (útil para ligações e para a caixa de pesquisa do Google)
       var q = new URLSearchParams(location.search).get('pesquisa');

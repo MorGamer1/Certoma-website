@@ -102,6 +102,8 @@ Para ver só a página sem a ligar: `/manutencao.html`. No PC: `node build-maint
 
 - O container `certoma-site` gera também `/categorias/{setor}` (5) e `/categorias/{setor}/{subcategoria}` (29), com título,
   descrição, introdução e palavras de pesquisa vindos do CMS (Categorias › separador SEO e "Introdução da página").
+- Ao abrir a pesquisa (lupa), aparecem sugestões de pesquisa e os **produtos em destaque** escolhidos no CMS em
+  **Definições › Pesquisa** (até 8, pela ordem do admin). Ao escrever, aparecem as categorias e até 6 produtos.
 - A pesquisa do cabeçalho (lupa) procura em categorias e produtos: nome, marca, setor, subcategoria, grupo, filtro e as
   "Palavras de pesquisa" de cada produto e categoria. Ignora acentos, aceita singular/plural e uma letra trocada.
 - `/produtos/{slug}` é, por agora, uma página provisória que reencaminha para o produto no site atual (até haver
