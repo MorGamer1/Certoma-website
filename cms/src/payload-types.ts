@@ -1325,9 +1325,18 @@ export interface SiteSetting {
     favicon?: (number | null) | Media;
   };
   /**
-   * Quando ligado, o site mostra uma página de manutenção.
+   * Ligado: quem abre o site vê só esta página (resposta 503, o Google não a indexa como conteúdo). Tu continuas a ver o site verdadeiro pelo link secreto (ver DOCKER.md). Demora uns segundos a aplicar.
    */
   maintenanceMode?: boolean | null;
+  maintenanceEyebrow?: string | null;
+  maintenanceTitle?: string | null;
+  /**
+   * Uma linha em branco começa um parágrafo novo.
+   */
+  maintenanceMessage?: string | null;
+  maintenancePhone?: string | null;
+  maintenanceEmail?: string | null;
+  maintenanceShowSocial?: boolean | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -1428,6 +1437,12 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         favicon?: T;
       };
   maintenanceMode?: T;
+  maintenanceEyebrow?: T;
+  maintenanceTitle?: T;
+  maintenanceMessage?: T;
+  maintenancePhone?: T;
+  maintenanceEmail?: T;
+  maintenanceShowSocial?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

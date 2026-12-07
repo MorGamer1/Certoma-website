@@ -6,6 +6,7 @@
 #   ADMIN_EMAIL     o teu email para entrar no admin
 #   ADMIN_PASSWORD  palavra-passe do admin (obrigatória na 1.ª vez)
 #   PAYLOAD_SECRET  opcional: se faltar, é gerado e guardado no volume
+#   PREVIEW_KEY     chave do link secreto para veres o site com a página "Em breve" ligada (12+ letras/números)
 name: certoma
 
 services:
@@ -36,6 +37,7 @@ services:
     environment:
       - CMS_URL=http://cms:3000
       - CHECK_EVERY=15              # segundos entre verificações de alterações no CMS
+      - PREVIEW_KEY=${PREVIEW_KEY:-}  # link secreto: /__preview?key=ESTA-CHAVE (vazio = nova a cada arranque, ver logs)
     ports:
       - "8090:8080"                 # site: http://IP-do-servidor:8090
     depends_on:

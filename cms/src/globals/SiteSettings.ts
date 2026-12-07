@@ -64,6 +64,41 @@ export const SiteSettings: GlobalConfig = {
         { name: 'favicon', label: 'Ícone do separador (favicon)', type: 'upload', relationTo: 'media' },
       ],
     },
-    { name: 'maintenanceMode', label: 'Modo de manutenção', type: 'checkbox', defaultValue: false, admin: { description: 'Quando ligado, o site mostra uma página de manutenção.' } },
+    {
+      // "collapsible" só agrupa no ecrã: os campos continuam no nível principal (maintenanceMode não muda de sítio)
+      type: 'collapsible',
+      label: 'Página "Em breve" / manutenção',
+      fields: [
+        {
+          name: 'maintenanceMode',
+          label: 'Mostrar a página "Em breve" em vez do site',
+          type: 'checkbox',
+          defaultValue: false,
+          admin: {
+            description:
+              'Ligado: quem abre o site vê só esta página (resposta 503, o Google não a indexa como conteúdo). ' +
+              'Tu continuas a ver o site verdadeiro pelo link secreto (ver DOCKER.md). Demora uns segundos a aplicar.',
+          },
+        },
+        { name: 'maintenanceEyebrow', label: 'Texto pequeno por cima do título', type: 'text', localized: true, defaultValue: 'Novo site' },
+        { name: 'maintenanceTitle', label: 'Título', type: 'text', localized: true, defaultValue: 'Estamos a preparar algo novo' },
+        {
+          name: 'maintenanceMessage',
+          label: 'Mensagem',
+          type: 'textarea',
+          localized: true,
+          defaultValue: 'O novo site da Certoma está quase pronto. Entretanto, a nossa equipa continua disponível para o ajudar.',
+          admin: { description: 'Uma linha em branco começa um parágrafo novo.' },
+        },
+        {
+          type: 'row',
+          fields: [
+            { name: 'maintenancePhone', label: 'Telefone', type: 'text', defaultValue: '+351 231 947 620' },
+            { name: 'maintenanceEmail', label: 'Email', type: 'email', defaultValue: 'vendas@certoma.pt' },
+          ],
+        },
+        { name: 'maintenanceShowSocial', label: 'Mostrar as redes sociais', type: 'checkbox', defaultValue: true },
+      ],
+    },
   ],
 }

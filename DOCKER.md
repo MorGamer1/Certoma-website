@@ -67,6 +67,25 @@ Zero Trust › Access › **Applications › Add › Self-hosted**:
 
 No trabalho: abres o endereço, recebes o código por email, entras. O login do CMS fica como segunda fechadura.
 
+## Página "Em breve" / manutenção
+
+No admin: **Definições › Definições do site › Página "Em breve" / manutenção**.
+
+- **Mostrar a página "Em breve" em vez do site**: ligado, quem abre o site vê só essa página (resposta 503, que o Google
+  trata como "volta mais tarde"). Desligado, volta tudo ao normal. Demora até ~15 segundos a aplicar.
+- Os textos (texto pequeno, título, mensagem, telefone, email, redes sociais) editam-se aí mesmo, por idioma.
+- **As páginas do site não são geradas de novo** quando ligas ou desligas: ficam onde estão. O nginx só escolhe o que mostra.
+  Mudar só os textos da página "Em breve" refaz só essa página.
+
+**Ver o site verdadeiro com a página ligada:** abre `https://certoma.navegamoreira.casa/__preview?key=A-TUA-CHAVE`
+uma vez nesse browser. Fica um cookie de 30 dias. Para voltar a ver como um visitante: `/__preview?off`.
+
+A chave é a variável `PREVIEW_KEY` do stack (12+ letras, números, `-` ou `_`). Se ficar vazia, é gerada uma nova a cada
+arranque do `certoma-site` e aparece nos logs dele.
+
+Para ver só a página sem a ligar: `/manutencao.html`. No PC: `node build-maintenance.mjs` gera `manutencao.html` (com
+`--cms http://127.0.0.1:3000` usa os textos do CMS).
+
 ## Atualizar depois de mudar código
 
 1. No PC de casa, trabalha na `experiment/cms` como sempre.
