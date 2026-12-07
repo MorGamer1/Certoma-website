@@ -102,9 +102,15 @@ Para ver só a página sem a ligar: `/manutencao.html`. No PC: `node build-maint
 
 - O container `certoma-site` gera também `/categorias/{setor}` (5) e `/categorias/{setor}/{subcategoria}` (29), com título,
   descrição, introdução e palavras de pesquisa vindos do CMS (Categorias › separador SEO e "Introdução da página").
-- Ao abrir a pesquisa (lupa), aparece por baixo da barra um carrossel com os produtos escolhidos no CMS em
-  **Definições › Pesquisa** (até 8, pela ordem do admin), com os cartões do menu de produtos e setas dos lados, como o
-  "Produtos Relacionados". Ao escrever, aparecem as categorias e até 6 produtos.
+- Pesquisa (lupa), em três estados:
+  1. barra vazia: carrossel com os produtos de **Definições › Pesquisa** (até 8, pela ordem do admin);
+  2. a escrever: as categorias que correspondem, numa lista por baixo da barra;
+  3. Enter ou lupa: página de resultados com os produtos que contêm **tudo** o que se pesquisou (nome, categoria,
+     marca, palavras de pesquisa e o texto da **Descrição** do produto). Números têm de ser iguais
+     ("4.000 m²/h" = "4000 m2/h"). Se nenhum contiver tudo, mostra os que contêm tudo menos uma palavra.
+     O endereço fica com `?pesquisa=…`, para partilhar.
+- A **Descrição** de 64 produtos (3 por subcategoria) foi copiada do site atual. Só é preenchida quando está vazia,
+  por isso o que for escrito no admin nunca é substituído. Os outros produtos ficam para a Tarefa 2.
 - No topo de cada página de categoria, o caminho (Início › Setor › Subcategoria) aparece em letra grande; o último
   nome é o título principal (H1) da página.
 - Campos removidos do CMS: as tabelas deles são apagadas no arranque por `cms/scripts/sync-schema.ts`

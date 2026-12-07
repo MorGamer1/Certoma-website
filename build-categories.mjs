@@ -5,6 +5,7 @@
  *   /categorias/{setor}                 5 páginas  (H1 = setor)
  *   /categorias/{setor}/{subcategoria}  29 páginas (H1 = subcategoria; grupos como H2; filtros na página)
  *   search-index.js                     índice da pesquisa do cabeçalho (categorias + produtos + palavras-chave)
+ *   search-content.js                   texto das páginas de produto, para a pesquisa com Enter
  *   /produtos/{slug}                    PROVISÓRIO até haver páginas de produto (Tarefa 2): reencaminha para o site atual
  *
  * Uso:  node build-categories.mjs [--out pasta] [--cms http://127.0.0.1:3000 [--locale pt]] [--media-base URL]
@@ -46,7 +47,7 @@ async function loadCatalog() {
         name: sub.name, slug: sub.slug, seo: { title: sub.seoTitle, description: sub.seoDescription }, intro: sub.intro, tags: sub.searchTags,
         products: c.products.filter((p) => p.subcategory === sub.legacyId).map((p) => ({
           name: p.name, slug: p.slug, legacyId: p.legacyId, shortText: p.shortText, cover: p.cover ? c.filesBase + p.cover : '',
-          filter: p.filterLabel, group: p.group, brand: p.brand, tags: p.searchTags, electric: p.electric,
+          filter: p.filterLabel, group: p.group, brand: p.brand, tags: p.searchTags, electric: p.electric, content: p.content || '',
         })),
       })),
     }))
@@ -67,11 +68,24 @@ async function loadCatalog() {
         products: prods.filter((p) => (p.categories || []).some((x) => refId(x) === sub.id)).map((p) => ({
           name: p.name, slug: p.slug, legacyId: p.legacyId, shortText: p.shortText || '', cover: media(p.cover, p.legacyCoverUrl),
           filter: p.filterLabel || '', group: p.groupLabel || '', brand: p.brand && typeof p.brand === 'object' ? p.brand.name : '',
-          tags: tags(p.searchTags), electric: p.electric,
+          tags: tags(p.searchTags), electric: p.electric, content: richTextToPlain(p.description),
         })),
       })),
     }
   })
+}
+
+/** Campo de texto rico do Payload (Lexical) -> texto simples, um parágrafo por linha. */
+function richTextToPlain(rt) {
+  const out = []
+  const walk = (n) => {
+    if (!n || typeof n !== 'object') return
+    if (n.type === 'text' && n.text) out.push(n.text)
+    for (const c of n.children || []) walk(c)
+    if (['paragraph', 'heading', 'listitem', 'quote'].includes(n.type)) out.push('\n')
+  }
+  walk(rt?.root)
+  return out.join('').replace(/[ \t]*\n+/g, '\n').trim()
 }
 
 /** Pesquisa (Definições › Pesquisa no CMS): produtos em destaque (slugs, pela ordem do admin). */
@@ -280,21 +294,20 @@ for (const s of catalog) {
     for (const p of sub.products) {
       items.push({
         type: 'p', t: p.name, s: `${s.name} › ${sub.name}${p.group && p.group !== sub.name ? ' › ' + p.group : ''}`,
-        u: rootRel('produtos/' + p.slug), i: p.cover,
+        u: rootRel('produtos/' + p.slug), i: p.cover, d: p.shortText || sub.name,
         k: [p.name, p.brand, p.shortText, p.group, p.filter, sub.name, s.name, ...(p.tags || []), ...sub.tags, ...s.tags].filter(Boolean).join(' '),
       })
     }
   }
 }
 // produtos em destaque da pesquisa: só os que existem no catálogo publicado, pela ordem escolhida no CMS
-const prodBySlug = new Map()
-for (const s of catalog) for (const sub of s.subs) for (const p of sub.products) prodBySlug.set(p.slug, { p, sub })
-const featured = searchSettings.featured.filter((slug) => prodBySlug.has(slug)).map((slug) => {
-  const { p, sub } = prodBySlug.get(slug)
-  return { u: rootRel('produtos/' + slug), t: p.name, d: p.shortText || sub.name, i: p.cover }
-})
+const featured = searchSettings.featured.map((slug) => rootRel('produtos/' + slug)).filter((u) => items.some((it) => it.u === u))
 const index = { contact: rootRel('contactos'), featured, items }
+// texto das páginas de produto (descrição no CMS), só para a pesquisa com Enter: ficheiro à parte, carregado quando é preciso
+const content = {}
+for (const s of catalog) for (const sub of s.subs) for (const p of sub.products) if (p.content) content[rootRel('produtos/' + p.slug)] = p.content.replace(/\s+/g, ' ')
+writeFileSync(join(OUT, 'search-content.js'), `/* Gerado por build-categories.mjs — não editar */\nwindow.CERTOMA_SEARCH_CONTENT=${JSON.stringify(content)};\n`, 'utf8')
 writeFileSync(join(OUT, 'search-index.js'), `/* Gerado por build-categories.mjs — não editar */\nwindow.CERTOMA_SEARCH=${JSON.stringify(index)};\n`, 'utf8')
 
-console.log(`${n} páginas de categoria, ${stubs} páginas provisórias de produto e search-index.js (${items.length} entradas) em ${OUT}` +
+console.log(`${n} páginas de categoria, ${stubs} páginas provisórias de produto e search-index.js (${items.length} entradas, ${Object.keys(content).length} com texto do produto) em ${OUT}` +
   `${CLEAN ? ' [endereços limpos]' : ''}${ARGS.indexable ? ' [indexável]' : ' [noindex]'}`)

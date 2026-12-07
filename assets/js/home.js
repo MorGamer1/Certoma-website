@@ -87,8 +87,16 @@
     $$('.menuBtn.open').forEach(function (b) { b.classList.remove('open'); });
     $('.menuRight').classList.remove('active');
   }
-  function openSearch() { var s = $('#searchModal'); s.classList.add('active'); body.classList.add('noScroll'); loadSearchIndex(function () { if (!$('#searchInput').value.trim()) renderSearchStart(); }); setTimeout(function () { $('#searchInput').focus(); }, 50); }
-  function closeSearch() { $('#searchModal').classList.remove('active'); body.classList.remove('noScroll'); }
+  function openSearch() {
+    $('#searchModal').classList.add('active'); body.classList.add('noScroll');
+    loadSearchIndex(function () { renderSearchStart(); });
+    setTimeout(function () { $('#searchInput').focus(); }, 50);
+  }
+  function closeSearch() {
+    var m = $('#searchModal'); if (!m.classList.contains('active')) return;
+    m.classList.remove('active'); body.classList.remove('noScroll');
+    showSearchStart(); setSearchParam('');
+  }
 
   // menu grande: mostra os produtos da subcategoria escolhida (data-sub) e liga o título à página dela
   function showMenuList(pane) {
@@ -117,31 +125,54 @@
   }
 
   // ---------------------------------------------------------------- pesquisa de produtos
-  // Índice gerado por build-categories.mjs (search-index.js, na raiz do site): categorias e produtos com palavras-chave
-  // (nome, marca, setor, subcategoria, grupo, filtro e sinónimos do CMS). Sem acentos, singular/plural e 1 letra trocada.
-  var searchIndex = null, searchLoading = false;
+  // search-index.js (build-categories.mjs): categorias e produtos com palavras-chave (nome, marca, setor, subcategoria,
+  // grupo, filtro, sinónimos do CMS) e os destaques. search-content.js: o texto das páginas de produto, carregado só na
+  // primeira pesquisa com Enter. Ignora acentos e maiúsculas; aceita singular/plural e uma letra trocada nas palavras;
+  // os números têm de ser iguais ("4.000 m²/h" = "4000 m2/h").
+  var searchIndex = null, searchWaiting = null, searchContent = null;
   function siteRoot() {
     var s = $('script[src$="assets/js/home.js"]');
     return s ? s.src.replace(/assets\/js\/home\.js(\?.*)?$/, '') : location.origin + '/';
   }
-  function loadSearchIndex(cb) {
-    if (searchIndex) return cb();
-    if (window.CERTOMA_SEARCH) { searchIndex = prepareIndex(window.CERTOMA_SEARCH); return cb(); }
-    if (searchLoading) return;
-    searchLoading = true;
+  function loadScript(file, cb) {
     var sc = document.createElement('script');
-    sc.src = siteRoot() + 'search-index.js';
-    sc.onload = function () { searchIndex = prepareIndex(window.CERTOMA_SEARCH || { items: [] }); cb(); };
-    sc.onerror = function () { searchIndex = { items: [] }; cb(); };
+    sc.src = siteRoot() + file; sc.onload = cb; sc.onerror = cb;
     document.head.appendChild(sc);
   }
-  function norm(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim(); }
-  function stem(w) { return w.length > 4 ? w.replace(/(oes|aes|ais|eis|res|zes|ns|s)$/, function (m) { return m === 'ns' ? 'm' : m === 'oes' || m === 'aes' ? 'ao' : m === 'ais' ? 'al' : m === 'eis' ? 'el' : m === 'res' ? 'r' : m === 'zes' ? 'z' : ''; }) : w; }
-  function prepareIndex(data) {
-    (data.items || []).forEach(function (it) {
-      it.words = norm(it.k).split(' ').filter(Boolean).map(stem);
-      it.nameWords = norm(it.t).split(' ').filter(Boolean).map(stem);
+  function loadSearchIndex(cb) {
+    if (searchIndex) return cb();
+    if (searchWaiting) return void searchWaiting.push(cb);   // já a carregar: corre quando chegar
+    searchWaiting = [cb];
+    var ready = function () {
+      searchIndex = prepareIndex(window.CERTOMA_SEARCH || { items: [] });
+      var w = searchWaiting; searchWaiting = null; w.forEach(function (f) { f(); });
+    };
+    if (window.CERTOMA_SEARCH) ready(); else loadScript('search-index.js', ready);
+  }
+  function loadSearchContent(cb) {
+    if (searchContent) return cb();
+    loadScript('search-content.js', function () {
+      searchContent = {};
+      var c = window.CERTOMA_SEARCH_CONTENT || {};
+      for (var u in c) searchContent[u] = tokens(c[u]);
+      cb();
     });
+  }
+  // palavras e números de um texto: sem acentos, ²→2, "4.000"→"4000", "4000m2/h" → 4000, m2
+  var STOP = ' a o e as os de do da dos das em no na nos nas um uma uns umas ao aos para por com sem ate que se ou mais the and ';
+  function stem(w) { return w.length > 4 ? w.replace(/(oes|aes|ais|eis|res|zes|ns|s)$/, function (m) { return m === 'ns' ? 'm' : m === 'oes' || m === 'aes' ? 'ao' : m === 'ais' ? 'al' : m === 'eis' ? 'el' : m === 'res' ? 'r' : m === 'zes' ? 'z' : ''; }) : w; }
+  function tokens(t) {
+    t = String(t || '').toLowerCase().replace(/\u00b2/g, '2').replace(/\u00b3/g, '3').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    for (var i = 0; i < 3; i++) t = t.replace(/(\d)[.\s](\d{3})(?!\d)/g, '$1$2');
+    t = t.replace(/(\d),(\d)/g, '$1.$2');
+    return (t.match(/\d+(?:\.\d+)?|[a-z]+\d*/g) || []).filter(function (w) {
+      return /^\d/.test(w) || (w.length > 1 && STOP.indexOf(' ' + w + ' ') < 0);
+    }).map(function (w) { return /^\d/.test(w) ? w : stem(w); });
+  }
+  function prepareIndex(data) {
+    (data.items || []).forEach(function (it) { it.words = tokens(it.k); it.nameWords = tokens(it.t); });
+    data.byUrl = {};
+    (data.items || []).forEach(function (it) { data.byUrl[it.u] = it; });
     return data;
   }
   function near(a, b) { // distância de edição <= 1
@@ -154,99 +185,132 @@
     }
     return edits + (a.length - i) + (b.length - j) <= 1;
   }
-  function wordScore(q, words, nameWords) {
-    var best = 0;
-    for (var i = 0; i < words.length; i++) {
-      var w = words[i], sc = 0;
-      if (w === q) sc = 3; else if (w.indexOf(q) === 0 && q.length >= 2) sc = 2; else if (q.length >= 5 && near(q, w)) sc = 1;
-      if (sc > best) best = sc;
+  // 3 = igual, 2 = começa por (3+ letras), 1 = uma letra trocada (5+ letras); números só iguais
+  function wordHit(q, words) {
+    var best = 0, num = /^\d/.test(q);
+    for (var i = 0; i < words.length && best < 3; i++) {
+      var w = words[i];
+      if (w === q) best = 3;
+      else if (!num && q.length >= 3 && w.indexOf(q) === 0) best = Math.max(best, 2);
+      else if (!num && q.length >= 5 && near(q, w)) best = Math.max(best, 1);
     }
-    for (var n = 0; n < nameWords.length; n++) if (nameWords[n] === q || (nameWords[n].indexOf(q) === 0 && q.length >= 2)) { best += 2; break; }
     return best;
   }
   var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   function searchHref(u) { return /^https?:|^\//.test(u) ? u : siteRoot() + u; }
-  function productLink(it, cls) {
-    return '<a class="searchItem ' + cls + '" href="' + searchHref(it.u) + '"><span class="searchThumb">' + (it.i ? '<img src="' + esc(it.i) + '" alt="" loading="lazy">' : '') +
-      '</span><span><span class="searchName">' + esc(it.t) + '</span><span class="searchPath">' + esc(it.s) + '</span></span></a>';
+  var svg = function (n) { return '<i class="fa"><svg aria-hidden="true"><use href="#i-' + n + '"/></svg></i>'; };
+  // cartão de produto igual ao do menu e do "Produtos Relacionados": imagem, linha, nome, frase curta, coração
+  function productCard(it) {
+    var id = it.u.replace(/^.*produtos\//, '').replace(/\.html$/, '');
+    return '<a href="' + searchHref(it.u) + '" class="productMenuItem">' +
+      '<div class="menuProductImg">' + (it.i ? '<img src="' + esc(it.i) + '" alt="' + esc(it.t) + '" loading="lazy">' : '') + '</div>' +
+      '<div class="d-flex justify-content-between br-t mt-3 pt-3"><div class="me-2 productMenuName">' +
+      '<div class="c-gray bold text-uppercase ls4">' + esc(it.t) + '</div><div class="c-gray text-uppercase">' + esc(it.d || '') + '</div></div>' +
+      '<div class="c-gray productMenuWishlist"><span data-action="wish" data-id="' + esc(id) + '" class="pointer wishlistIcon" role="button" aria-label="Adicionar à lista de desejos">' + svg('heart') + '</span></div></div></a>';
   }
-  // barra vazia: sugestões e produtos em destaque (Definições › Pesquisa no CMS)
-  // Vista inicial (campo vazio): carrossel dos produtos em destaque (CMS › Definições › Pesquisa), com os mesmos cartões
-  // do menu de produtos e setas dos lados, como o "Produtos Relacionados" da página de produto.
-  // É construída uma vez e só se esconde/mostra, para o carrossel não ser recriado a cada tecla.
-  var searchStartEl = null, searchSlider = null;
-  function buildSearchStart() {
-    var feat = searchIndex.featured || [];
-    var wrap = document.createElement('div'); wrap.className = 'searchStart';
-    if (!feat.length) return wrap;
-    var icon = function (n) { return '<i class="fa"><svg aria-hidden="true"><use href="#i-' + n + '"/></svg></i>'; };
-    wrap.innerHTML = '<div class="searchFeatured">' +
-      '<div class="searchArrow searchPrev" role="button" tabindex="0" aria-label="Anterior">' + icon('arrow-left') + '</div>' +
-      '<div class="searchSlider" id="searchSlider">' + feat.map(function (it) {
-        var id = it.u.replace(/^.*produtos\//, '').replace(/\.html$/, '');
-        return '<div class="searchSlide"><a href="' + searchHref(it.u) + '" class="productMenuItem">' +
-          '<div class="menuProductImg">' + (it.i ? '<img src="' + esc(it.i) + '" alt="' + esc(it.t) + '" loading="lazy">' : '') + '</div>' +
-          '<div class="d-flex justify-content-between br-t mt-3 pt-3"><div class="me-2 productMenuName">' +
-          '<div class="c-gray bold text-uppercase ls4">' + esc(it.t) + '</div><div class="c-gray text-uppercase">' + esc(it.d || '') + '</div></div>' +
-          '<div class="c-gray productMenuWishlist"><span data-action="wish" data-id="' + esc(id) + '" class="pointer wishlistIcon" role="button" aria-label="Adicionar à lista de desejos">' + icon('heart') + '</span></div></div></a></div>';
-      }).join('') + '</div>' +
-      '<div class="searchArrow searchNext" role="button" tabindex="0" aria-label="Seguinte">' + icon('arrow-right') + '</div></div>';
-    return wrap;
-  }
+
+  // 1) barra vazia: carrossel dos produtos em destaque (CMS › Definições › Pesquisa), construído uma vez
+  var searchSlider = null;
   function renderSearchStart() {
     var out = $('#searchResults');
-    if (!searchStartEl) searchStartEl = buildSearchStart();
-    $$(':scope > :not(.searchStart)', out).forEach(function (n) { n.remove(); });
-    if (searchStartEl.parentNode !== out) out.appendChild(searchStartEl);
-    searchStartEl.hidden = false;
-    var el = $('#searchSlider', searchStartEl);
+    if (!out.firstChild) {
+      var feat = (searchIndex.featured || []).map(function (u) { return searchIndex.byUrl[u]; }).filter(Boolean);
+      if (!feat.length) return;
+      out.innerHTML = '<div class="searchFeatured"><div class="searchSlider" id="searchSlider">' +
+        feat.map(function (it) { return '<div class="searchSlide">' + productCard(it) + '</div>'; }).join('') + '</div></div>';
+    }
+    var el = $('#searchSlider');
     if (!el || !window.CertomaCarousel) return;
     if (searchSlider) { searchSlider.layout(); return; }
-    var l = $('.searchPrev', searchStartEl), r = $('.searchNext', searchStartEl);
     searchSlider = new window.CertomaCarousel(el, {
       show: 4, infinite: false, speed: 500, pauseOnHover: false,
-      responsive: [{ breakpoint: 1100, settings: { show: 3 } }, { breakpoint: 800, settings: { show: 2 } }, { breakpoint: 500, settings: { show: 1 } }],
-      onChange: function (c) {
-        l.classList.toggle('slick-disabled', c.cur <= 0);
-        r.classList.toggle('slick-disabled', c.cur >= c.max);
-      }
-    });
-    [[l, 'prev'], [r, 'next']].forEach(function (p) {
-      p[0].addEventListener('click', function () { searchSlider[p[1]](); });
-      p[0].addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); searchSlider[p[1]](); } });
+      responsive: [{ breakpoint: 1100, settings: { show: 3 } }, { breakpoint: 800, settings: { show: 2 } }, { breakpoint: 500, settings: { show: 1.2 } }]
     });
   }
-  function runSearch(text) {
-    var out = $('#searchResults');
-    var qs = norm(text).split(' ').filter(Boolean).map(stem);
-    if (!qs.length) { renderSearchStart(); return; }
+
+  // 2) a escrever: categorias que correspondem, numa lista por baixo da barra
+  function runSuggest(text) {
+    var drop = $('#searchDrop'), qs = tokens(text);
+    if (!qs.length) { drop.hidden = true; drop.innerHTML = ''; return; }
     var hits = [];
     searchIndex.items.forEach(function (it) {
+      if (it.type !== 'c') return;
       var total = 0;
-      for (var i = 0; i < qs.length; i++) { var sc = wordScore(qs[i], it.words, it.nameWords); if (!sc) return; total += sc; }
-      hits.push({ it: it, score: total + (it.type === 'c' ? 1 : 0) });
+      for (var i = 0; i < qs.length; i++) { var sc = wordHit(qs[i], it.words); if (!sc) return; total += sc + (wordHit(qs[i], it.nameWords) ? 2 : 0); }
+      hits.push({ it: it, score: total });
     });
     hits.sort(function (a, b) { return b.score - a.score || a.it.t.localeCompare(b.it.t); });
-    var cats = hits.filter(function (h) { return h.it.type === 'c'; }).slice(0, 6);
-    var prods = hits.filter(function (h) { return h.it.type === 'p'; });
-    var MAX = 6, html = '';
-    if (!hits.length) {
-      html = '<p class="searchEmpty t18">Sem resultados para «' + esc(text) + '». Experimente outra palavra (ex.: varredora, aspirador, praias) ou <a href="' + searchHref(searchIndex.contact || 'contactos') + '">fale connosco</a>.</p>';
-    } else {
-      if (cats.length) html += '<div class="searchGroup"><div class="searchGroupTitle t14 bold text-uppercase ls4">Categorias</div>' + cats.map(function (h) {
-        return '<a class="searchItem searchCat" href="' + searchHref(h.it.u) + '"><span class="searchName">' + esc(h.it.t) + '</span><span class="searchPath">' + esc(h.it.s) + '</span></a>';
-      }).join('') + '</div>';
-      if (prods.length) html += '<div class="searchGroup"><div class="searchGroupTitle t14 bold text-uppercase ls4">Produtos</div><div class="searchGrid">' +
-        prods.slice(0, MAX).map(function (h) { return productLink(h.it, 'searchProd'); }).join('') + '</div>' +
-        (prods.length > MAX ? '<p class="c-gray t14">Mais ' + (prods.length - MAX) + ' produto' + (prods.length - MAX === 1 ? '' : 's') + (cats.length ? ' nas categorias acima' : '') + '. Escreva mais uma palavra para afinar.</p>' : '') + '</div>';
-    }
-    out.innerHTML = html;
+    drop.innerHTML = hits.length ? hits.slice(0, 6).map(function (h) {
+      return '<a class="searchItem" href="' + searchHref(h.it.u) + '"><span class="searchName">' + esc(h.it.t) + '</span><span class="searchPath">' + esc(h.it.s) + '</span></a>';
+    }).join('') : '<p class="searchHint">Prima Enter para procurar «' + esc(text.trim()) + '» em todos os produtos.</p>';
+    drop.hidden = false;
   }
   var searchTimer = null;
   function onSearchInput() {
     var v = $('#searchInput').value;
     clearTimeout(searchTimer);
-    searchTimer = setTimeout(function () { loadSearchIndex(function () { runSearch(v); }); }, 120);
+    searchTimer = setTimeout(function () { loadSearchIndex(function () { runSuggest(v); }); }, 100);
+  }
+
+  // 3) Enter/lupa: produtos que contêm todas as palavras e números pesquisados (nome, categoria, marca ou texto da página)
+  function findProducts(qs) {
+    var all = [], max = 0;
+    searchIndex.items.forEach(function (it) {
+      if (it.type !== 'p') return;
+      var content = searchContent[it.u] || [], found = 0, score = 0;
+      qs.forEach(function (q) {
+        var n = wordHit(q, it.nameWords), k = wordHit(q, it.words), c = wordHit(q, content);
+        if (n || k || c) { found++; score += n * 3 + k * 2 + c; }
+      });
+      if (found) { all.push({ it: it, found: found, score: score }); if (found > max) max = found; }
+    });
+    var byScore = function (a, b) { return b.found - a.found || b.score - a.score || a.it.t.localeCompare(b.it.t); };
+    var exact = all.filter(function (h) { return h.found === qs.length; }).sort(byScore);
+    if (exact.length || qs.length < 2) return { exact: true, list: exact };
+    // nenhum contém tudo: mostra os que contêm quase tudo (todas as palavras menos uma)
+    return { exact: false, list: all.filter(function (h) { return h.found >= qs.length - 1; }).sort(byScore) };
+  }
+  function runResults(text) {
+    var view = $('#searchView'), qs = tokens(text);
+    if (!qs.length) return;
+    var r = findProducts(qs), n = r.list.length;
+    var count = r.exact
+      ? (n ? n + (n === 1 ? ' produto contém' : ' produtos contêm') + ' o que pesquisou' : 'Nenhum produto contém o que pesquisou')
+      : (n ? 'Nenhum produto contém tudo o que pesquisou. ' + (n === 1 ? 'Este contém' : 'Estes ' + n + ' contêm') + ' quase tudo' : 'Nenhum produto contém o que pesquisou');
+    var rows = '';
+    for (var i = 0; i < n; i += 3) {
+      rows += '<div class="searchRow">' + r.list.slice(i, i + 3).map(function (h) { return '<div class="searchCell">' + productCard(h.it) + '</div>'; }).join('') + '</div>';
+    }
+    view.innerHTML = '<div class="searchViewHead">' +
+      '<div class="t25 poppins extralight text-uppercase c-gray">Pesquisa</div>' +
+      '<h2 class="searchTerm poppins regular text-uppercase">' + esc(text.trim()) + '</h2>' +
+      '<p class="searchCount poppins extralight">' + count + '</p>' +
+      '<button type="button" class="searchAgain" data-search-again>' + svg('arrow-left') + ' Nova pesquisa</button></div>' +
+      (n ? '<div class="searchRows">' + rows + '</div>'
+         : '<p class="searchEmpty t18">Experimente outra palavra (ex.: varredora, aspirador, praias) ou <a href="' + searchHref(searchIndex.contact || 'contactos') + '">fale connosco</a>.</p>');
+    $('#searchModal').classList.add('showResults');
+    $('#searchDrop').hidden = true;
+    view.hidden = false;
+    $('#searchModal').scrollTop = 0;
+  }
+  function submitSearch(text) {
+    if (!tokens(text).length) return;
+    setSearchParam(text.trim());
+    loadSearchIndex(function () { loadSearchContent(function () { runResults(text); }); });
+  }
+  function showSearchStart() {
+    var m = $('#searchModal');
+    m.classList.remove('showResults');
+    $('#searchView').hidden = true;
+    if (searchSlider) searchSlider.layout();
+  }
+  // ?pesquisa=… no endereço: a pesquisa pode ser partilhada ou guardada
+  function setSearchParam(v) {
+    try {
+      var u = new URL(location.href);
+      if (v) u.searchParams.set('pesquisa', v); else u.searchParams.delete('pesquisa');
+      history.replaceState(history.state, '', u.pathname + u.search + u.hash);
+    } catch (_) {}
   }
 
   function wish(el) {
@@ -572,10 +636,14 @@
     var si = $('#searchInput');
     if (si) {
       si.addEventListener('input', onSearchInput);
-      si.form.addEventListener('submit', function (ev) { ev.preventDefault(); onSearchInput(); var first = $('#searchResults a'); if (first && si.value.trim()) first.focus(); });
-      // ?pesquisa=… abre a pesquisa com o termo (útil para ligações e para a caixa de pesquisa do Google)
+      si.form.addEventListener('submit', function (ev) { ev.preventDefault(); submitSearch(si.value); });
+      $('#searchView').addEventListener('click', function (ev) {
+        if (!ev.target.closest('[data-search-again]')) return;
+        showSearchStart(); setSearchParam(''); si.value = ''; runSuggest(''); si.focus();
+      });
+      // ?pesquisa=… abre a pesquisa com os resultados (útil para ligações e para a caixa de pesquisa do Google)
       var q = new URLSearchParams(location.search).get('pesquisa');
-      if (q) { si.value = q; openSearch(); onSearchInput(); }
+      if (q) { si.value = q; openSearch(); submitSearch(q); }
     }
     $$('video').forEach(function (v) { var p = v.play && v.play(); if (p && p.catch) p.catch(function () {}); });
   }

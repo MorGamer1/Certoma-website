@@ -220,19 +220,21 @@ export function createLayout(SECTORS) {
       '<div class="spacer60 md-spacer30"></div>' +
       `<div class="row mt-4"><div class="col-12 text-center"><a class="btnBlue printBtn" href="#">Imprimir lista</a> <a class="btnBlue printBtn" href="${BASE}/contactos#contactForm">Pedir mais informações</a></div></div>` +
       '</div></div></div></div></div></div></div>')
-    // pesquisa
+    // pesquisa (assets/js/home.js; índice em search-index.js e texto dos produtos em search-content.js, de build-categories.mjs)
+    //  1) barra vazia: carrossel de produtos em destaque   2) a escrever: categorias por baixo da barra
+    //  3) Enter/lupa: vista de resultados com os produtos que contêm o que se pesquisou
     h.push('<div class="searchModal" id="searchModal"><div class="container-fluid"><div class="row justify-content-center"><div class="col-12 col-xxl-10">' +
       '<div class="spacer30 md-spacer0"></div>' +
-      `<div class="closeBtn ms-auto hiddenTablet" data-action="close-search" role="button" aria-label="Fechar">${ico('times')}</div>` +
-      '<div class="row justify-content-center"><div class="col-12 col-xxl-8"><div class="spacer60 md-spacer0"></div>' +
-      '<form action="#" onsubmit="return false"><div class="mobileSearchTitle">' +
+      `<div class="closeBtn searchClose ms-auto hiddenTablet" data-action="close-search" role="button" aria-label="Fechar">${ico('times')}</div>` +
+      '<div class="searchStartView"><div class="row justify-content-center"><div class="col-12 col-xxl-8"><div class="spacer60 md-spacer0"></div>' +
+      '<form action="#" class="searchForm" role="search"><div class="mobileSearchTitle">' +
       `<div class="closeBtn" data-action="close-search" role="button" aria-label="Fechar">${ico('times')}</div>` +
       '<label class="t25 light text-uppercase" for="searchInput">Pesquisar</label></div>' +
-      `<div class="formSearchInput"><input id="searchInput" type="text" placeholder="O que procura?" autocomplete="off" aria-controls="searchResults"><button type="submit" aria-label="Pesquisar">${ico('search')}</button></div></form>` +
+      `<div class="formSearchInput"><input id="searchInput" type="text" placeholder="O que procura?" autocomplete="off" aria-controls="searchDrop"><button type="submit" aria-label="Pesquisar">${ico('search')}</button></div>` +
+      '<div class="searchDrop" id="searchDrop" hidden></div></form>' +
       '</div></div>' +
-      // resultados (assets/js/home.js, índice em search-index.js gerado por build-categories.mjs): fora da coluna da barra,
-      // para o carrossel de destaques usar a largura toda; os resultados escritos voltam à largura da barra (home.css)
-      '<div class="searchResults" id="searchResults" aria-live="polite"></div>' +
+      '<div class="searchResults" id="searchResults"></div></div>' +
+      '<div class="searchView" id="searchView" hidden aria-live="polite"></div>' +
       '</div></div></div></div>')
     // barra móvel
     h.push('<div class="mobileMenu">' +

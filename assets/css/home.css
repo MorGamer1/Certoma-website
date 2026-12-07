@@ -396,27 +396,43 @@ loader.active{opacity:1;pointer-events:unset}
 }
 .btnChat{position:fixed;right:35px;bottom:90px;z-index:90}
 
-/* ---- resultados da pesquisa (assets/js/home.js) ---- */
-.searchResults{margin-top:30px;max-height:calc(100vh - 260px);overflow-y:auto;padding-bottom:30px}
-.searchGroup{margin-bottom:30px}
-/* resultados escritos: na largura da barra; destaques: carrossel mais largo, setas dos lados (como "Produtos Relacionados") */
-@media (min-width:1400px){.searchResults>:not(.searchStart){width:66.667%;margin-left:auto;margin-right:auto}}
-.searchFeatured{display:flex;align-items:center;gap:40px;padding-top:30px}
-.searchSlider{flex:1;min-width:0}
+/* ---- pesquisa (assets/js/home.js): 1) destaques  2) categorias ao escrever  3) resultados ---- */
+.searchModal{overflow-y:auto}
+.searchClose{position:relative;z-index:2}
+@media (min-width:769px){.mobileSearchTitle .closeBtn{display:none}}
+.searchForm{position:relative}
+/* 1) barra vazia: carrossel num painel cinzento claro, 4 cartões, sem setas (arrastar) */
+.searchResults{margin-top:90px;padding-bottom:60px}
+.searchFeatured{background:rgb(250,250,250);padding:100px 30px 90px}
 .searchSlide{margin:0 15px}
-.searchArrow{flex:0 0 55px;width:55px;height:55px;border-radius:55px;border:2px solid rgb(28,61,118);color:rgb(28,61,118);display:flex;justify-content:center;align-items:center;font-size:21px;cursor:pointer;transition:300ms ease-in-out}
-.searchArrow:hover{background:rgb(28,61,118);color:rgb(255,255,255)}
-.searchArrow.slick-disabled{color:rgb(171,171,171);border-color:rgb(171,171,171);background:transparent;cursor:default}
-@media (max-width:768px){.searchFeatured{gap:10px}.searchArrow{flex-basis:40px;width:40px;height:40px;font-size:16px}.searchSlide{margin:0 8px}}
-.searchGroupTitle{border-bottom:1px solid rgb(171,171,171);padding-bottom:10px;margin-bottom:10px}
-.searchItem{display:flex;align-items:center;gap:15px;padding:10px 0;color:rgb(29,29,27);text-decoration:none;transition:color 300ms ease-in-out}
+.searchSlide .menuProductImg img{mix-blend-mode:multiply}
+/* 2) a escrever: categorias numa lista branca por baixo da barra, por cima do carrossel */
+.searchDrop{position:absolute;left:0;right:0;top:100%;z-index:5;background:rgb(255,255,255);padding:10px 0 20px;box-shadow:0 20px 30px -20px rgba(0,0,0,.08)}
+.searchItem{display:flex;align-items:baseline;gap:15px;padding:12px 4px;color:rgb(29,29,27);text-decoration:none;transition:color 300ms ease-in-out}
 .searchItem:hover,.searchItem:focus{color:rgb(28,61,118);outline:none}
 .searchItem:focus-visible{outline:2px solid rgb(28,61,118);outline-offset:2px}
-.searchName{display:block;font-weight:700;text-transform:uppercase;letter-spacing:1.4px}
-.searchPath{display:block;color:rgb(112,112,112);font-size:14px}
-.searchCat{border-bottom:1px solid rgba(171,171,171,.4)}
-.searchGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));column-gap:30px}
-.searchThumb{flex:0 0 96px;height:56px;display:flex;align-items:center;justify-content:center}
-.searchThumb img{max-width:100%;max-height:100%;object-fit:contain}
+.searchName{font-weight:700;text-transform:uppercase;letter-spacing:2px;font-size:15px}
+.searchPath{color:rgb(112,112,112);font-size:14px}
+.searchHint{color:rgb(112,112,112);font-size:15px;margin:10px 4px 0}
+/* 3) resultados */
+.searchModal.showResults .searchStartView{display:none}
+.searchModal.showResults .searchClose{display:flex!important}
+.searchViewHead{margin-top:-30px;padding:0 0 40px}
+.searchViewHead .c-gray{color:rgb(171,171,171)}
+.searchTerm{font-size:calc(28px + 2.2vw);line-height:1.15;margin:4px 0 8px;font-weight:400;color:rgb(29,29,27);word-break:break-word}
+.searchCount{font-size:20px;color:rgb(140,140,140);margin:0}
+.searchAgain{background:none;border:0;padding:0;margin-top:20px;color:rgb(28,61,118);font-size:15px;display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+.searchAgain:hover{text-decoration:underline}
+.searchRows{padding-bottom:60px}
+.searchRow{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;background:rgb(250,250,250);padding:60px 48px 20px}
+.searchRow+.searchRow{margin-top:55px;position:relative}
+.searchRow+.searchRow::before{content:"";position:absolute;left:48px;right:48px;top:-28px;border-top:1px solid rgb(220,220,220)}
+.searchCell .menuProductImg img{mix-blend-mode:multiply}
+.searchEmpty{color:rgb(112,112,112)}
 .searchEmpty a{color:rgb(28,61,118);text-decoration:underline}
-@media (max-width:768px){.searchResults{max-height:none}.searchGrid{grid-template-columns:1fr}}
+@media (max-width:992px){.searchRow{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:768px){
+  .searchResults{margin-top:40px}.searchFeatured{padding:40px 10px}.searchSlide{margin:0 8px}
+  .searchViewHead{margin-top:20px}.searchCount{font-size:16px}.searchRow{grid-template-columns:1fr;padding:30px 20px 10px}
+  .searchRow+.searchRow::before{left:20px;right:20px}
+}

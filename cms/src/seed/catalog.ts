@@ -16,6 +16,7 @@ type Sector = Sub & { subcategories: Sub[] }
 type Product = {
   legacyId: number; slug: string; name: string; shortText: string; cover: string; filterLabel: string
   electric: boolean; h2: boolean; subcategory: number; group: string; brand: string | null; searchTags: string[]
+  content?: string
 }
 const catalog = JSON.parse(readFileSync(new URL('./catalog.json', import.meta.url), 'utf8')) as {
   filesBase: string
@@ -29,7 +30,17 @@ type Id = number | string
 
 async function findOne(payload: Payload, collection: 'categories' | 'products' | 'brands', where: Record<string, unknown>) {
   const { docs } = await payload.find({ collection, where: where as never, limit: 1, depth: 0, draft: true })
-  return docs[0] as unknown as ({ id: Id; legacyId?: number | null }) | undefined
+  return docs[0] as unknown as ({ id: Id; legacyId?: number | null; description?: unknown }) | undefined
+}
+
+/** Texto simples (uma linha = um parágrafo) -> campo de texto rico do Payload (Lexical). */
+function richText(text: string) {
+  const paragraph = (line: string) => ({
+    type: 'paragraph', format: '', indent: 0, version: 1, direction: 'ltr', textFormat: 0, textStyle: '',
+    children: [{ type: 'text', text: line, format: 0, style: '', mode: 'normal', detail: 0, version: 1 }],
+  })
+  const lines = text.split('\n').map((l) => l.trim()).filter(Boolean)
+  return { root: { type: 'root', format: '', indent: 0, version: 1, direction: 'ltr', children: lines.map(paragraph) } }
 }
 
 async function upsertCategory(payload: Payload, c: Sub, parent: Id | null, order: number) {
@@ -94,12 +105,14 @@ export async function importCatalog(payload: Payload) {
       _status: 'published',
     }
     const found = await findOne(payload, 'products', { legacyId: { equals: p.legacyId } })
+    // texto da página do site atual: só preenche a descrição se ainda estiver vazia (não apaga o que foi escrito no admin)
+    const description = p.content && !found?.description ? { description: richText(p.content) } : {}
     if (found) {
-      await payload.update({ collection: 'products', id: found.id, data: { ...data, slug: await productSlug(payload, p.slug, p.legacyId) } as never, draft: false })
+      await payload.update({ collection: 'products', id: found.id, data: { ...data, ...description, slug: await productSlug(payload, p.slug, p.legacyId) } as never, draft: false })
     } else {
       await payload.create({
         collection: 'products',
-        data: { ...data, slug: await productSlug(payload, p.slug, p.legacyId), legacyId: p.legacyId } as never,
+        data: { ...data, ...description, slug: await productSlug(payload, p.slug, p.legacyId), legacyId: p.legacyId } as never,
         draft: false,
       })
     }
