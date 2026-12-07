@@ -1428,27 +1428,17 @@ export interface UiString {
   createdAt?: string | null;
 }
 /**
- * Ao abrir a pesquisa do site (lupa), aparecem estes produtos por baixo da barra. Ao escrever, aparecem os resultados. Demora uns segundos a aplicar no site.
+ * Ao abrir a pesquisa do site (lupa), aparecem estes produtos num carrossel por baixo da barra. Ao escrever, aparecem os resultados. Demora uns segundos a aplicar no site.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "search-settings".
  */
 export interface SearchSetting {
   id: number;
-  featuredTitle?: string | null;
   /**
    * Até 8, pela ordem em que aparecem. Arraste para mudar a ordem.
    */
   featuredProducts?: (number | Product)[] | null;
-  /**
-   * Palavras em botões por baixo da barra (ex.: Varredora, Lavadora, Praias). Ao clicar, pesquisa essa palavra.
-   */
-  suggestions?:
-    | {
-        term: string;
-        id?: string | null;
-      }[]
-    | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -1559,14 +1549,7 @@ export interface UiStringsSelect<T extends boolean = true> {
  * via the `definition` "search-settings_select".
  */
 export interface SearchSettingsSelect<T extends boolean = true> {
-  featuredTitle?: T;
   featuredProducts?: T;
-  suggestions?:
-    | T
-    | {
-        term?: T;
-        id?: T;
-      };
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

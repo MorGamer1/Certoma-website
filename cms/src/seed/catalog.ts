@@ -21,7 +21,7 @@ const catalog = JSON.parse(readFileSync(new URL('./catalog.json', import.meta.ur
   filesBase: string
   sectors: Sector[]
   products: Product[]
-  search: { featuredTitle: string; featured: number[]; suggestions: string[] }
+  search: { featured: number[] }
 }
 
 type Id = number | string
@@ -104,9 +104,9 @@ export async function importCatalog(payload: Payload) {
       })
     }
   }
-  // pesquisa: produtos em destaque e sugestões por omissão, só se ainda estiverem vazios (não apaga escolhas feitas no admin)
-  const search = (await payload.findGlobal({ slug: 'search-settings', depth: 0 })) as { featuredProducts?: unknown[]; suggestions?: unknown[] }
-  if (!search.featuredProducts?.length && !search.suggestions?.length) {
+  // pesquisa: produtos em destaque por omissão, só se ainda estiver vazio (não apaga escolhas feitas no admin)
+  const search = (await payload.findGlobal({ slug: 'search-settings', depth: 0 })) as { featuredProducts?: unknown[] }
+  if (!search.featuredProducts?.length) {
     const ids: Id[] = []
     for (const legacyId of catalog.search.featured) {
       const doc = await findOne(payload, 'products', { legacyId: { equals: legacyId } })
@@ -114,7 +114,7 @@ export async function importCatalog(payload: Payload) {
     }
     await payload.updateGlobal({
       slug: 'search-settings',
-      data: { featuredTitle: catalog.search.featuredTitle, featuredProducts: ids, suggestions: catalog.search.suggestions.map((term) => ({ term })) } as never,
+      data: { featuredProducts: ids } as never,
     })
   }
   payload.logger.info(`Catálogo: ${catalog.sectors.length} setores, ${subId.size} subcategorias, ${catalog.products.length} produtos, ${brands.size} marcas.`)

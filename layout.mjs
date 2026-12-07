@@ -229,9 +229,11 @@ export function createLayout(SECTORS) {
       `<div class="closeBtn" data-action="close-search" role="button" aria-label="Fechar">${ico('times')}</div>` +
       '<label class="t25 light text-uppercase" for="searchInput">Pesquisar</label></div>' +
       `<div class="formSearchInput"><input id="searchInput" type="text" placeholder="O que procura?" autocomplete="off" aria-controls="searchResults"><button type="submit" aria-label="Pesquisar">${ico('search')}</button></div></form>` +
-      // resultados (assets/js/home.js, índice em search-index.js gerado por build-categories.mjs)
+      '</div></div>' +
+      // resultados (assets/js/home.js, índice em search-index.js gerado por build-categories.mjs): fora da coluna da barra,
+      // para o carrossel de destaques usar a largura toda; os resultados escritos voltam à largura da barra (home.css)
       '<div class="searchResults" id="searchResults" aria-live="polite"></div>' +
-      '</div></div></div></div></div></div>')
+      '</div></div></div></div>')
     // barra móvel
     h.push('<div class="mobileMenu">' +
       `<a href="${BASE}"><img src="${BASE}/storage/company/certoma-azul-menu_2023-02-07-16-41-14.svg" class="logo" alt="Certoma">` +

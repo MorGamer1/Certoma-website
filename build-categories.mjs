@@ -74,19 +74,15 @@ async function loadCatalog() {
   })
 }
 
-/** Pesquisa (Definições › Pesquisa no CMS): título, produtos em destaque (slugs) e sugestões. */
+/** Pesquisa (Definições › Pesquisa no CMS): produtos em destaque (slugs, pela ordem do admin). */
 async function loadSearchSettings() {
   if (!ARGS.cms) {
     const c = JSON.parse(readFileSync(join(HERE, 'cms', 'src', 'seed', 'catalog.json'), 'utf8'))
     const bySlug = new Map(c.products.map((p) => [p.legacyId, p.slug]))
-    return { title: c.search?.featuredTitle || '', featured: (c.search?.featured || []).map((id) => bySlug.get(id)).filter(Boolean), suggestions: c.search?.suggestions || [] }
+    return { featured: (c.search?.featured || []).map((id) => bySlug.get(id)).filter(Boolean) }
   }
   const g = await cmsGet(ARGS.cms, '/api/globals/search-settings', { locale: ARGS.locale, depth: '1' })
-  return {
-    title: g.featuredTitle || '',
-    featured: (g.featuredProducts || []).map((p) => (p && typeof p === 'object' ? p.slug : null)).filter(Boolean),
-    suggestions: (g.suggestions || []).map((x) => x.term).filter(Boolean),
-  }
+  return { featured: (g.featuredProducts || []).map((p) => (p && typeof p === 'object' ? p.slug : null)).filter(Boolean) }
 }
 
 const catalog = await loadCatalog()
@@ -119,10 +115,11 @@ function rewriteLinks(html, from) {
 // ---------------------------------------------------------------- blocos de página
 const sp = (n) => `<div class="spacer${n}"></div>`
 
+/** Caminho grande no topo da página (Início › Setor › Subcategoria); o último elemento é o H1 da página. */
 function breadcrumbs(from, trail) {
   const items = trail.map(([name, path], i) =>
-    i === trail.length - 1 ? `<li><span aria-current="page">${e(name)}</span></li>` : `<li><a href="${linkTo(from, path)}">${e(name)}</a></li>`)
-  return `<nav aria-label="Caminho"><ol class="breadcrumbs">${items.join('')}</ol></nav>`
+    i === trail.length - 1 ? `<li aria-current="page"><h1 class="pageTitle">${e(name)}</h1></li>` : `<li><a href="${linkTo(from, path)}">${e(name)}</a></li>`)
+  return `<nav aria-label="Caminho"><ol class="breadcrumbs t50 poppins extralight text-uppercase">${items.join('')}</ol></nav>`
 }
 
 function breadcrumbJsonLd(trail) {
@@ -169,7 +166,7 @@ function sectorPage(s) {
       `<a class="seeAll productNavItem" href="${href}">Ver ${sub.products.length === 1 ? 'o produto' : `os ${sub.products.length} produtos`}</a></div>${grid(path, sub.products)}`
   }).join('')
   return { path, trail, seo: s.seo, name: s.name, description: s.seo.description, image: s.subs.flatMap((x) => x.products)[0]?.cover,
-    body: `${breadcrumbs(path, trail)}${sp('30')}<h1 class="pageTitle t80 poppins extralight text-center text-uppercase">${e(s.name)}</h1>${intro(s.intro)}${nav}${sections}${cta(path)}` }
+    body: `${breadcrumbs(path, trail)}${intro(s.intro)}${nav}${sections}${cta(path)}` }
 }
 
 function subPage(s, sub) {
@@ -186,7 +183,7 @@ function subPage(s, sub) {
       `<nav aria-label="Outras subcategorias de ${e(s.name)}" class="subcategoryNav">${siblings.map((x) =>
         `<a class="productNavItem text-uppercase" href="${linkTo(path, `categorias/${s.slug}/${x.slug}`)}">${e(x.name)}</a>`).join('')}</nav>` : ''
   return { path, trail, seo: sub.seo, name: sub.name, description: sub.seo.description, image: sub.products[0]?.cover,
-    body: `${breadcrumbs(path, trail)}${sp('30')}<h1 class="pageTitle t80 poppins extralight text-center text-uppercase">${e(sub.name)}</h1>${intro(sub.intro)}${sp('60 md-spacer30')}` +
+    body: `${breadcrumbs(path, trail)}${intro(sub.intro)}${sp('60 md-spacer30')}` +
       `${filterBar(sub.products)}${content}${more}${cta(path)}` }
 }
 
@@ -283,19 +280,20 @@ for (const s of catalog) {
     for (const p of sub.products) {
       items.push({
         type: 'p', t: p.name, s: `${s.name} › ${sub.name}${p.group && p.group !== sub.name ? ' › ' + p.group : ''}`,
-        u: rootRel('produtos/' + p.slug), i: p.cover, ...(p.electric ? { e: 1 } : {}),
+        u: rootRel('produtos/' + p.slug), i: p.cover,
         k: [p.name, p.brand, p.shortText, p.group, p.filter, sub.name, s.name, ...(p.tags || []), ...sub.tags, ...s.tags].filter(Boolean).join(' '),
       })
     }
   }
 }
-const index = {
-  contact: rootRel('contactos'),
-  // só produtos que existem no catálogo publicado, pela ordem escolhida no CMS
-  featured: searchSettings.featured.map((slug) => rootRel('produtos/' + slug)).filter((u) => items.some((it) => it.u === u)),
-  suggestions: searchSettings.suggestions,
-  items,
-}
+// produtos em destaque da pesquisa: só os que existem no catálogo publicado, pela ordem escolhida no CMS
+const prodBySlug = new Map()
+for (const s of catalog) for (const sub of s.subs) for (const p of sub.products) prodBySlug.set(p.slug, { p, sub })
+const featured = searchSettings.featured.filter((slug) => prodBySlug.has(slug)).map((slug) => {
+  const { p, sub } = prodBySlug.get(slug)
+  return { u: rootRel('produtos/' + slug), t: p.name, d: p.shortText || sub.name, i: p.cover }
+})
+const index = { contact: rootRel('contactos'), featured, items }
 writeFileSync(join(OUT, 'search-index.js'), `/* Gerado por build-categories.mjs — não editar */\nwindow.CERTOMA_SEARCH=${JSON.stringify(index)};\n`, 'utf8')
 
 console.log(`${n} páginas de categoria, ${stubs} páginas provisórias de produto e search-index.js (${items.length} entradas) em ${OUT}` +

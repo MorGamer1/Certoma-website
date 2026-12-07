@@ -399,11 +399,15 @@ loader.active{opacity:1;pointer-events:unset}
 /* ---- resultados da pesquisa (assets/js/home.js) ---- */
 .searchResults{margin-top:30px;max-height:calc(100vh - 260px);overflow-y:auto;padding-bottom:30px}
 .searchGroup{margin-bottom:30px}
-/* destaques da pesquisa: o mesmo carrossel do "Destaques"/"Produtos Relacionados", com setas e contador em todos os ecrãs */
-.searchFeatured{padding-top:20px;margin:0 -15px}
-.searchFeatured .slideDestaque{overflow:hidden}
-.searchFeatured .arrowsMobile{display:flex;margin-top:30px}
-@media (max-width:500px){.searchFeatured{margin:0}}
+/* resultados escritos: na largura da barra; destaques: carrossel mais largo, setas dos lados (como "Produtos Relacionados") */
+@media (min-width:1400px){.searchResults>:not(.searchStart){width:66.667%;margin-left:auto;margin-right:auto}}
+.searchFeatured{display:flex;align-items:center;gap:40px;padding-top:30px}
+.searchSlider{flex:1;min-width:0}
+.searchSlide{margin:0 15px}
+.searchArrow{flex:0 0 55px;width:55px;height:55px;border-radius:55px;border:2px solid rgb(28,61,118);color:rgb(28,61,118);display:flex;justify-content:center;align-items:center;font-size:21px;cursor:pointer;transition:300ms ease-in-out}
+.searchArrow:hover{background:rgb(28,61,118);color:rgb(255,255,255)}
+.searchArrow.slick-disabled{color:rgb(171,171,171);border-color:rgb(171,171,171);background:transparent;cursor:default}
+@media (max-width:768px){.searchFeatured{gap:10px}.searchArrow{flex-basis:40px;width:40px;height:40px;font-size:16px}.searchSlide{margin:0 8px}}
 .searchGroupTitle{border-bottom:1px solid rgb(171,171,171);padding-bottom:10px;margin-bottom:10px}
 .searchItem{display:flex;align-items:center;gap:15px;padding:10px 0;color:rgb(29,29,27);text-decoration:none;transition:color 300ms ease-in-out}
 .searchItem:hover,.searchItem:focus{color:rgb(28,61,118);outline:none}
@@ -416,7 +420,3 @@ loader.active{opacity:1;pointer-events:unset}
 .searchThumb img{max-width:100%;max-height:100%;object-fit:contain}
 .searchEmpty a{color:rgb(28,61,118);text-decoration:underline}
 @media (max-width:768px){.searchResults{max-height:none}.searchGrid{grid-template-columns:1fr}}
-/* pesquisa: barra vazia (sugestões + produtos em destaque) */
-.searchSuggestions{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:30px}
-.searchChip{border:1px solid rgb(171,171,171);background:transparent;border-radius:30px;padding:6px 16px;font-size:14px;letter-spacing:1.4px;text-transform:uppercase;color:rgb(29,29,27);cursor:pointer;transition:300ms ease-in-out}
-.searchChip:hover,.searchChip:focus-visible{border-color:rgb(28,61,118);color:rgb(28,61,118);outline:none}
