@@ -98,6 +98,20 @@ arranque do `certoma-site` e aparece nos logs dele.
 Para ver só a página sem a ligar: `/manutencao.html`. No PC: `node build-maintenance.mjs` gera `manutencao.html` (com
 `--cms http://127.0.0.1:3000` usa os textos do CMS).
 
+## Páginas de categoria e pesquisa
+
+- O container `certoma-site` gera também `/categorias/{setor}` (5) e `/categorias/{setor}/{subcategoria}` (29), com título,
+  descrição, introdução e palavras de pesquisa vindos do CMS (Categorias › separador SEO e "Introdução da página").
+- A pesquisa do cabeçalho (lupa) procura em categorias e produtos: nome, marca, setor, subcategoria, grupo, filtro e as
+  "Palavras de pesquisa" de cada produto e categoria. Ignora acentos, aceita singular/plural e uma letra trocada.
+- `/produtos/{slug}` é, por agora, uma página provisória que reencaminha para o produto no site atual (até haver
+  páginas de produto). Não é indexada.
+- As páginas levam `noindex` enquanto o site for de testes. No lançamento, `INDEXABLE=1` no container `certoma-site`.
+- **Catálogo:** `cms/src/seed/catalog.json` (150 produtos nas suas subcategorias). No arranque, o CMS volta a importá-lo
+  **só quando o ficheiro muda** (guarda um código em `data/.catalog-hash`). A importação repõe os campos que o catálogo
+  define (nome, textos SEO das categorias, subcategoria, grupo, filtro, palavras de pesquisa); descrições, imagens
+  carregadas e destaques ficam como estão.
+
 ## Atualizar depois de mudar código
 
 1. No PC de casa, trabalha na `experiment/cms` como sempre.

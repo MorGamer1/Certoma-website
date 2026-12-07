@@ -143,6 +143,8 @@ async function build(reason) {
     let out = await run(['build.mjs', '--cms', CMS, '--media-base', '/', '--out', join(TMP, 'index.html')])
     out += await run(['build-pages.mjs', '--cms', CMS, '--media-base', '/', '--out', TMP])
     out += await run(['build-maintenance.mjs', '--cms', CMS, '--media-base', '/', '--out', TMP])
+    // páginas de categoria, índice da pesquisa e páginas provisórias de produto (endereços limpos: /categorias/x)
+    out += await run(['build-categories.mjs', '--cms', CMS, '--media-base', '/', '--out', TMP, '--clean-urls', ...(process.env.INDEXABLE === '1' ? ['--indexable'] : [])])
     cpSync(join(REPO, 'assets'), join(TMP, 'assets'), { recursive: true })
     // troca o conteúdo publicado só no fim, para nunca servir um site a meio
     mkdirSync(OUT, { recursive: true })

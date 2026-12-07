@@ -2,7 +2,7 @@
  * Partes comuns a todas as páginas: ícones, cabeçalho (com menus), rodapé e botão de chamada.
  * Usado por build.mjs (página inicial) e build-pages.mjs (páginas interiores).
  */
-import { readFileSync, readdirSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
@@ -95,7 +95,8 @@ export async function loadCmsCatalog(cms, locale, mediaBase) {
       .map((p) => productRow(p, kids.find((k) => (p.categories || []).some((x) => refId(x) === k.id))))
     const title = sec.menuListTitle || (kids.length ? kids[0].name : sec.name)
     const filters = ['TUDO', ...(sec.menuFilters || []).map((f) => f.label)]
-    return [domId(sec), sec.name, kids.map((k) => [domId(k), k.name]), title, filters, items]
+    const catHref = (k) => `${BASE}/categorias/${sec.slug}/${k.slug}`
+    return [domId(sec), sec.name, kids.map((k) => [domId(k), k.name, catHref(k)]), title, filters, items, `${BASE}/categorias/${sec.slug}`]
   })
 
   return { cats, prods, sectors, media, domId, byId, prodById: new Map(prods.map((p) => [p.id, p])) }
@@ -105,14 +106,29 @@ export async function loadCmsCatalog(cms, locale, mediaBase) {
 export function loadFixedData() {
   const d = JSON.parse(readFileSync(join(HERE, 'cms', 'src', 'seed', 'home-data.json'), 'utf8'))
   const FILES = d.filesBase
-  const sectors = d.sectors.map((s) => [
-    s.legacyId,
-    s.name,
-    s.categories.map((c) => [c.legacyId, c.name]),
-    s.menuListTitle,
-    ['TUDO', ...s.menuFilters],
-    s.products.map((p) => [p.path, p.name, p.shortText || '', FILES + p.cover, p.filterLabel || '', p.electric ? 1 : 0]),
-  ])
+  // catálogo completo (todas as subcategorias e produtos, com endereços novos): cms/src/seed/catalog.json
+  const catFile = join(HERE, 'cms', 'src', 'seed', 'catalog.json')
+  const cat = existsSync(catFile) ? JSON.parse(readFileSync(catFile, 'utf8')) : null
+  const sectors = d.sectors.map((s) => {
+    const cs = cat?.sectors.find((x) => x.legacyId === s.legacyId)
+    if (!cs) {
+      return [s.legacyId, s.name, s.categories.map((c) => [c.legacyId, c.name]), s.menuListTitle, ['TUDO', ...s.menuFilters],
+        s.products.map((p) => [p.path, p.name, p.shortText || '', FILES + p.cover, p.filterLabel || '', p.electric ? 1 : 0])]
+    }
+    const subIds = new Set(cs.subcategories.map((c) => c.legacyId))
+    const menuName = new Map(s.categories.map((c) => [c.legacyId, c.name])) // o menu mostra os nomes como no site
+    return [
+      s.legacyId,
+      s.name,
+      cs.subcategories.map((c) => [c.legacyId, menuName.get(c.legacyId) || c.name, `${BASE}/categorias/${cs.slug}/${c.slug}`]),
+      s.menuListTitle,
+      ['TUDO', ...s.menuFilters],
+      cat.products.filter((p) => subIds.has(p.subcategory)).map((p) => [
+        `${p.legacyId}/${p.slug}`, p.name, p.shortText || '', p.cover ? cat.filesBase + p.cover : '', p.filterLabel || '', p.electric ? 1 : 0, p.subcategory,
+      ]),
+      `${BASE}/categorias/${cs.slug}`,
+    ]
+  })
   return { data: d, FILES, sectors }
 }
 
@@ -126,8 +142,8 @@ export function createLayout(SECTORS) {
     out.push(`<div class="menuProductClose closeBtn" data-action="close-product" role="button" aria-label="Fechar">${ico('times')}</div>`)
     out.push('<div class="container-fluid h-100"><div class="row h-100"><div class="col-12 col-xxl-11 offset-xxl-1"><div class="row h-100">')
     out.push(`<div class="col-4" id="subMenu-${sid}"><div class="spacer60"></div>`)
-    cats.forEach(([cid, cname], i) => {
-      out.push(`<div class="mb30"><span class="linkLine${i === 0 ? ' active' : ''}" data-action="load-products" data-cat="${cid}" data-sector="${sid}" data-first="${i === 0 ? 1 : 0}">${e(cname)}</span></div>`)
+    cats.forEach(([cid, cname, chref], i) => {
+      out.push(`<div class="mb30"><span class="linkLine${i === 0 ? ' active' : ''}" data-action="load-products" data-cat="${cid}" data-sector="${sid}" data-first="${i === 0 ? 1 : 0}"${chref ? ` data-href="${chref}"` : ''}>${e(cname)}</span></div>`)
     })
     out.push('<div class="spacer60"></div></div>')
     out.push(`<div class="col-8 br-l" id="loadProductsList-${sid}"><div class="row">`)
@@ -140,10 +156,15 @@ export function createLayout(SECTORS) {
       out.push(`<div class="d-flex align-items-center mx-md-3"><input type="radio" name="filter-${sid}" id="${fid}" data-action="filter" data-sector="${sid}" value="${e(val)}"${j === 0 ? ' checked' : ''}><label for="${fid}">${e(f)}</label></div>`)
     })
     out.push('</div></div><div class="col-12 br-b"></div>')
-    out.push('<div class="col-12 scrollMenuProduct"><div class="row filterProducts">')
-    out.push(`<div class="col-12"><div class="spacer60"></div><div class="text-center poppins light t50 text-uppercase" data-role="list-title">${e(title)}</div></div>`)
-    for (const [href, pname, sub, img, flt, ele] of items) {
-      out.push(`<div class="col-12 col-md-4 productMenuOff" data-filter="${e(flt)}"><div class="spacer30"></div>` +
+    // a lista mostra os produtos da subcategoria escolhida à esquerda (a 1.ª ao abrir); o título liga à página dela
+    const firstCat = cats[0] ? String(cats[0][0]) : ''
+    const firstHref = cats[0] && cats[0][2]
+    out.push(`<div class="col-12 scrollMenuProduct"><div class="row filterProducts" data-sub="${e(firstCat)}">`)
+    out.push(`<div class="col-12"><div class="spacer60"></div><div class="text-center poppins light t50 text-uppercase">` +
+      (firstHref ? `<a href="${firstHref}" data-role="list-title">${e(title)}</a>` : `<span data-role="list-title">${e(title)}</span>`) + '</div></div>')
+    for (const [href, pname, sub, img, flt, ele, own] of items) {
+      const ownId = own == null ? firstCat : String(own)
+      out.push(`<div class="col-12 col-md-4 productMenuOff" data-filter="${e(flt)}" data-sub="${e(ownId)}"${ownId !== firstCat ? ' hidden' : ''}><div class="spacer30"></div>` +
         `<a href="${BASE}/produtos/${href}" class="productMenuItem"><div class="position-relative"><div class="menuProductImg">` +
         `<img data-src="${img}" alt="${e(pname)}"></div>` +
         (ele ? `<img src="${BASE}/images/eletric.svg" class="eletricIcon m-3 m-lg-4" alt="">` : '') +
@@ -207,7 +228,9 @@ export function createLayout(SECTORS) {
       '<form action="#" onsubmit="return false"><div class="mobileSearchTitle">' +
       `<div class="closeBtn" data-action="close-search" role="button" aria-label="Fechar">${ico('times')}</div>` +
       '<label class="t25 light text-uppercase" for="searchInput">Pesquisar</label></div>' +
-      `<div class="formSearchInput"><input id="searchInput" type="text" placeholder="O que procura?" autocomplete="off"><button type="submit" aria-label="Pesquisar">${ico('search')}</button></div></form>` +
+      `<div class="formSearchInput"><input id="searchInput" type="text" placeholder="O que procura? Ex.: varredora elétrica, lavadora, praias" autocomplete="off" aria-controls="searchResults"><button type="submit" aria-label="Pesquisar">${ico('search')}</button></div></form>` +
+      // resultados (assets/js/home.js, índice em search-index.js gerado por build-categories.mjs)
+      '<div class="searchResults" id="searchResults" aria-live="polite"></div>' +
       '</div></div></div></div></div></div>')
     // barra móvel
     h.push('<div class="mobileMenu">' +
@@ -228,7 +251,7 @@ export function createLayout(SECTORS) {
     h.push('</div>')
     for (const [sid, name, cats] of SECTORS) {
       h.push(`<div id="product-${sid}" class="mobileMenuTab"><div class="mobileTabTitle"><div class="closeBtn" data-action="mobile-tab" data-tab="mainMobile" role="button" aria-label="Voltar">${ico('arrow-left')}</div>${e(name)}</div>`)
-      for (const [, cname] of cats) h.push(`<div class="itemMenuMobile finalItem">${e(cname)}</div>`)
+      for (const [, cname, chref] of cats) h.push(chref ? `<a class="itemMenuMobile finalItem" href="${chref}">${e(cname)}</a>` : `<div class="itemMenuMobile finalItem">${e(cname)}</div>`)
       h.push('</div>')
     }
     h.push('</header>')
@@ -336,9 +359,14 @@ export async function loadPages() {
 }
 
 /** Mapa "caminho no site real" -> ficheiro local, para localLinks(). */
-export function pageLinks(pages) {
+export function pageLinks(pages, sectors = []) {
   const links = { '': 'index.html' }
   for (const p of pages) links[p.slug] = p.file || p.slug + '.html'
   links['assistencia-e-manutenção'] = links['assistencia-e-manutencao'] || links['assistencia-e-manutenção']
+  // páginas de categoria (build-categories.mjs): /categorias/{setor} e /categorias/{setor}/{subcategoria}
+  for (const [sid, , cats = [], , , , shref] of sectors) {
+    if (shref) links[shref.replace(BASE + '/', '')] = shref.replace(BASE + '/', '') + '.html'
+    for (const [, , chref] of cats) if (chref) links[chref.replace(BASE + '/', '')] = chref.replace(BASE + '/', '') + '.html'
+  }
   return links
 }

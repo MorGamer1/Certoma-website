@@ -13,7 +13,7 @@ export const Products: CollectionConfig = {
     listSearchableFields: ['name', 'slug', 'shortText'],
     preview: (doc) => {
       const base = process.env.PREVIEW_URL
-      return base ? `${base}/produtos/${doc.legacyId ?? 0}/${doc.slug}` : null
+      return base ? `${base}/produtos/${doc.slug}` : null
     },
   },
   versions: { drafts: true, maxPerDoc: 20 },
@@ -26,7 +26,7 @@ export const Products: CollectionConfig = {
       label: 'ID no site antigo',
       type: 'number',
       index: true,
-      admin: { position: 'sidebar', description: 'Mantém o endereço /produtos/{id}/{slug}. Para produtos novos, deixa vazio.' },
+      admin: { position: 'sidebar', description: 'Só para redirecionar o endereço antigo /produtos/{id}/… para /produtos/{slug}. Para produtos novos, deixa vazio.' },
     },
     { name: 'order', label: 'Ordem nas listas', type: 'number', defaultValue: 0, admin: { position: 'sidebar', description: 'Ordem dentro do setor (menor primeiro).' } },
     { name: 'featured', label: 'Em destaque (página inicial)', type: 'checkbox', defaultValue: false, admin: { position: 'sidebar' } },
@@ -36,7 +36,19 @@ export const Products: CollectionConfig = {
       name: 'filterLabel',
       label: 'Etiqueta de filtro',
       type: 'text',
-      admin: { position: 'sidebar', description: 'Usada nos filtros da listagem (ex.: "1 m3", "GRANDE PORTE").' },
+      admin: { position: 'sidebar', description: 'Usada nos filtros da listagem (ex.: "1 m3", "Condutor sentado").' },
+    },
+    {
+      name: 'groupLabel',
+      label: 'Grupo na categoria',
+      type: 'text',
+      admin: { position: 'sidebar', description: 'Secção dentro da página da categoria (ex.: "Grande porte", "Noremat"). Vazio = sem secção.' },
+    },
+    {
+      name: 'searchTags',
+      label: 'Palavras de pesquisa',
+      type: 'text',
+      admin: { position: 'sidebar', description: 'Separadas por vírgulas: sinónimos e termos que os clientes usam (ex.: elétrica, bateria, compacta). O nome, a marca e as categorias já contam.' },
     },
     // ---- conteúdo principal
     {

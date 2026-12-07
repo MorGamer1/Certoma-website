@@ -395,3 +395,19 @@ loader.active{opacity:1;pointer-events:unset}
   .btnChat{right:12px;bottom:12px}
 }
 .btnChat{position:fixed;right:35px;bottom:90px;z-index:90}
+
+/* ---- resultados da pesquisa (assets/js/home.js) ---- */
+.searchResults{margin-top:30px;max-height:calc(100vh - 260px);overflow-y:auto;padding-bottom:30px}
+.searchGroup{margin-bottom:30px}
+.searchGroupTitle{border-bottom:1px solid rgb(171,171,171);padding-bottom:10px;margin-bottom:10px}
+.searchItem{display:flex;align-items:center;gap:15px;padding:10px 0;color:rgb(29,29,27);text-decoration:none;transition:color 300ms ease-in-out}
+.searchItem:hover,.searchItem:focus{color:rgb(28,61,118);outline:none}
+.searchItem:focus-visible{outline:2px solid rgb(28,61,118);outline-offset:2px}
+.searchName{display:block;font-weight:700;text-transform:uppercase;letter-spacing:1.4px}
+.searchPath{display:block;color:rgb(112,112,112);font-size:14px}
+.searchCat{border-bottom:1px solid rgba(171,171,171,.4)}
+.searchGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));column-gap:30px}
+.searchThumb{flex:0 0 96px;height:56px;display:flex;align-items:center;justify-content:center}
+.searchThumb img{max-width:100%;max-height:100%;object-fit:contain}
+.searchEmpty a{color:rgb(28,61,118);text-decoration:underline}
+@media (max-width:768px){.searchResults{max-height:none}.searchGrid{grid-template-columns:1fr}}

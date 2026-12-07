@@ -1,0 +1,106 @@
+/**
+ * Catálogo completo (lido do menu do site em 2026-12-07): 5 setores, 29 subcategorias com textos SEO e introdução,
+ * 150 produtos cada um na sua subcategoria, com grupo, filtro, marca e palavras de pesquisa.
+ * Fonte: src/seed/catalog.json (gerado a partir do site; textos marcados [A VALIDAR] no Obsidian).
+ *
+ * Corre dentro de "npm run seed", depois dos dados da página inicial. Atualiza pelo ID do site antigo (legacyId),
+ * por isso pode correr várias vezes sem duplicar nada.
+ */
+import { readFileSync } from 'node:fs'
+import type { Payload } from 'payload'
+import { slugify } from '../lib/slugify'
+
+type Seo = { seoTitle: string; seoDescription: string; intro: string; searchTags: string[] }
+type Sub = Seo & { legacyId: number; name: string; slug: string }
+type Sector = Sub & { subcategories: Sub[] }
+type Product = {
+  legacyId: number; slug: string; name: string; shortText: string; cover: string; filterLabel: string
+  electric: boolean; h2: boolean; subcategory: number; group: string; brand: string | null; searchTags: string[]
+}
+const catalog = JSON.parse(readFileSync(new URL('./catalog.json', import.meta.url), 'utf8')) as {
+  filesBase: string
+  sectors: Sector[]
+  products: Product[]
+}
+
+type Id = number | string
+
+async function findOne(payload: Payload, collection: 'categories' | 'products' | 'brands', where: Record<string, unknown>) {
+  const { docs } = await payload.find({ collection, where: where as never, limit: 1, depth: 0, draft: true })
+  return docs[0] as unknown as ({ id: Id; legacyId?: number | null }) | undefined
+}
+
+async function upsertCategory(payload: Payload, c: Sub, parent: Id | null, order: number) {
+  const data = {
+    name: c.name,
+    slug: c.slug,
+    parent: parent ?? null,
+    intro: c.intro,
+    searchTags: c.searchTags.join(', '),
+    seo: { title: c.seoTitle, description: c.seoDescription },
+    order,
+    legacyId: c.legacyId,
+  }
+  const found = await findOne(payload, 'categories', { legacyId: { equals: c.legacyId } })
+  if (found) return (await payload.update({ collection: 'categories', id: found.id, data: data as never })).id
+  return (await payload.create({ collection: 'categories', data: data as never })).id
+}
+
+async function brandId(payload: Payload, name: string | null, cache: Map<string, Id>) {
+  if (!name) return undefined
+  if (cache.has(name)) return cache.get(name)
+  const found = await findOne(payload, 'brands', { name: { equals: name } })
+  const id = found ? found.id : (await payload.create({ collection: 'brands', data: { name, slug: slugify(name) } as never })).id
+  cache.set(name, id)
+  return id
+}
+
+/** Slug do produto: o do menu do site; se já existir noutro produto (ex.: Macro M40 duplicado), acrescenta -2. */
+async function productSlug(payload: Payload, base: string, legacyId: number) {
+  let slug = base
+  for (let n = 2; ; n++) {
+    const other = await findOne(payload, 'products', { slug: { equals: slug } })
+    if (!other || other.legacyId === legacyId) return slug
+    slug = `${base}-${n}`
+  }
+}
+
+export async function importCatalog(payload: Payload) {
+  const subId = new Map<number, Id>()
+  let order = 0
+  for (const s of catalog.sectors) {
+    const sid = await upsertCategory(payload, s, null, order++)
+    let o = 0
+    for (const c of s.subcategories) subId.set(c.legacyId, await upsertCategory(payload, c, sid, o++))
+  }
+
+  const brands = new Map<string, Id>()
+  let pOrder = 0
+  for (const p of catalog.products) {
+    const data = {
+      name: p.name,
+      shortText: p.shortText || undefined,
+      filterLabel: p.filterLabel || undefined,
+      groupLabel: p.group || undefined,
+      searchTags: p.searchTags.join(', ') || undefined,
+      electric: p.electric,
+      h2: p.h2,
+      order: pOrder++,
+      categories: [subId.get(p.subcategory)!],
+      brand: await brandId(payload, p.brand, brands),
+      legacyCoverUrl: p.cover ? catalog.filesBase + p.cover : undefined,
+      _status: 'published',
+    }
+    const found = await findOne(payload, 'products', { legacyId: { equals: p.legacyId } })
+    if (found) {
+      await payload.update({ collection: 'products', id: found.id, data: { ...data, slug: await productSlug(payload, p.slug, p.legacyId) } as never, draft: false })
+    } else {
+      await payload.create({
+        collection: 'products',
+        data: { ...data, slug: await productSlug(payload, p.slug, p.legacyId), legacyId: p.legacyId } as never,
+        draft: false,
+      })
+    }
+  }
+  payload.logger.info(`Catálogo: ${catalog.sectors.length} setores, ${subId.size} subcategorias, ${catalog.products.length} produtos, ${brands.size} marcas.`)
+}

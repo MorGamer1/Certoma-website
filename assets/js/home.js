@@ -87,31 +87,118 @@
     $$('.menuBtn.open').forEach(function (b) { b.classList.remove('open'); });
     $('.menuRight').classList.remove('active');
   }
-  function openSearch() { var s = $('#searchModal'); s.classList.add('active'); body.classList.add('noScroll'); setTimeout(function () { $('#searchInput').focus(); }, 50); }
+  function openSearch() { var s = $('#searchModal'); s.classList.add('active'); body.classList.add('noScroll'); loadSearchIndex(function () {}); setTimeout(function () { $('#searchInput').focus(); }, 50); }
   function closeSearch() { $('#searchModal').classList.remove('active'); body.classList.remove('noScroll'); }
 
+  // menu grande: mostra os produtos da subcategoria escolhida (data-sub) e liga o título à página dela
+  function showMenuList(pane) {
+    var v = pane.dataset.filter || '', sub = pane.dataset.sub || '';
+    $$('[data-filter]', pane).forEach(function (c) {
+      c.hidden = !((c.dataset.sub || '') === sub && (v === '' || c.dataset.filter === v));
+    });
+  }
   function loadProducts(el) {
     var sector = el.dataset.sector, wrap = $('#subMenu-' + sector);
     $$('.linkLine', wrap).forEach(function (l) { l.classList.remove('active'); });
     el.classList.add('active');
     var pane = $('#loadProductsList-' + sector + ' .filterProducts');
     var title = $('[data-role=list-title]', pane);
-    $$('[data-filter]', pane).forEach(function (c) { c.hidden = el.dataset.first !== '1'; });
-    var note = $('.pointNote', pane);
-    if (el.dataset.first === '1') { if (note) note.remove(); title.textContent = pane.dataset.title; return; }
     if (!pane.dataset.title) pane.dataset.title = title.textContent;
-    title.textContent = el.textContent;
-    if (!note) {
-      note = document.createElement('div');
-      note.className = 'col-12 text-center pointNote';
-      note.textContent = 'Nesta recriação só está incluída a primeira categoria de cada setor; no site original as restantes são carregadas por AJAX.';
-      pane.appendChild(note);
-    }
+    title.textContent = el.dataset.first === '1' ? pane.dataset.title : el.textContent;
+    if (el.dataset.href && title.tagName === 'A') title.href = el.dataset.href;
+    pane.dataset.sub = el.dataset.cat;
+    showMenuList(pane);
+    loadDesktopImg(sector);
   }
   function filterProducts(radio) {
-    var v = radio.value, pane = $('#loadProductsList-' + radio.dataset.sector + ' .filterProducts');
-    $$('[data-filter]', pane).forEach(function (c) { c.hidden = !(v === '' || c.dataset.filter === v); });
+    var pane = $('#loadProductsList-' + radio.dataset.sector + ' .filterProducts');
+    pane.dataset.filter = radio.value;
+    showMenuList(pane);
   }
+
+  // ---------------------------------------------------------------- pesquisa de produtos
+  // Índice gerado por build-categories.mjs (search-index.js, na raiz do site): categorias e produtos com palavras-chave
+  // (nome, marca, setor, subcategoria, grupo, filtro e sinónimos do CMS). Sem acentos, singular/plural e 1 letra trocada.
+  var searchIndex = null, searchLoading = false;
+  function siteRoot() {
+    var s = $('script[src$="assets/js/home.js"]');
+    return s ? s.src.replace(/assets\/js\/home\.js(\?.*)?$/, '') : location.origin + '/';
+  }
+  function loadSearchIndex(cb) {
+    if (searchIndex) return cb();
+    if (window.CERTOMA_SEARCH) { searchIndex = prepareIndex(window.CERTOMA_SEARCH); return cb(); }
+    if (searchLoading) return;
+    searchLoading = true;
+    var sc = document.createElement('script');
+    sc.src = siteRoot() + 'search-index.js';
+    sc.onload = function () { searchIndex = prepareIndex(window.CERTOMA_SEARCH || { items: [] }); cb(); };
+    sc.onerror = function () { searchIndex = { items: [] }; cb(); };
+    document.head.appendChild(sc);
+  }
+  function norm(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim(); }
+  function stem(w) { return w.length > 4 ? w.replace(/(oes|aes|ais|eis|res|zes|ns|s)$/, function (m) { return m === 'ns' ? 'm' : m === 'oes' || m === 'aes' ? 'ao' : m === 'ais' ? 'al' : m === 'eis' ? 'el' : m === 'res' ? 'r' : m === 'zes' ? 'z' : ''; }) : w; }
+  function prepareIndex(data) {
+    (data.items || []).forEach(function (it) {
+      it.words = norm(it.k).split(' ').filter(Boolean).map(stem);
+      it.nameWords = norm(it.t).split(' ').filter(Boolean).map(stem);
+    });
+    return data;
+  }
+  function near(a, b) { // distância de edição <= 1
+    if (Math.abs(a.length - b.length) > 1) return false;
+    var i = 0, j = 0, edits = 0;
+    while (i < a.length && j < b.length) {
+      if (a[i] === b[j]) { i++; j++; continue; }
+      if (++edits > 1) return false;
+      if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; }
+    }
+    return edits + (a.length - i) + (b.length - j) <= 1;
+  }
+  function wordScore(q, words, nameWords) {
+    var best = 0;
+    for (var i = 0; i < words.length; i++) {
+      var w = words[i], sc = 0;
+      if (w === q) sc = 3; else if (w.indexOf(q) === 0 && q.length >= 2) sc = 2; else if (q.length >= 5 && near(q, w)) sc = 1;
+      if (sc > best) best = sc;
+    }
+    for (var n = 0; n < nameWords.length; n++) if (nameWords[n] === q || (nameWords[n].indexOf(q) === 0 && q.length >= 2)) { best += 2; break; }
+    return best;
+  }
+  function runSearch(text) {
+    var out = $('#searchResults');
+    var qs = norm(text).split(' ').filter(Boolean).map(stem);
+    if (!qs.length) { out.innerHTML = ''; return; }
+    var hits = [];
+    searchIndex.items.forEach(function (it) {
+      var total = 0;
+      for (var i = 0; i < qs.length; i++) { var sc = wordScore(qs[i], it.words, it.nameWords); if (!sc) return; total += sc; }
+      hits.push({ it: it, score: total + (it.type === 'c' ? 1 : 0) });
+    });
+    hits.sort(function (a, b) { return b.score - a.score || a.it.t.localeCompare(b.it.t); });
+    var cats = hits.filter(function (h) { return h.it.type === 'c'; }).slice(0, 6);
+    var prods = hits.filter(function (h) { return h.it.type === 'p'; });
+    var root = siteRoot(), esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+    var href = function (u) { return /^https?:|^\//.test(u) ? u : root + u; };
+    var html = '';
+    if (!hits.length) {
+      html = '<p class="searchEmpty t18">Sem resultados para «' + esc(text) + '». Experimente outra palavra (ex.: varredora, aspirador, praias) ou <a href="' + href(searchIndex.contact || 'contactos') + '">fale connosco</a>.</p>';
+    } else {
+      if (cats.length) html += '<div class="searchGroup"><div class="searchGroupTitle t14 bold text-uppercase ls4">Categorias</div>' + cats.map(function (h) {
+        return '<a class="searchItem searchCat" href="' + href(h.it.u) + '"><span class="searchName">' + esc(h.it.t) + '</span><span class="searchPath">' + esc(h.it.s) + '</span></a>';
+      }).join('') + '</div>';
+      if (prods.length) html += '<div class="searchGroup"><div class="searchGroupTitle t14 bold text-uppercase ls4">Produtos <span class="c-gray">(' + prods.length + ')</span></div><div class="searchGrid">' + prods.slice(0, 24).map(function (h) {
+        return '<a class="searchItem searchProd" href="' + href(h.it.u) + '"><span class="searchThumb">' + (h.it.i ? '<img src="' + esc(h.it.i) + '" alt="" loading="lazy">' : '') + '</span><span><span class="searchName">' + esc(h.it.t) + '</span><span class="searchPath">' + esc(h.it.s) + '</span></span></a>';
+      }).join('') + '</div>' + (prods.length > 24 ? '<p class="c-gray t14">Mostram-se 24 de ' + prods.length + '. Escreva mais uma palavra para afinar.</p>' : '') + '</div>';
+    }
+    out.innerHTML = html;
+  }
+  var searchTimer = null;
+  function onSearchInput() {
+    var v = $('#searchInput').value;
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(function () { loadSearchIndex(function () { runSearch(v); }); }, 120);
+  }
+
   function wish(el) {
     var on = el.classList.toggle('on');
     el.querySelector('use').setAttribute('href', on ? '#i-heart-solid' : '#i-heart');
@@ -432,6 +519,14 @@
     initCatHover();
     initWorld();
     initNewsletter();
+    var si = $('#searchInput');
+    if (si) {
+      si.addEventListener('input', onSearchInput);
+      si.form.addEventListener('submit', function (ev) { ev.preventDefault(); onSearchInput(); var first = $('#searchResults a'); if (first && si.value.trim()) first.focus(); });
+      // ?pesquisa=… abre a pesquisa com o termo (útil para ligações e para a caixa de pesquisa do Google)
+      var q = new URLSearchParams(location.search).get('pesquisa');
+      if (q) { si.value = q; openSearch(); onSearchInput(); }
+    }
     $$('video').forEach(function (v) { var p = v.play && v.play(); if (p && p.catch) p.catch(function () {}); });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();

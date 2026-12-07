@@ -11,6 +11,7 @@ import { getPayload, type Payload } from 'payload'
 import config from '../payload.config'
 import { slugify } from '../lib/slugify'
 import { exampleCodeBlocks } from './code-blocks'
+import { importCatalog } from './catalog'
 
 type Data = Record<string, unknown>
 type Sector = { legacyId: number; name: string; image: string; menuListTitle: string; menuFilters: string[]; categories: { legacyId: number; name: string }[]; products: Prod[] }
@@ -120,6 +121,9 @@ async function main() {
     })
     productId.set(f.path, doc.id)
   }
+
+  // ---- catálogo completo: textos das categorias e todos os produtos na sua subcategoria (src/seed/catalog.json)
+  await importCatalog(payload)
 
   // ---- blocos de código de exemplo (ficam disponíveis para usar nas páginas; a página inicial não os usa)
   for (const cb of exampleCodeBlocks) {

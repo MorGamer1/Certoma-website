@@ -275,7 +275,23 @@
     });
   }
 
+  /* ------------------------------------------------------------------
+   * Páginas de categoria: filtro da grelha (capacidade, condutor, tipo…); sem JavaScript vê-se tudo
+   * ------------------------------------------------------------------ */
+  function initCategoryFilter() {
+    document.addEventListener('change', function (ev) {
+      var r = ev.target;
+      if (!r.matches || !r.matches('[data-action="category-filter"]')) return;
+      $$('.categoryGrid [data-filter]').forEach(function (c) { c.hidden = !(r.value === '' || c.dataset.filter === r.value); });
+      $$('.categoryGrid').forEach(function (g) { // esconde o título de um grupo que ficou vazio
+        var head = g.previousElementSibling;
+        if (head && head.classList.contains('sectionHead')) head.hidden = !$$('[data-filter]:not([hidden])', g).length;
+      });
+    });
+  }
+
   initForms();
+  initCategoryFilter();
   initProductPickers();
   initCarousels();
   initProductNav();

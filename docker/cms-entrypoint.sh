@@ -31,6 +31,17 @@ if [ ! -f data/.seeded ]; then
   touch data/.seeded
 fi
 
+# 3b. Catálogo (cms/src/seed/catalog.json): importa de novo só quando o ficheiro mudou (ex.: categorias novas num deploy).
+CAT_HASH="$(sha1sum src/seed/catalog.json | cut -d' ' -f1)"
+if [ "$(cat data/.catalog-hash 2>/dev/null)" != "$CAT_HASH" ]; then
+  echo "[certoma-cms] catalog.json mudou: a importar categorias e produtos…"
+  if NODE_ENV=development npx payload run scripts/import-catalog.ts < /dev/null; then
+    echo "$CAT_HASH" > data/.catalog-hash
+  else
+    echo "[certoma-cms] AVISO: a importação do catálogo falhou (ver acima). A continuar com os dados que existem."
+  fi
+fi
+
 # 4. Servidor de produção, a escutar em todas as interfaces do container (o teu PC continua com 127.0.0.1).
 echo "[certoma-cms] Pronto em http://0.0.0.0:3000/admin"
 exec npx next start -H 0.0.0.0 -p 3000

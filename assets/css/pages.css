@@ -182,3 +182,18 @@
   .ppRow{min-height:48px;font-size:14px}
   .ppPanel{max-height:min(360px,55vh)}
 }
+
+/* ---- páginas de categoria (build-categories.mjs): mesmo aspeto que as restantes páginas interiores ---- */
+h1.pageTitle,h2.sectionTitle{margin:0;font-weight:inherit}
+.breadcrumbs{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 10px;font-size:14px;letter-spacing:1.4px;text-transform:uppercase;color:rgb(112,112,112);list-style:none;padding:0;margin:0}
+.breadcrumbs a{color:rgb(112,112,112);transition:color 300ms ease-in-out}
+.breadcrumbs a:hover{color:rgb(28,61,118)}
+.breadcrumbs li+li::before{content:'›';margin-right:10px}
+.breadcrumbs [aria-current]{color:rgb(29,29,27)}
+.categoryIntro{max-width:760px;margin:0 auto;text-align:center}
+.subcategoryNav{display:flex;flex-wrap:wrap;justify-content:center;gap:15px 0}
+.sectionHead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:10px 30px;border-bottom:1px solid rgb(171,171,171);padding-bottom:15px}
+.sectionHead .seeAll{font-weight:500;letter-spacing:1.4px;text-transform:uppercase;font-size:14px;white-space:nowrap}
+.categoryFilter{display:flex;justify-content:center}
+.categoryGrid .productMenuItem{display:block;color:inherit}
+.categoryGrid [hidden]{display:none!important}

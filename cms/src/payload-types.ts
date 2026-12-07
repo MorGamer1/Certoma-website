@@ -443,6 +443,27 @@ export interface Category {
   parent?: (number | null) | Category;
   description?: string | null;
   /**
+   * Parágrafo por baixo do título (H1) na página da categoria. 1 a 3 frases sobre o que se encontra aqui.
+   */
+  intro?: string | null;
+  /**
+   * Separadas por vírgulas. Sinónimos que levam a esta categoria e aos seus produtos na pesquisa do site (ex.: varredora, varrer, urbano).
+   */
+  searchTags?: string | null;
+  /**
+   * Se ficar vazio, usa-se o nome da categoria. A imagem de partilha é a do primeiro produto.
+   */
+  seo?: {
+    /**
+     * Idealmente até 60 caracteres.
+     */
+    title?: string | null;
+    /**
+     * Idealmente 140 a 160 caracteres.
+     */
+    description?: string | null;
+  };
+  /**
    * Nos setores é a imagem do cartão do slider da página inicial.
    */
   image?: (number | null) | Media;
@@ -483,7 +504,7 @@ export interface Product {
    */
   slug?: string | null;
   /**
-   * Mantém o endereço /produtos/{id}/{slug}. Para produtos novos, deixa vazio.
+   * Só para redirecionar o endereço antigo /produtos/{id}/… para /produtos/{slug}. Para produtos novos, deixa vazio.
    */
   legacyId?: number | null;
   /**
@@ -494,9 +515,17 @@ export interface Product {
   electric?: boolean | null;
   h2?: boolean | null;
   /**
-   * Usada nos filtros da listagem (ex.: "1 m3", "GRANDE PORTE").
+   * Usada nos filtros da listagem (ex.: "1 m3", "Condutor sentado").
    */
   filterLabel?: string | null;
+  /**
+   * Secção dentro da página da categoria (ex.: "Grande porte", "Noremat"). Vazio = sem secção.
+   */
+  groupLabel?: string | null;
+  /**
+   * Separadas por vírgulas: sinónimos e termos que os clientes usam (ex.: elétrica, bateria, compacta). O nome, a marca e as categorias já contam.
+   */
+  searchTags?: string | null;
   name: string;
   /**
    * Aparece por baixo do nome nas listagens. Ex.: "Ultra compacta".
@@ -1009,6 +1038,8 @@ export interface ProductsSelect<T extends boolean = true> {
   electric?: T;
   h2?: T;
   filterLabel?: T;
+  groupLabel?: T;
+  searchTags?: T;
   name?: T;
   shortText?: T;
   brand?: T;
@@ -1068,6 +1099,14 @@ export interface CategoriesSelect<T extends boolean = true> {
   slug?: T;
   parent?: T;
   description?: T;
+  intro?: T;
+  searchTags?: T;
+  seo?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+      };
   image?: T;
   menuListTitle?: T;
   menuFilters?:

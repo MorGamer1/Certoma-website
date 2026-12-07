@@ -258,6 +258,6 @@ ${CB_SCRIPT}</body>
 
 const out = resolve(ARGS.out)
 // as páginas interiores já recriadas (pages/*.mjs) navegam localmente; o resto continua a apontar para o site real
-const HTML = localLinks(PAGE, pageLinks(await loadAllPages({ cms: ARGS.cms, locale: ARGS.locale })))
+const HTML = localLinks(PAGE, pageLinks(await loadAllPages({ cms: ARGS.cms, locale: ARGS.locale }), SECTORS))
 writeFileSync(out, HTML, 'utf8')
 console.log(out, 'escrito:', [...HTML].length, 'caracteres', ARGS.cms ? `(CMS: ${ARGS.cms})` : '(dados fixos)')

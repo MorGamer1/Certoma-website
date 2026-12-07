@@ -34,7 +34,7 @@ const pages = await loadAllPages({ cms: ARGS.cms, locale: ARGS.locale })
 const only = ARGS.only ? ARGS.only.split(',') : null
 
 // mapa "caminho no site real" -> ficheiro local
-const LINKS = pageLinks(pages)
+const LINKS = pageLinks(pages, sectors)
 
 const SITE = 'Certoma - Comércio Técnico De Máquinas Lda'
 const shell = (p) => `<!DOCTYPE html>

@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 import { anyone, isLoggedIn } from '../access'
 import { slugField } from '../lib/slugField'
+import { seoTextField } from '../lib/seoField'
 
 export const Categories: CollectionConfig = {
   slug: 'categories',
@@ -15,6 +16,8 @@ export const Categories: CollectionConfig = {
   access: { read: anyone, create: isLoggedIn, update: isLoggedIn, delete: isLoggedIn },
   fields: [
     { name: 'name', label: 'Nome', type: 'text', required: true, localized: true },
+    // endereço /categorias/{setor}/{subcategoria}; o slug é único em todas as categorias
+    // (por isso "Aspiradores urbanos" e "Aspiradores industriais" têm nomes diferentes)
     slugField('name'),
     {
       name: 'parent',
@@ -25,6 +28,20 @@ export const Categories: CollectionConfig = {
       admin: { description: 'Deixa vazio para criar um setor (nível principal).' },
     },
     { name: 'description', label: 'Descrição', type: 'textarea', localized: true },
+    {
+      name: 'intro',
+      label: 'Introdução da página',
+      type: 'textarea',
+      localized: true,
+      admin: { description: 'Parágrafo por baixo do título (H1) na página da categoria. 1 a 3 frases sobre o que se encontra aqui.' },
+    },
+    {
+      name: 'searchTags',
+      label: 'Palavras de pesquisa',
+      type: 'text',
+      admin: { description: 'Separadas por vírgulas. Sinónimos que levam a esta categoria e aos seus produtos na pesquisa do site (ex.: varredora, varrer, urbano).' },
+    },
+    seoTextField,
     { name: 'image', label: 'Imagem', type: 'upload', relationTo: 'media', admin: { description: 'Nos setores é a imagem do cartão do slider da página inicial.' } },
     {
       name: 'menuListTitle',

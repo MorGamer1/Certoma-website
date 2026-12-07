@@ -18,7 +18,8 @@
     "site:check": "node ../verify/cmsparity.mjs",
     "test": "node --test",
     "typecheck": "tsc --noEmit",
-    "payload": "cross-env NODE_OPTIONS=--no-deprecation payload"
+    "payload": "cross-env NODE_OPTIONS=--no-deprecation payload",
+    "categories": "node ../build-categories.mjs --cms http://127.0.0.1:3000 --out .."
   },
   "dependencies": {
     "@payloadcms/db-postgres": "3.94.2",
