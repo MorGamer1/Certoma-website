@@ -181,4 +181,4 @@ Para produção com Postgres são precisas migrações (`npm run payload migrate
 - Formulários do site a gravar em Pedidos, com envio de email primeiro.
 - O botão "Pré-visualizar" (precisa da variável `PREVIEW_URL` com o endereço do site local).
 - Blocos das restantes páginas (história, testemunhos, pontos de assistência, listas de notícias…), notícias e campanhas como coleções, importação do critec.
-- Backups, Docker, deploy no servidor e Cloudflare Access (ficou de propósito para depois).
+- Deploy no servidor: experiência na branch `experiment/cms-docker`, ver `../DOCKER.md` (Docker + Portainer + Cloudflare Access).

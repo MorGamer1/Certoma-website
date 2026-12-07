@@ -1,0 +1,9 @@
+.git
+**/node_modules
+cms/.next
+cms/data
+cms/media
+cms/.env
+verify
+*.md
+!cms/README.md

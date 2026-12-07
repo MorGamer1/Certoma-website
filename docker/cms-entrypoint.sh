@@ -1,0 +1,36 @@
+#!/bin/sh
+# Arranque do CMS no Docker: segredo -> estrutura da base de dados -> conteúdo inicial (1.ª vez) -> servidor.
+set -e
+cd /app/cms
+mkdir -p data media
+
+# 0. Na primeira vez é obrigatória uma palavra-passe de administrador a sério.
+if [ ! -f data/.seeded ]; then
+  if [ -z "$ADMIN_PASSWORD" ] || [ "$ADMIN_PASSWORD" = "certoma-local" ]; then
+    echo "[certoma-cms] ERRO: define ADMIN_PASSWORD (uma palavra-passe a sério) nas variáveis do stack." >&2
+    exit 1
+  fi
+fi
+
+# 1. Segredo das sessões: usa PAYLOAD_SECRET se vier do Portainer; senão gera um e guarda-o no volume.
+if [ -z "$PAYLOAD_SECRET" ]; then
+  [ -f data/.payload-secret ] || node -e "process.stdout.write(require('crypto').randomBytes(32).toString('hex'))" > data/.payload-secret
+  PAYLOAD_SECRET="$(cat data/.payload-secret)"
+  export PAYLOAD_SECRET
+fi
+
+# 2. A base de dados acompanha os campos (como no "npm run dev"). Sem perguntas: se houver perda de dados, não aplica.
+echo "[certoma-cms] A sincronizar a estrutura da base de dados…"
+NODE_ENV=development npx payload run scripts/sync-schema.ts < /dev/null || echo "[certoma-cms] AVISO: a sincronização falhou ou foi recusada (ver acima). A continuar."
+
+# 3. Primeira vez: carrega o conteúdo de exemplo e cria o administrador (ADMIN_EMAIL / ADMIN_PASSWORD).
+if [ ! -f data/.seeded ]; then
+  echo "[certoma-cms] Primeira vez: a carregar o conteúdo inicial…"
+  SEED_ADMIN_EMAIL="${ADMIN_EMAIL:-admin@certoma.local}" SEED_ADMIN_PASSWORD="$ADMIN_PASSWORD" \
+    NODE_ENV=development npx payload run src/seed/index.ts < /dev/null
+  touch data/.seeded
+fi
+
+# 4. Servidor de produção, a escutar em todas as interfaces do container (o teu PC continua com 127.0.0.1).
+echo "[certoma-cms] Pronto em http://0.0.0.0:3000/admin"
+exec npx next start -H 0.0.0.0 -p 3000

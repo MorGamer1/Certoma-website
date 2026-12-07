@@ -1,0 +1,47 @@
+# Certoma — CMS + site no servidor (branch experiment/cms-docker).
+# Portainer › Stacks › Add stack › Repository:
+#   URL: https://github.com/MorGamer1/Certoma-website   Reference: refs/heads/experiment/cms-docker
+#   Compose path: docker-compose.yml
+# Variáveis do stack (Environment variables):
+#   ADMIN_EMAIL     o teu email para entrar no admin
+#   ADMIN_PASSWORD  palavra-passe do admin (obrigatória na 1.ª vez)
+#   PAYLOAD_SECRET  opcional: se faltar, é gerado e guardado no volume
+name: certoma
+
+services:
+  cms:
+    build:
+      context: .
+      dockerfile: docker/cms.Dockerfile
+    image: certoma-cms:local
+    container_name: certoma-cms
+    environment:
+      - ADMIN_EMAIL=${ADMIN_EMAIL:-admin@certoma.local}
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD:-}
+      - PAYLOAD_SECRET=${PAYLOAD_SECRET:-}
+      - TZ=Europe/Lisbon
+    volumes:
+      - cms-data:/app/cms/data      # base de dados SQLite (o conteúdo todo)
+      - cms-media:/app/cms/media    # imagens, vídeos e PDF enviados
+    ports:
+      - "3000:3000"                 # admin: http://IP-do-servidor:3000/admin
+    restart: unless-stopped
+
+  site:
+    build:
+      context: .
+      dockerfile: docker/site.Dockerfile
+    image: certoma-site:local
+    container_name: certoma-site
+    environment:
+      - CMS_URL=http://cms:3000
+      - CHECK_EVERY=15              # segundos entre verificações de alterações no CMS
+    ports:
+      - "8090:8080"                 # site: http://IP-do-servidor:8090
+    depends_on:
+      - cms
+    restart: unless-stopped
+
+volumes:
+  cms-data:
+  cms-media:

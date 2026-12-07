@@ -1,0 +1,98 @@
+# Certoma no servidor (Docker + Portainer)
+
+Põe o **CMS** e o **site** a correr no servidor de casa, para os abrires de qualquer browser (o PC do trabalho incluído),
+sem instalar nada nem precisar de administrador.
+
+> Branch `experiment/cms-docker`. A `experiment/cms` (a que funciona no PC de casa) não foi alterada.
+> No PC continua tudo igual: `npm run dev`, `127.0.0.1`, SQLite em `cms/data/`.
+
+## O que corre
+
+| Container | O que é | Porta no servidor | Endereço sugerido |
+|---|---|---|---|
+| `certoma-cms` | Admin + API (Payload). Base de dados SQLite e ficheiros em volumes. | 3000 | `cms.navegamoreira.casa` |
+| `certoma-site` | O site estático gerado a partir do CMS (nginx). **Refaz-se sozinho** uns segundos depois de gravares no admin. | 8090 | `certoma.navegamoreira.casa` |
+
+Como funciona por dentro:
+
+- **CMS**: ao arrancar, sincroniza a estrutura da base de dados (como o `npm run dev` faz), na 1.ª vez carrega o conteúdo
+  inicial (o mesmo `npm run seed`) e cria o teu administrador. Depois arranca o servidor de produção em `0.0.0.0:3000`.
+- **Site**: de 15 em 15 segundos pergunta ao CMS se algo mudou. Se mudou, corre `build.mjs` + `build-pages.mjs`
+  (os mesmos do `npm run site` / `npm run pages`). Se a geração falhar, o site anterior continua no ar.
+  - `/__build/status`: estado e registo da última geração
+  - `/__build/rebuild`: gera já
+
+## 1. Criar o stack no Portainer
+
+Portainer › **Stacks › Add stack › Repository**:
+
+- Repository URL: `https://github.com/MorGamer1/Certoma-website`
+- Repository reference: `refs/heads/experiment/cms-docker`
+- Compose path: `docker-compose.yml`
+- Se o repositório for privado: liga **Authentication** e usa um *fine-grained token* do GitHub (só leitura, só este repositório).
+
+**Environment variables:**
+
+| Nome | Valor |
+|---|---|
+| `ADMIN_EMAIL` | o teu email (é o login do admin) |
+| `ADMIN_PASSWORD` | uma palavra-passe a sério. **Obrigatória** na 1.ª vez; o CMS recusa arrancar sem ela ou com `certoma-local` |
+| `PAYLOAD_SECRET` | opcional. Se faltar, é gerado e guardado no volume |
+
+**Deploy the stack.** A 1.ª vez demora alguns minutos (instala as dependências e compila o Next.js).
+Nos logs do `certoma-cms` deves ver `Seed concluído…` e `Pronto em http://0.0.0.0:3000/admin`.
+
+Testa na rede de casa: `http://casa.local:3000/admin` e `http://casa.local:8090`.
+
+> Os logs da 1.ª vez mostram o email e a palavra-passe do admin (é o seed que os escreve). Se não quiseres que fiquem lá,
+> muda a palavra-passe no admin depois de entrares.
+
+## 2. Abrir para fora com o Cloudflare Tunnel
+
+Zero Trust › Networks › Tunnels › o teu túnel › **Public hostnames › Add**:
+
+- `cms.navegamoreira.casa` → `http://IP-do-servidor:3000`
+- `certoma.navegamoreira.casa` → `http://IP-do-servidor:8090`
+
+(Se o `cloudflared` estiver num container na mesma rede Docker, podes usar `http://certoma-cms:3000` e `http://certoma-site:8080`.)
+
+## 3. Trancar com o Cloudflare Access (não saltar)
+
+O admin é público na internet assim que o túnel o publica, e o site é uma cópia de teste com o conteúdo da Certoma.
+Zero Trust › Access › **Applications › Add › Self-hosted**:
+
+- Domínios: os dois de cima
+- Política: **Allow › Emails ›** o teu email (e de quem mais precisar)
+- Login: **One-time PIN** (código por email, grátis)
+
+No trabalho: abres o endereço, recebes o código por email, entras. O login do CMS fica como segunda fechadura.
+
+## Atualizar depois de mudar código
+
+1. No PC de casa, trabalha na `experiment/cms` como sempre.
+2. Quando quiseres no servidor, passa as alterações para esta branch (`git checkout experiment/cms-docker && git merge experiment/cms && git push`).
+3. Portainer › Stacks › certoma › **Pull and redeploy** (liga "Re-pull image and redeploy"). O conteúdo fica: está nos volumes.
+
+Mudaste campos de uma coleção? O arranque acompanha sozinho. **Exceção**: se a mudança apagar dados (remover um campo,
+mudar o tipo), o arranque **não aplica nada** e avisa nos logs (`AVISO: a sincronização…`), para não perder conteúdo.
+Nesse caso decide primeiro no PC de casa o que fazer com esses dados.
+
+## Dados e cópias de segurança
+
+Tudo o que fazes no admin vive em dois volumes: `certoma_cms-data` (base de dados) e `certoma_cms-media` (ficheiros).
+Apagar o stack **não** apaga os volumes; apagar os volumes apaga o conteúdo.
+
+Cópia rápida (no servidor):
+
+```bash
+docker run --rm -v certoma_cms-data:/d -v certoma_cms-media:/m -v "$PWD":/b alpine \
+  tar czf /b/certoma-backup-$(date +%F).tar.gz -C / d m
+```
+
+Recomeçar do zero (perde tudo o que está no servidor): pára o stack, apaga os dois volumes, volta a fazer deploy.
+
+## Limites (iguais aos do PC)
+
+- Os formulários do site validam no browser mas não enviam nada.
+- Sem email configurado: o "esqueci-me da palavra-passe" escreve o email nos logs do `certoma-cms`.
+- Imagens e vídeos que ainda vêm de URLs do certoma.pt continuam a vir de lá.
