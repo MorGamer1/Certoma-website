@@ -185,14 +185,26 @@
 
 /* ---- páginas de categoria (build-categories.mjs): mesmo aspeto que as restantes páginas interiores ---- */
 h1.pageTitle,h2.sectionTitle{margin:0;font-weight:inherit}
-.breadcrumbs{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 30px;list-style:none;padding:0;margin:0;color:rgb(171,171,171);text-align:center}
-.breadcrumbs li{display:flex;align-items:center;gap:30px}
-.breadcrumbs li+li::before{content:"";width:.32em;height:.32em;border-top:1.5px solid rgb(171,171,171);border-right:1.5px solid rgb(171,171,171);transform:rotate(45deg);margin-left:-.12em}
-.breadcrumbs a{color:rgb(171,171,171);transition:color 300ms ease-in-out}
-.breadcrumbs a:hover{color:rgb(28,61,118)}
-.breadcrumbs [aria-current],.breadcrumbs h1{color:rgb(29,29,27);font-size:inherit;line-height:inherit;letter-spacing:inherit}
-@media (max-width:768px){.breadcrumbs,.breadcrumbs li{gap:0 15px}}
-.categoryIntro{max-width:760px;margin:0 auto;text-align:center}
+/* topo das páginas de categoria: imagem larga com caminho, setor, título (H1) e introdução por cima */
+.categoryHero{position:relative;overflow:hidden;background:rgb(29,29,27);color:rgb(255,255,255)}
+.categoryHeroImg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
+.categoryHero::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(0,0,0,.55) 0%,rgba(0,0,0,.35) 45%,rgba(0,0,0,.1) 100%)}
+.categoryHeroContent{position:relative;z-index:2;min-height:384px;padding-top:42px;padding-bottom:75px;display:flex;flex-direction:column}
+.categoryHeroText{margin-top:auto;max-width:520px}
+.breadcrumbs{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;list-style:none;padding:0;margin:0 0 50px;font-family:Poppins,sans-serif;font-weight:200;font-size:20px;text-transform:uppercase;color:rgba(255,255,255,.75)}
+.breadcrumbs li{display:flex;align-items:center;gap:8px}
+.breadcrumbs li+li::before{content:"";width:7px;height:7px;border-top:1px solid currentColor;border-right:1px solid currentColor;transform:rotate(45deg);margin-right:4px}
+.breadcrumbs a{color:rgba(255,255,255,.75);transition:color 300ms ease-in-out}
+.breadcrumbs a:hover{color:rgb(255,255,255)}
+.breadcrumbs [aria-current]{color:rgb(255,255,255)}
+.categoryEyebrow{font-family:Poppins,sans-serif;font-weight:200;font-size:20px;line-height:1.2;text-transform:uppercase}
+.categoryHero h1.pageTitle{font-family:Poppins,sans-serif;font-weight:300;font-size:62px;line-height:1.05;text-transform:uppercase;margin:2px 0 14px}
+.categoryIntro{font-family:Poppins,sans-serif;font-weight:300;font-size:18px;line-height:1.12;margin:0}
+@media (max-width:768px){
+  .categoryHeroContent{min-height:320px;padding-top:24px;padding-bottom:40px}
+  .breadcrumbs{font-size:14px;margin-bottom:30px}.categoryEyebrow{font-size:15px}
+  .categoryHero h1.pageTitle{font-size:38px}.categoryIntro{font-size:16px;line-height:1.3}
+}
 .subcategoryNav{display:flex;flex-wrap:wrap;justify-content:center;gap:15px 0}
 .sectionHead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:10px 30px;border-bottom:1px solid rgb(171,171,171);padding-bottom:15px}
 .sectionHead .seeAll{font-weight:500;letter-spacing:1.4px;text-transform:uppercase;font-size:14px;white-space:nowrap}

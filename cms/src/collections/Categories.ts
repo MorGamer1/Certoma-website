@@ -29,11 +29,35 @@ export const Categories: CollectionConfig = {
     },
     { name: 'description', label: 'Descrição', type: 'textarea', localized: true },
     {
-      name: 'intro',
-      label: 'Introdução da página',
-      type: 'textarea',
-      localized: true,
-      admin: { description: 'Parágrafo por baixo do título (H1) na página da categoria. 1 a 3 frases sobre o que se encontra aqui.' },
+      // topo da página /categorias/…: imagem larga com o caminho, o título (H1) e a introdução por cima
+      type: 'collapsible',
+      label: 'Topo da página da categoria',
+      fields: [
+        {
+          name: 'pageTitle',
+          label: 'Título da página (H1)',
+          type: 'text',
+          localized: true,
+          admin: { description: 'Título grande no topo da página. Se ficar vazio, usa o Nome. Mudar o título não muda o endereço.' },
+        },
+        {
+          name: 'intro',
+          label: 'Introdução da página',
+          type: 'textarea',
+          localized: true,
+          admin: { description: 'Texto por baixo do título, sobre a imagem. 1 a 3 frases sobre o que se encontra aqui.' },
+        },
+        {
+          // hasMany (máx. 1) de propósito: fica numa tabela à parte e não obriga a reconstruir a tabela das categorias
+          name: 'banner',
+          label: 'Imagem do topo',
+          type: 'upload',
+          relationTo: 'media',
+          hasMany: true,
+          maxRows: 1,
+          admin: { description: 'Imagem larga (ideal 1920 × 500 px) por trás do título. Se ficar vazia, usa a do setor.' },
+        },
+      ],
     },
     {
       name: 'searchTags',

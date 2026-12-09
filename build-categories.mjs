@@ -41,10 +41,18 @@ const STUB_MARK = '<!-- certoma:product-stub -->'
 async function loadCatalog() {
   if (!ARGS.cms) {
     const c = JSON.parse(readFileSync(join(HERE, 'cms', 'src', 'seed', 'catalog.json'), 'utf8'))
+    // imagem de cada setor = a do cartão do slider da página inicial (home-data.json)
+    const home = JSON.parse(readFileSync(join(HERE, 'cms', 'src', 'seed', 'home-data.json'), 'utf8'))
+    const sectorImage = (s) => {
+      const h = home.sectors.find((x) => x.legacyId === s.legacyId || x.name === s.name)
+      return h?.image ? home.filesBase + h.image : ''
+    }
     return c.sectors.map((s) => ({
       name: s.name, slug: s.slug, seo: { title: s.seoTitle, description: s.seoDescription }, intro: s.intro, tags: s.searchTags,
+      pageTitle: '', banner: '', image: sectorImage(s),
       subs: s.subcategories.map((sub) => ({
         name: sub.name, slug: sub.slug, seo: { title: sub.seoTitle, description: sub.seoDescription }, intro: sub.intro, tags: sub.searchTags,
+        pageTitle: '', banner: '',
         products: c.products.filter((p) => p.subcategory === sub.legacyId).map((p) => ({
           name: p.name, slug: p.slug, legacyId: p.legacyId, shortText: p.shortText, cover: p.cover ? c.filesBase + p.cover : '',
           filter: p.filterLabel, group: p.group, brand: p.brand, tags: p.searchTags, electric: p.electric, content: p.content || '',
@@ -63,8 +71,10 @@ async function loadCatalog() {
     const subs = cats.filter((c) => refId(c.parent) === s.id)
     return {
       name: s.name, slug: s.slug, seo: s.seo || {}, intro: s.intro || '', tags: tags(s.searchTags),
+      pageTitle: s.pageTitle || '', banner: media((s.banner || [])[0]), image: media(s.image, s.legacyImageUrl),
       subs: subs.map((sub) => ({
         name: sub.name, slug: sub.slug, seo: sub.seo || {}, intro: sub.intro || '', tags: tags(sub.searchTags),
+        pageTitle: sub.pageTitle || '', banner: media((sub.banner || [])[0]),
         products: prods.filter((p) => (p.categories || []).some((x) => refId(x) === sub.id)).map((p) => ({
           name: p.name, slug: p.slug, legacyId: p.legacyId, shortText: p.shortText || '', cover: media(p.cover, p.legacyCoverUrl),
           filter: p.filterLabel || '', group: p.groupLabel || '', brand: p.brand && typeof p.brand === 'object' ? p.brand.name : '',
@@ -129,11 +139,21 @@ function rewriteLinks(html, from) {
 // ---------------------------------------------------------------- blocos de página
 const sp = (n) => `<div class="spacer${n}"></div>`
 
-/** Caminho grande no topo da página (Início › Setor › Subcategoria); o último elemento é o H1 da página. */
+/** Caminho (Início › Setor › Subcategoria), pequeno, por cima do título no topo da página. */
 function breadcrumbs(from, trail) {
   const items = trail.map(([name, path], i) =>
-    i === trail.length - 1 ? `<li aria-current="page"><h1 class="pageTitle">${e(name)}</h1></li>` : `<li><a href="${linkTo(from, path)}">${e(name)}</a></li>`)
-  return `<nav aria-label="Caminho"><ol class="breadcrumbs t50 poppins extralight text-uppercase">${items.join('')}</ol></nav>`
+    i === trail.length - 1 ? `<li aria-current="page">${e(name)}</li>` : `<li><a href="${linkTo(from, path)}">${e(name)}</a></li>`)
+  return `<nav aria-label="Caminho"><ol class="breadcrumbs">${items.join('')}</ol></nav>`
+}
+
+/** Topo da página: imagem larga (CMS › Categorias › Imagem do topo; senão a do setor) com o caminho,
+ *  o nome do setor (nas subcategorias), o título H1 e a introdução por cima. */
+function hero(from, { trail, image, eyebrow, title, intro }) {
+  return `<section class="categoryHero">${image ? `<img class="categoryHeroImg" src="${e(image)}" alt="" fetchpriority="high" decoding="async">` : ''}` +
+    '<div class="container-fluid"><div class="row justify-content-center"><div class="col-12 col-xxl-10 categoryHeroContent">' +
+    `${breadcrumbs(from, trail)}<div class="categoryHeroText">` +
+    `${eyebrow ? `<div class="categoryEyebrow">${e(eyebrow)}</div>` : ''}<h1 class="pageTitle">${e(title)}</h1>` +
+    `${intro ? `<p class="categoryIntro">${e(intro)}</p>` : ''}</div></div></div></div></section>`
 }
 
 function breadcrumbJsonLd(trail) {
@@ -166,7 +186,6 @@ function filterBar(products) {
 const cta = (from) => `${sp('90 md-spacer60')}<div class="text-center"><p class="t25 poppins light text-uppercase">Precisa de ajuda a escolher?</p>${sp('30')}` +
   `<a class="btnBlue" href="${linkTo(from, 'pedir-orcamento')}">Pedir orçamento</a> <a class="btnTransparent" href="${linkTo(from, 'contactos')}#contactForm">Falar connosco</a></div>`
 
-const intro = (text) => (text ? `${sp('30')}<p class="t18 categoryIntro">${e(text)}</p>` : '')
 
 function sectorPage(s) {
   const path = `categorias/${s.slug}`
@@ -179,8 +198,10 @@ function sectorPage(s) {
     return `${sp('90 md-spacer60')}<div class="sectionHead"><h2 class="sectionTitle t50 poppins light text-uppercase"><a href="${href}">${e(sub.name)}</a></h2>` +
       `<a class="seeAll productNavItem" href="${href}">Ver ${sub.products.length === 1 ? 'o produto' : `os ${sub.products.length} produtos`}</a></div>${grid(path, sub.products)}`
   }).join('')
-  return { path, trail, seo: s.seo, name: s.name, description: s.seo.description, image: s.subs.flatMap((x) => x.products)[0]?.cover,
-    body: `${breadcrumbs(path, trail)}${intro(s.intro)}${nav}${sections}${cta(path)}` }
+  const image = s.banner || s.image || s.subs.flatMap((x) => x.products)[0]?.cover
+  return { path, trail, seo: s.seo, name: s.name, description: s.seo.description, image,
+    hero: hero(path, { trail, image, title: s.pageTitle || s.name, intro: s.intro }),
+    body: `${nav}${sections}${cta(path)}` }
 }
 
 function subPage(s, sub) {
@@ -196,9 +217,10 @@ function subPage(s, sub) {
     ? `${sp('90 md-spacer60')}<div class="sectionHead"><h2 class="sectionTitle t25 poppins light text-uppercase">Mais em ${e(s.name)}</h2></div>${sp('30')}` +
       `<nav aria-label="Outras subcategorias de ${e(s.name)}" class="subcategoryNav">${siblings.map((x) =>
         `<a class="productNavItem text-uppercase" href="${linkTo(path, `categorias/${s.slug}/${x.slug}`)}">${e(x.name)}</a>`).join('')}</nav>` : ''
-  return { path, trail, seo: sub.seo, name: sub.name, description: sub.seo.description, image: sub.products[0]?.cover,
-    body: `${breadcrumbs(path, trail)}${intro(sub.intro)}${sp('60 md-spacer30')}` +
-      `${filterBar(sub.products)}${content}${more}${cta(path)}` }
+  const image = sub.banner || s.banner || s.image || sub.products[0]?.cover
+  return { path, trail, seo: sub.seo, name: sub.name, description: sub.seo.description, image,
+    hero: hero(path, { trail, image, eyebrow: s.name, title: sub.pageTitle || sub.name, intro: sub.intro }),
+    body: `${filterBar(sub.products)}${content}${more}${cta(path)}` }
 }
 
 function shell(pg) {
@@ -233,7 +255,7 @@ ${pg.image ? `<meta property="og:image" content="${e(pg.image)}">\n` : ''}<meta 
 ${SPRITE}
 <div class="fakeHeaderSpace"></div>
 ${layout.header({ inner: true })}
-<main><section>${sp('60 md-spacer30')}<div class="container-fluid"><div class="row justify-content-center"><div class="col-12 col-xxl-10">
+<main>${pg.hero}<section>${sp('30')}<div class="container-fluid"><div class="row justify-content-center"><div class="col-12 col-xxl-10">
 ${pg.body}
 ${sp('90 md-spacer60')}</div></div></div></section></main>
 ${layout.footer()}

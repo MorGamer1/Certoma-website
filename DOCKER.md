@@ -111,8 +111,10 @@ Para ver só a página sem a ligar: `/manutencao.html`. No PC: `node build-maint
      O endereço fica com `?pesquisa=…`, para partilhar.
 - A **Descrição** de 64 produtos (3 por subcategoria) foi copiada do site atual. Só é preenchida quando está vazia,
   por isso o que for escrito no admin nunca é substituído. Os outros produtos ficam para a Tarefa 2.
-- No topo de cada página de categoria, o caminho (Início › Setor › Subcategoria) aparece em letra grande; o último
-  nome é o título principal (H1) da página.
+- No topo de cada página de categoria há uma imagem larga com o caminho (Início › Setor › Subcategoria), o setor,
+  o título (H1) e a introdução. Edita-se em **Categorias › (categoria) › Topo da página da categoria**:
+  "Título da página (H1)" (vazio = usa o Nome; não muda o endereço), "Introdução da página" e "Imagem do topo"
+  (ideal 1920 × 500 px; vazia = usa a imagem do setor).
 - Campos removidos do CMS: as tabelas deles são apagadas no arranque por `cms/scripts/sync-schema.ts`
   (lista `OBSOLETE_TABLES`). Sem isso, a sincronização fica parada à espera de confirmação e não aplica mais nada.
 - A pesquisa do cabeçalho (lupa) procura em categorias e produtos: nome, marca, setor, subcategoria, grupo, filtro e as

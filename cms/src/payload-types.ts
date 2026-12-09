@@ -445,9 +445,17 @@ export interface Category {
   parent?: (number | null) | Category;
   description?: string | null;
   /**
-   * Parágrafo por baixo do título (H1) na página da categoria. 1 a 3 frases sobre o que se encontra aqui.
+   * Título grande no topo da página. Se ficar vazio, usa o Nome. Mudar o título não muda o endereço.
+   */
+  pageTitle?: string | null;
+  /**
+   * Texto por baixo do título, sobre a imagem. 1 a 3 frases sobre o que se encontra aqui.
    */
   intro?: string | null;
+  /**
+   * Imagem larga (ideal 1920 × 500 px) por trás do título. Se ficar vazia, usa a do setor.
+   */
+  banner?: (number | Media)[] | null;
   /**
    * Separadas por vírgulas. Sinónimos que levam a esta categoria e aos seus produtos na pesquisa do site (ex.: varredora, varrer, urbano).
    */
@@ -1101,7 +1109,9 @@ export interface CategoriesSelect<T extends boolean = true> {
   slug?: T;
   parent?: T;
   description?: T;
+  pageTitle?: T;
   intro?: T;
+  banner?: T;
   searchTags?: T;
   seo?:
     | T
