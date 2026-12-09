@@ -18,10 +18,10 @@ import { e } from './layout.mjs'
 export const PRODUCTION_URL = 'https://www.certoma.pt'
 /**
  * Endereço usado nos canonicals, og:url, imagens de partilha (e, no passo 2, no sitemap e robots.txt).
- * Por omissão é o de produção, também no site de testes: as páginas de teste são noindex, por isso apontar para
- * www.certoma.pt não faz mal, e no lançamento não há nada a trocar. Variável SITE_URL só para testar outro endereço
- * (ex.: https://certoma.navegamoreira.casa, para as pré-visualizações de partilha funcionarem); check-seo.mjs
- * impede publicar páginas indexáveis com outro endereço.
+ * Fase de testes: o stack Docker define SITE_URL=https://certoma.navegamoreira.casa, para o site funcionar todo
+ * no endereço temporário. ⚠ No lançamento: SITE_URL=https://www.certoma.pt (nota do vault "Dia de lançamento").
+ * Sem a variável (builds no PC), usa-se o de produção. check-seo.mjs impede publicar páginas indexáveis
+ * com outro endereço que não o de produção.
  */
 export const SITE_URL = (process.env.SITE_URL || PRODUCTION_URL).replace(/\/+$/, '')
 export const SITE_NAME = 'Certoma'
