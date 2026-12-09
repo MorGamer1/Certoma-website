@@ -9,7 +9,7 @@ export const Products: CollectionConfig = {
   admin: {
     group: 'Conteúdo',
     useAsTitle: 'name',
-    defaultColumns: ['name', 'brand', 'categories', 'featured', 'order', '_status'],
+    defaultColumns: ['name', 'brand', 'categories', 'featured', '_status'],
     listSearchableFields: ['name', 'slug', 'shortText'],
     preview: (doc) => {
       const base = process.env.PREVIEW_URL
@@ -28,7 +28,6 @@ export const Products: CollectionConfig = {
       index: true,
       admin: { position: 'sidebar', description: 'Só para redirecionar o endereço antigo /produtos/{id}/… para /produtos/{slug}. Para produtos novos, deixa vazio.' },
     },
-    { name: 'order', label: 'Ordem nas listas', type: 'number', defaultValue: 0, admin: { position: 'sidebar', description: 'Ordem dentro do setor (menor primeiro).' } },
     { name: 'featured', label: 'Em destaque (página inicial)', type: 'checkbox', defaultValue: false, admin: { position: 'sidebar' } },
     { name: 'electric', label: '100% elétrico', type: 'checkbox', defaultValue: false, admin: { position: 'sidebar' } },
     { name: 'h2', label: 'Hidrogénio (H2)', type: 'checkbox', defaultValue: false, admin: { position: 'sidebar' } },

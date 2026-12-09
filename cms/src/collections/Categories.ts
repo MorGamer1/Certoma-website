@@ -9,10 +9,13 @@ export const Categories: CollectionConfig = {
   admin: {
     group: 'Conteúdo',
     useAsTitle: 'name',
-    defaultColumns: ['name', 'parent', 'order', 'featured'],
+    defaultColumns: ['name', 'parent', 'featured'],
     description: 'Uma só árvore. Categorias sem "Categoria-mãe" são os setores (Limpeza Urbana, Águas e Saneamento…).',
   },
-  defaultSort: 'order',
+  // Ordem por arrastar (Payload "orderable"): na lista das Categorias ordena os setores (menu, slider da página inicial);
+  // dentro de cada setor, a lista "Subcategorias" ordena as subcategorias; dentro de cada subcategoria, a lista
+  // "Produtos" ordena os produtos. A mesma ordem é usada no menu, nas páginas de categoria e na pesquisa.
+  orderable: true,
   access: { read: anyone, create: isLoggedIn, update: isLoggedIn, delete: isLoggedIn },
   fields: [
     { name: 'name', label: 'Nome', type: 'text', required: true, localized: true },
@@ -26,6 +29,26 @@ export const Categories: CollectionConfig = {
       relationTo: 'categories',
       filterOptions: ({ id }) => (id ? { id: { not_equals: id } } : true),
       admin: { description: 'Deixa vazio para criar um setor (nível principal).' },
+    },
+    {
+      name: 'subcategories',
+      label: 'Subcategorias (arrastar para ordenar)',
+      type: 'join',
+      collection: 'categories',
+      on: 'parent',
+      orderable: true,
+      defaultLimit: 50,
+      admin: { condition: (data) => !data?.parent, defaultColumns: ['name'], description: 'A ordem aqui é a do menu, da página do setor e dos cartões "Mais em …".' },
+    },
+    {
+      name: 'products',
+      label: 'Produtos (arrastar para ordenar)',
+      type: 'join',
+      collection: 'products',
+      on: 'categories',
+      orderable: true,
+      defaultLimit: 100,
+      admin: { condition: (data) => Boolean(data?.parent), defaultColumns: ['name', 'shortText', '_status'], description: 'A ordem aqui é a do menu, da página da categoria e da pesquisa.' },
     },
     { name: 'description', label: 'Descrição', type: 'textarea', localized: true },
     {
@@ -94,7 +117,6 @@ export const Categories: CollectionConfig = {
       fields: [{ name: 'label', label: 'Texto', type: 'text', required: true, localized: true }],
     },
     { name: 'legacyImageUrl', label: 'Imagem no site antigo (URL)', type: 'text', admin: { description: 'Temporário, para importar o ficheiro depois.', position: 'sidebar' } },
-    { name: 'order', label: 'Ordem', type: 'number', defaultValue: 0, admin: { position: 'sidebar' } },
     { name: 'featured', label: 'Em destaque', type: 'checkbox', defaultValue: false, admin: { position: 'sidebar' } },
     { name: 'legacyId', label: 'ID no site antigo', type: 'number', index: true, admin: { position: 'sidebar', description: 'Para redirecionamentos e auditoria.' } },
   ],

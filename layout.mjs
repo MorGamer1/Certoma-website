@@ -73,10 +73,30 @@ export const refId = (x) => (x && typeof x === 'object' ? x.id : x)
  * [[id, nome, subcategorias, título da lista, filtros, produtos], …]; cada produto leva ainda, em 7.º, o id da
  * subcategoria a que pertence (ou null: aparece na lista por omissão do setor, a 1.ª categoria).
  */
+/** Categorias e produtos do CMS pela ordem de arrastar do admin: setores (lista das Categorias), subcategorias
+ *  (lista "Subcategorias" de cada setor) e produtos (lista "Produtos" de cada subcategoria; entre subcategorias
+ *  diferentes, pela ordem das subcategorias). Usado pelo menu, pela página inicial e pelas páginas de categoria. */
+export async function cmsCatalogDocs(cms, q) {
+  const cats = (await cmsGet(cms, '/api/categories', { sort: '_order', ...q })).docs
+  const prods = (await cmsGet(cms, '/api/products', { sort: '_products_products_order', ...q })).docs
+  const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0)   // chaves de ordem: comparar como texto simples
+  const key = (k) => k ?? '\uffff'                       // sem chave = no fim
+  const sectors = cats.filter((c) => !c.parent)
+  const ordered = []
+  for (const s of sectors) {
+    ordered.push(s)
+    ordered.push(...cats.filter((c) => refId(c.parent) === s.id).sort((a, b) => cmp(key(a._categories_subcategories_order), key(b._categories_subcategories_order))))
+  }
+  for (const c of cats) if (!ordered.includes(c)) ordered.push(c)
+  const pos = new Map(ordered.map((c, i) => [c.id, i]))
+  const rank = (p) => Math.min(...(p.categories || []).map((x) => pos.get(refId(x)) ?? 1e9), 1e9)
+  prods.sort((a, b) => rank(a) - rank(b) || cmp(key(a._products_products_order), key(b._products_products_order)))
+  return { cats: ordered, prods }
+}
+
 export async function loadCmsCatalog(cms, locale, mediaBase) {
   const q = { locale, limit: '1000', depth: '1' }
-  const cats = (await cmsGet(cms, '/api/categories', { sort: 'order', ...q })).docs
-  const prods = (await cmsGet(cms, '/api/products', { sort: 'order', ...q })).docs
+  const { cats, prods } = await cmsCatalogDocs(cms, q)
 
   const media = (m, legacy = '') => {
     if (m && typeof m === 'object' && m.url) return m.url.startsWith('http') ? m.url : mediaBase.replace(/\/+$/, '') + m.url

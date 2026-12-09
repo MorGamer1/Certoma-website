@@ -159,3 +159,16 @@ Recomeçar do zero (perde tudo o que está no servidor): pára o stack, apaga os
 - Os formulários do site validam no browser mas não enviam nada.
 - Sem email configurado: o "esqueci-me da palavra-passe" escreve o email nos logs do `certoma-cms`.
 - Imagens e vídeos que ainda vêm de URLs do certoma.pt continuam a vir de lá.
+
+## Ordem das categorias e dos produtos (arrastar)
+
+A mesma ordem serve para o menu, as páginas de categoria, os cartões "Mais em …" e a pesquisa.
+
+- **Setores:** em **Categorias**, arrasta pela pega à esquerda de cada linha (a lista tem de estar ordenada pela
+  coluna da pega, que é a ordem por omissão).
+- **Subcategorias de um setor:** abre o setor; na lista **Subcategorias (arrastar para ordenar)**, arrasta.
+- **Produtos de uma subcategoria:** abre a subcategoria; na lista **Produtos (arrastar para ordenar)**, arrasta.
+  Um produto novo entra no fim da sua subcategoria.
+- O slider de setores da página inicial tem a sua própria lista (no bloco da página Início).
+- A antiga "Ordem" em número foi convertida automaticamente no primeiro arranque (mesma ordem).
+

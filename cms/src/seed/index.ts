@@ -60,7 +60,6 @@ async function main() {
 
   // ---- categorias: setores (nível principal) e subcategorias
   const sectorDocId = new Map<number, number | string>()
-  let order = 0
   for (const s of seed.sectors) {
     const doc = await upsertByLegacyId(payload, 'categories', s.legacyId, {
       name: s.name,
@@ -68,17 +67,14 @@ async function main() {
       legacyImageUrl: FILES + s.image,
       menuListTitle: s.menuListTitle,
       menuFilters: s.menuFilters.map((label) => ({ label })),
-      order: order++,
       featured: true,
     })
     sectorDocId.set(s.legacyId, doc.id)
-    let subOrder = 0
     for (const c of s.categories) {
       await upsertByLegacyId(payload, 'categories', c.legacyId, {
         name: c.name,
         slug: await uniqueSlug(payload, 'categories', slugify(c.name), c.legacyId),
         parent: doc.id,
-        order: subOrder++,
       })
     }
   }
@@ -87,7 +83,6 @@ async function main() {
   const productId = new Map<string, number | string>() // "9/ravo-r1" -> id
   const featuredPaths = new Set(seed.featured.map((f) => f.path))
   const hoverByPath = new Map(seed.featured.map((f) => [f.path, f.hover]))
-  let productOrder = 0
   for (const s of seed.sectors) {
     for (const p of s.products) {
       const [legacy, slug] = p.path.split('/')
@@ -98,7 +93,6 @@ async function main() {
         filterLabel: p.filterLabel || undefined,
         electric: p.electric,
         featured: featuredPaths.has(p.path),
-        order: productOrder++,
         categories: [sectorDocId.get(s.legacyId)!],
         legacyCoverUrl: FILES + p.cover,
         legacyHoverUrl: hoverByPath.has(p.path) ? FILES + hoverByPath.get(p.path) : undefined,
@@ -115,7 +109,6 @@ async function main() {
       slug: await uniqueSlug(payload, 'products', slug, Number(legacy)),
       electric: f.electric,
       featured: true,
-      order: productOrder++,
       legacyCoverUrl: FILES + f.cover,
       legacyHoverUrl: FILES + f.hover,
     })

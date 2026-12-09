@@ -20,7 +20,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
-import { ASSET_V, BASE, SPRITE, cmsGet, createLayout, e, loadCmsCatalog, loadFixedData, pageLinks, refId } from './layout.mjs'
+import { ASSET_V, BASE, SPRITE, cmsCatalogDocs, cmsGet, createLayout, e, loadCmsCatalog, loadFixedData, pageLinks, refId } from './layout.mjs'
 import { loadAllPages } from './page-blocks.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
@@ -62,8 +62,7 @@ async function loadCatalog() {
   }
   const mediaBase = (ARGS['media-base'] || ARGS.cms).replace(/\/+$/, '')
   const q = { locale: ARGS.locale, limit: '1000', depth: '1' }
-  const cats = (await cmsGet(ARGS.cms, '/api/categories', { sort: 'order', ...q })).docs
-  const prods = (await cmsGet(ARGS.cms, '/api/products', { sort: 'order', ...q })).docs
+  const { cats, prods } = await cmsCatalogDocs(ARGS.cms, q)
   const media = (m, legacy) => (m && typeof m === 'object' && m.url ? (m.url.startsWith('http') ? m.url : mediaBase + m.url) : legacy || '')
   const tags = (t) => String(t || '').split(',').map((x) => x.trim()).filter(Boolean)
   const sectors = cats.filter((c) => !c.parent)

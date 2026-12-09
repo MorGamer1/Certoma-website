@@ -82,7 +82,12 @@ export interface Config {
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
   };
-  collectionsJoins: {};
+  collectionsJoins: {
+    categories: {
+      subcategories: 'categories';
+      products: 'products';
+    };
+  };
   collectionsSelect: {
     pages: PagesSelect<false> | PagesSelect<true>;
     products: ProductsSelect<false> | ProductsSelect<true>;
@@ -434,6 +439,8 @@ export interface Media {
  */
 export interface Category {
   id: number;
+  _categories_subcategories_order?: string | null;
+  _order?: string | null;
   name: string;
   /**
    * Parte do endereço do site. Deixa vazio para gerar automaticamente.
@@ -443,6 +450,22 @@ export interface Category {
    * Deixa vazio para criar um setor (nível principal).
    */
   parent?: (number | null) | Category;
+  /**
+   * A ordem aqui é a do menu, da página do setor e dos cartões "Mais em …".
+   */
+  subcategories?: {
+    docs?: (number | Category)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  /**
+   * A ordem aqui é a do menu, da página da categoria e da pesquisa.
+   */
+  products?: {
+    docs?: (number | Product)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
   description?: string | null;
   /**
    * Título grande no topo da página. Se ficar vazio, usa o Nome. Mudar o título não muda o endereço.
@@ -498,7 +521,6 @@ export interface Category {
    * Temporário, para importar o ficheiro depois.
    */
   legacyImageUrl?: string | null;
-  order?: number | null;
   featured?: boolean | null;
   /**
    * Para redirecionamentos e auditoria.
@@ -513,6 +535,7 @@ export interface Category {
  */
 export interface Product {
   id: number;
+  _products_products_order?: string | null;
   /**
    * Parte do endereço do site. Deixa vazio para gerar automaticamente.
    */
@@ -521,10 +544,6 @@ export interface Product {
    * Só para redirecionar o endereço antigo /produtos/{id}/… para /produtos/{slug}. Para produtos novos, deixa vazio.
    */
   legacyId?: number | null;
-  /**
-   * Ordem dentro do setor (menor primeiro).
-   */
-  order?: number | null;
   featured?: boolean | null;
   electric?: boolean | null;
   h2?: boolean | null;
@@ -1045,9 +1064,9 @@ export interface PagesSelect<T extends boolean = true> {
  * via the `definition` "products_select".
  */
 export interface ProductsSelect<T extends boolean = true> {
+  _products_products_order?: T;
   slug?: T;
   legacyId?: T;
-  order?: T;
   featured?: T;
   electric?: T;
   h2?: T;
@@ -1109,9 +1128,13 @@ export interface ProductsSelect<T extends boolean = true> {
  * via the `definition` "categories_select".
  */
 export interface CategoriesSelect<T extends boolean = true> {
+  _categories_subcategories_order?: T;
+  _order?: T;
   name?: T;
   slug?: T;
   parent?: T;
+  subcategories?: T;
+  products?: T;
   description?: T;
   pageTitle?: T;
   intro?: T;
@@ -1133,7 +1156,6 @@ export interface CategoriesSelect<T extends boolean = true> {
         id?: T;
       };
   legacyImageUrl?: T;
-  order?: T;
   featured?: T;
   legacyId?: T;
   updatedAt?: T;

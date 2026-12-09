@@ -43,7 +43,7 @@ function richText(text: string) {
   return { root: { type: 'root', format: '', indent: 0, version: 1, direction: 'ltr', children: lines.map(paragraph) } }
 }
 
-async function upsertCategory(payload: Payload, c: Sub, parent: Id | null, order: number) {
+async function upsertCategory(payload: Payload, c: Sub, parent: Id | null) {
   const data = {
     name: c.name,
     slug: c.slug,
@@ -51,7 +51,6 @@ async function upsertCategory(payload: Payload, c: Sub, parent: Id | null, order
     intro: c.intro,
     searchTags: c.searchTags.join(', '),
     seo: { title: c.seoTitle, description: c.seoDescription },
-    order,
     legacyId: c.legacyId,
   }
   const found = await findOne(payload, 'categories', { legacyId: { equals: c.legacyId } })
@@ -80,15 +79,13 @@ async function productSlug(payload: Payload, base: string, legacyId: number) {
 
 export async function importCatalog(payload: Payload) {
   const subId = new Map<number, Id>()
-  let order = 0
+  // a ordem (arrastar no CMS) não é tocada: as categorias e os produtos novos ficam no fim, pela ordem do ficheiro
   for (const s of catalog.sectors) {
-    const sid = await upsertCategory(payload, s, null, order++)
-    let o = 0
-    for (const c of s.subcategories) subId.set(c.legacyId, await upsertCategory(payload, c, sid, o++))
+    const sid = await upsertCategory(payload, s, null)
+    for (const c of s.subcategories) subId.set(c.legacyId, await upsertCategory(payload, c, sid))
   }
 
   const brands = new Map<string, Id>()
-  let pOrder = 0
   for (const p of catalog.products) {
     const data = {
       name: p.name,
@@ -98,7 +95,6 @@ export async function importCatalog(payload: Payload) {
       searchTags: p.searchTags.join(', ') || undefined,
       electric: p.electric,
       h2: p.h2,
-      order: pOrder++,
       categories: [subId.get(p.subcategory)!],
       brand: await brandId(payload, p.brand, brands),
       legacyCoverUrl: p.cover ? catalog.filesBase + p.cover : undefined,
