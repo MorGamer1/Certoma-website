@@ -5,7 +5,9 @@
  * Uso (precisa só de Node 18 ou mais recente, o mesmo do CMS):
  *   node build.mjs                              # dados fixos (os medidos no site original)
  *   node build.mjs --cms http://127.0.0.1:3000  # dados vindos do CMS local (cms/)
- * Opções: --out ficheiro.html   --locale pt   --media-base URL
+ * Opções: --out ficheiro.html   --locale pt   --media-base URL   --clean-urls
+ *         --indexable  meta robots "index,follow" (só no lançamento); por omissão "noindex,nofollow" (site de testes)
+ * Título e descrição: campos SEO da página "inicio" no CMS; se estiverem vazios, as propostas de seo.mjs.
  *
  * Com --cms, a página lê do CMS: os blocos da página "inicio" (pela ordem do CMS), os setores, as
  * categorias e os produtos (menus grandes, slider, destaques). O resto (rodapé, menu lateral) ainda é fixo.
@@ -19,6 +21,7 @@ import { parseArgs } from 'node:util'
 import { renderBlockHtml, scopedCss, scopedJs } from './cms/src/lib/render-block.mjs'
 import { ASSET_V, BASE, SPRITE, ico, e, createLayout, loadFixedData, loadCmsCatalog, cmsGet, refId, localLinks, pageLinks } from './layout.mjs'
 import { loadAllPages } from './page-blocks.mjs'
+import { resolveSeo, seoHead } from './seo.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 
@@ -105,7 +108,7 @@ async function loadCms(cms, locale, mediaBase) {
       blocks.push({ type: t })
     }
   }
-  return { sectors, blocks }
+  return { sectors, blocks, seo: pages[0].seo || {} }
 }
 
 // ---------------------------------------------------------------- argumentos e dados
@@ -116,9 +119,10 @@ const { values: ARGS } = parseArgs({
     'media-base': { type: 'string' },
     out: { type: 'string', default: join(HERE, 'index.html') },
     'clean-urls': { type: 'boolean', default: false },
+    indexable: { type: 'boolean', default: false },
   },
 })
-const { sectors: SECTORS, blocks: BLOCKS } = ARGS.cms ? await loadCms(ARGS.cms, ARGS.locale, ARGS['media-base'] || ARGS.cms) : loadFixed()
+const { sectors: SECTORS, blocks: BLOCKS, seo: HOME_SEO = {} } = ARGS.cms ? await loadCms(ARGS.cms, ARGS.locale, ARGS['media-base'] || ARGS.cms) : loadFixed()
 const { header, footer, chatWidget } = createLayout(SECTORS)
 
 // ---------------------------------------------------------------- secções
@@ -235,14 +239,11 @@ const BODY_BLOCKS = renderBlocks(BLOCKS)
 const cbJoin = (m) => [...m.values()].filter(Boolean).join('\n\n')
 const CB_STYLE = cbJoin(CB_CSS) ? `<style data-code-blocks>\n${cbJoin(CB_CSS).replace(/<\/style/gi, '<\\/style')}\n</style>\n` : ''
 const CB_SCRIPT = cbJoin(CB_JS) ? `<script data-code-blocks>\n${cbJoin(CB_JS).replace(/<\/script/gi, '<\\/script')}\n</script>\n` : ''
+const HOME = resolveSeo({ slug: 'inicio', name: 'Início', seo: HOME_SEO })
 const PAGE = `<!DOCTYPE html>
-<html lang="pt">
+<html lang="pt-PT">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Início - Certoma - Comércio Técnico De Máquinas Lda</title>
-<meta name="description" content="Recriação da página inicial da Certoma (teste de fidelidade). Não é o site oficial.">
-<meta name="robots" content="noindex,nofollow">
+${seoHead({ ...HOME, path: '', indexable: ARGS.indexable })}
 <link rel="stylesheet" href="assets/css/home.css?v=${ASSET_V}">
 ${CB_STYLE}</head>
 <body>

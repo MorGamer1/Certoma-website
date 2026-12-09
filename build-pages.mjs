@@ -4,6 +4,7 @@
  *
  * Uso:  node build-pages.mjs [--only contactos,sobre-nos] [--out pasta] [--cms http://127.0.0.1:3000 [--locale pt]]
  *       (com --cms, os menus e a lista do campo "Produto de interesse" também vêm do CMS)
+ *       --indexable  meta robots "index,follow" (só no lançamento); por omissão "noindex,nofollow" (site de testes)
  *
  * Há duas origens de páginas:
  *   - dados (CMS): as páginas feitas de blocos (contactos, políticas…) vêm de cms/src/seed/inner-pages.json
@@ -19,9 +20,10 @@ import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { ASSET_V, SPRITE, createLayout, loadCmsCatalog, loadFixedData, localLinks, pageLinks } from './layout.mjs'
 import { loadAllPages } from './page-blocks.mjs'
+import { resolveSeo, seoHead } from './seo.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
-const { values: ARGS } = parseArgs({ options: { only: { type: 'string' }, out: { type: 'string', default: HERE }, cms: { type: 'string' }, locale: { type: 'string', default: 'pt' }, 'media-base': { type: 'string' }, 'clean-urls': { type: 'boolean', default: false } } })
+const { values: ARGS } = parseArgs({ options: { only: { type: 'string' }, out: { type: 'string', default: HERE }, cms: { type: 'string' }, locale: { type: 'string', default: 'pt' }, 'media-base': { type: 'string' }, 'clean-urls': { type: 'boolean', default: false }, indexable: { type: 'boolean', default: false } } })
 const OUT = resolve(ARGS.out)
 mkdirSync(OUT, { recursive: true })
 
@@ -36,15 +38,14 @@ const only = ARGS.only ? ARGS.only.split(',') : null
 // mapa "caminho no site real" -> ficheiro local
 const LINKS = pageLinks(pages, sectors)
 
-const SITE = 'Certoma - Comércio Técnico De Máquinas Lda'
-const shell = (p) => `<!DOCTYPE html>
-<html lang="pt">
+// título, descrição, canonical e redes sociais: campos SEO da página no CMS → propostas em seo.mjs → "{título} | Certoma"
+const shell = (p) => {
+  const { title, description, image } = resolveSeo({ slug: p.slug, name: p.title, seo: p.seo })
+  const path = LINKS[p.slug].replace(/\.html$/, '')
+  return `<!DOCTYPE html>
+<html lang="pt-PT">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${p.title} - ${SITE}</title>
-<meta name="description" content="Recriação da página «${p.title}» da Certoma (teste de fidelidade). Não é o site oficial.">
-<meta name="robots" content="noindex,nofollow">
+${seoHead({ title, description, path, image, indexable: ARGS.indexable })}
 <link rel="stylesheet" href="assets/css/home.css?v=${ASSET_V}">
 <link rel="stylesheet" href="assets/css/grid.css?v=${ASSET_V}">
 <link rel="stylesheet" href="assets/css/pages.css?v=${ASSET_V}">
@@ -61,6 +62,7 @@ ${layout.chatWidget()}
 </body>
 </html>
 `
+}
 
 for (const p of pages) {
   if (only && !only.includes(p.slug)) continue

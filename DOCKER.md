@@ -124,7 +124,9 @@ Para ver só a página sem a ligar: `/manutencao.html`. No PC: `node build-maint
   "Palavras de pesquisa" de cada produto e categoria. Ignora acentos, aceita singular/plural e uma letra trocada.
 - `/produtos/{slug}` é, por agora, uma página provisória que reencaminha para o produto no site atual (até haver
   páginas de produto). Não é indexada.
-- As páginas levam `noindex` enquanto o site for de testes. No lançamento, `INDEXABLE=1` no container `certoma-site`.
+- As páginas levam `noindex` enquanto o site for de testes. No lançamento, `INDEXABLE=1` no container `certoma-site` (vale para todas as páginas: inicial, interiores e categorias).
+- Cada build termina com `check-seo.mjs`. Se houver um erro (título ou descrição repetidos, canonical em falta, mais de um H1, `lang` diferente de `pt-PT`), **nada é publicado** e o site anterior continua no ar; o motivo aparece em `/__build/status` e nos registos do `certoma-site`. Os avisos (título longo, página sem H1) só ficam no registo.
+- Título e descrição de cada página: campos **SEO** da página no CMS. Se estiverem vazios, usa-se a proposta em `seo.mjs` (`SEO_DEFAULTS`).
 - **Catálogo:** `cms/src/seed/catalog.json` (150 produtos nas suas subcategorias). No arranque, o CMS volta a importá-lo
   **só quando o ficheiro muda** (guarda um código em `data/.catalog-hash`). A importação repõe os campos que o catálogo
   define (nome, textos SEO das categorias, subcategoria, grupo, filtro, palavras de pesquisa); descrições, imagens

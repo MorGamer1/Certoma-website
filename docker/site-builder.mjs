@@ -141,11 +141,15 @@ async function build(reason) {
     mkdirSync(TMP, { recursive: true })
     // --media-base / -> imagens enviadas no CMS ficam como /api/media/…, servidas pelo nginx a partir do CMS
     // --clean-urls: ligações "/" e "/contactos" em vez de "index.html" e "contactos.html"
-    let out = await run(['build.mjs', '--cms', CMS, '--media-base', '/', '--out', join(TMP, 'index.html'), '--clean-urls'])
-    out += await run(['build-pages.mjs', '--cms', CMS, '--media-base', '/', '--out', TMP, '--clean-urls'])
+    // --indexable só no lançamento (INDEXABLE=1 no stack): sem ele, todas as páginas levam "noindex,nofollow"
+    const IDX = process.env.INDEXABLE === '1' ? ['--indexable'] : []
+    let out = await run(['build.mjs', '--cms', CMS, '--media-base', '/', '--out', join(TMP, 'index.html'), '--clean-urls', ...IDX])
+    out += await run(['build-pages.mjs', '--cms', CMS, '--media-base', '/', '--out', TMP, '--clean-urls', ...IDX])
     out += await run(['build-maintenance.mjs', '--cms', CMS, '--media-base', '/', '--out', TMP])
     // páginas de categoria, índice da pesquisa e páginas provisórias de produto (endereços limpos: /categorias/x)
-    out += await run(['build-categories.mjs', '--cms', CMS, '--media-base', '/', '--out', TMP, '--clean-urls', ...(process.env.INDEXABLE === '1' ? ['--indexable'] : [])])
+    out += await run(['build-categories.mjs', '--cms', CMS, '--media-base', '/', '--out', TMP, '--clean-urls', ...IDX])
+    // verificação SEO: se falhar, nada é publicado e o site anterior continua no ar
+    out += await run(['check-seo.mjs', TMP])
     cpSync(join(REPO, 'assets'), join(TMP, 'assets'), { recursive: true })
     // troca o conteúdo publicado só no fim, para nunca servir um site a meio
     mkdirSync(OUT, { recursive: true })

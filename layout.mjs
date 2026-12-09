@@ -386,7 +386,8 @@ export function createLayout(SECTORS) {
  *  clean = true (servidor): endereços limpos, "/" para o início e "/contactos" em vez de "contactos.html". */
 export function localLinks(html, files, clean = false) {
   // files: { 'contactos': 'contactos.html', '': 'index.html', … }
-  return html.replace(/href="https:\/\/www\.certoma\.pt(\/[^"#]*)?(#[^"]*)?"/g, (m, path, hash) => {
+  // rel="canonical" fica sempre absoluto (https://www.certoma.pt/…): o Google pede endereços completos
+  return html.replace(/(?<!rel="canonical" )href="https:\/\/www\.certoma\.pt(\/[^"#]*)?(#[^"]*)?"/g, (m, path, hash) => {
     const key = (path || '').replace(/^\//, '')
     const f = files[key]
     if (!f) return m

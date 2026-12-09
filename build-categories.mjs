@@ -22,6 +22,7 @@ import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { ASSET_V, BASE, SPRITE, cmsCatalogDocs, cmsGet, createLayout, e, loadCmsCatalog, loadFixedData, pageLinks, refId } from './layout.mjs'
 import { loadAllPages } from './page-blocks.mjs'
+import { SITE_URL, canonicalUrl, resolveSeo, seoHead } from './seo.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const { values: ARGS } = parseArgs({
@@ -32,8 +33,6 @@ const { values: ARGS } = parseArgs({
 })
 const OUT = resolve(ARGS.out)
 const CLEAN = ARGS['clean-urls']
-const SITE_URL = 'https://www.certoma.pt' // endereço canónico (www, decidido a 2026-12-07)
-const ROBOTS = ARGS.indexable ? 'index,follow' : 'noindex,nofollow'
 const STUB_MARK = '<!-- certoma:product-stub -->'
 
 // ---------------------------------------------------------------- dados
@@ -128,12 +127,12 @@ const linkTo = (from, path) => {
   const root = '../'.repeat(depthOf(from))
   return root + (path ? path + '.html' : 'index.html')
 }
-const canonical = (path) => `${SITE_URL}/${path}`
+const canonical = canonicalUrl
 const rootOf = (from) => (CLEAN ? '/' : '../'.repeat(depthOf(from)))
 
 /** Ligações do cabeçalho/rodapé (https://www.certoma.pt/…): páginas recriadas vão para o ficheiro/endereço local. */
 function rewriteLinks(html, from) {
-  return html.replace(/href="https:\/\/www\.certoma\.pt(\/[^"#]*)?(#[^"]*)?"/g, (m, path, hash) => {
+  return html.replace(/(?<!rel="canonical" )href="https:\/\/www\.certoma\.pt(\/[^"#]*)?(#[^"]*)?"/g, (m, path, hash) => {
     const key = (path || '').replace(/^\//, '')
     if (!(key in LINKS)) return m
     if (CLEAN) return `href="/${LINKS[key].replace(/(^|\/)index\.html$/, '').replace(/\.html$/, '')}${hash || ''}"`
@@ -162,11 +161,11 @@ function hero(from, { trail, image, eyebrow, title, intro }) {
 }
 
 function breadcrumbJsonLd(trail) {
-  return JSON.stringify({
+  return {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: trail.map(([name, path], i) => ({ '@type': 'ListItem', position: i + 1, name, item: canonical(path) })),
-  }).replace(/</g, '\\u003c')
+  }
 }
 
 function productCard(from, p) {
@@ -237,31 +236,14 @@ function subPage(s, sub) {
 
 function shell(pg) {
   const root = rootOf(pg.path)
-  const title = pg.seo.title || `${pg.name} | Certoma`
-  const desc = pg.seo.description || ''
-  const url = canonical(pg.path)
+  const { title, description } = resolveSeo({ name: pg.name, seo: pg.seo })
   return `<!DOCTYPE html>
 <html lang="pt-PT">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${e(title)}</title>
-<meta name="description" content="${e(desc)}">
-<meta name="robots" content="${ROBOTS}">
-<link rel="canonical" href="${url}">
-<meta property="og:type" content="website">
-<meta property="og:locale" content="pt_PT">
-<meta property="og:site_name" content="Certoma">
-<meta property="og:title" content="${e(title)}">
-<meta property="og:description" content="${e(desc)}">
-<meta property="og:url" content="${url}">
-${pg.image ? `<meta property="og:image" content="${e(pg.image)}">\n` : ''}<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="${e(title)}">
-<meta name="twitter:description" content="${e(desc)}">
+${seoHead({ title, description, path: pg.path, image: pg.image, indexable: ARGS.indexable, jsonLd: [breadcrumbJsonLd(pg.trail)] })}
 <link rel="stylesheet" href="${root}assets/css/home.css?v=${ASSET_V}">
 <link rel="stylesheet" href="${root}assets/css/grid.css?v=${ASSET_V}">
 <link rel="stylesheet" href="${root}assets/css/pages.css?v=${ASSET_V}">
-<script type="application/ld+json">${breadcrumbJsonLd(pg.trail)}</script>
 </head>
 <body data-page="categoria">
 ${SPRITE}

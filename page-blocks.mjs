@@ -180,11 +180,12 @@ export function renderPageBlock(block, ctx) {
 // ---------------------------------------------------------------- páginas
 const localFile = (slug) => slug.replace(/\//g, '-') + '.html'
 
-/** Uma página com blocos → o mesmo formato dos módulos de pages/ ({ slug, title, file, body }). */
+/** Uma página com blocos → o mesmo formato dos módulos de pages/ ({ slug, title, seo, file, body }). */
 export function dataPage(p) {
   return {
     slug: p.slug,
     title: p.title,
+    seo: p.seo || {},
     file: localFile(p.slug),
     hero: Boolean(p.hero),
     fromData: true,
