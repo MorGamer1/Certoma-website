@@ -389,7 +389,9 @@
     this.build();
     this.layout();
     this.bind();
-    if (o.autoplay && !reduceMotion) this.play();
+    // autoplay como no site original, mesmo com "reduzir animações" ligado no sistema (muitos PCs de empresa têm
+    // essa opção ligada sem o utilizador saber, e o slider ficava parado)
+    if (o.autoplay) this.play();
   }
   Carousel.prototype.settings = function () {
     var w = window.innerWidth, s = { show: this.o.show, arrows: false }, bp = (this.o.responsive || []).slice().sort(function (a, b) { return a.breakpoint - b.breakpoint; });
@@ -475,7 +477,11 @@
   Carousel.prototype.bind = function () {
     var self = this, list = this.list, d = null;
     if (this.o.pauseOnHover) {
-      this.el.addEventListener('mouseenter', function () { self.pause(); });
+      // pausa só com o rato em cima de um cartão (pauseOnHover: '.seletor') ou do carrossel todo (true)
+      var hoverSel = typeof this.o.pauseOnHover === 'string' ? this.o.pauseOnHover : null;
+      this.el.addEventListener(hoverSel ? 'mouseover' : 'mouseenter', function (e) {
+        if (!hoverSel || (e.target.closest && e.target.closest(hoverSel))) self.pause(); else self.resume();
+      });
       this.el.addEventListener('mouseleave', function () { self.resume(); });
     }
     /* Arrastar: acompanha o dedo/rato, e ao largar usa a velocidade (inércia) para deslizar mais longe,
@@ -555,7 +561,7 @@
     var cats = $('#slideCats');
     if (cats) window.catSlider = new Carousel(cats, {
       show: 3.67, center: true, centerPadding: 50, infinite: true,
-      autoplay: true, autoplaySpeed: 2000, speed: 500, pauseOnHover: true,
+      autoplay: true, autoplaySpeed: 2000, speed: 500, pauseOnHover: '.catItem',
       responsive: [{ breakpoint: 800, settings: { show: 2 } }, { breakpoint: 500, settings: { show: 1 } }]
     });
     var dest = $('#slideDestaque');
