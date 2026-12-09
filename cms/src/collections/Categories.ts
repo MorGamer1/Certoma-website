@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 import { anyone, isLoggedIn } from '../access'
 import { slugField } from '../lib/slugField'
+import { onlineField } from '../lib/onlineField'
 import { seoTextField } from '../lib/seoField'
 
 export const Categories: CollectionConfig = {
@@ -9,7 +10,7 @@ export const Categories: CollectionConfig = {
   admin: {
     group: 'Conteúdo',
     useAsTitle: 'name',
-    defaultColumns: ['name', 'parent', 'featured'],
+    defaultColumns: ['name', 'parent', 'online', 'featured'],
     description: 'Uma só árvore. Categorias sem "Categoria-mãe" são os setores (Limpeza Urbana, Águas e Saneamento…).',
   },
   // Ordem por arrastar (Payload "orderable"): na lista das Categorias ordena os setores (menu, slider da página inicial);
@@ -18,6 +19,7 @@ export const Categories: CollectionConfig = {
   orderable: true,
   access: { read: anyone, create: isLoggedIn, update: isLoggedIn, delete: isLoggedIn },
   fields: [
+    onlineField('esta categoria (e as suas subcategorias e produtos)'),
     { name: 'name', label: 'Nome', type: 'text', required: true, localized: true },
     // endereço /categorias/{setor}/{subcategoria}; o slug é único em todas as categorias
     // (por isso "Aspiradores urbanos" e "Aspiradores industriais" têm nomes diferentes)
@@ -48,7 +50,7 @@ export const Categories: CollectionConfig = {
       on: 'categories',
       orderable: true,
       defaultLimit: 100,
-      admin: { condition: (data) => Boolean(data?.parent), defaultColumns: ['name', 'shortText', '_status'], description: 'A ordem aqui é a do menu, da página da categoria e da pesquisa.' },
+      admin: { condition: (data) => Boolean(data?.parent), defaultColumns: ['name', 'shortText', 'online'], description: 'A ordem aqui é a do menu, da página da categoria e da pesquisa.' },
     },
     { name: 'description', label: 'Descrição', type: 'textarea', localized: true },
     {

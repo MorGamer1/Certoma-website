@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { onlineField } from '../lib/onlineField'
 import { anyone, isLoggedIn, publishedOrLoggedIn } from '../access'
 import { slugField } from '../lib/slugField'
 import { seoField } from '../lib/seoField'
@@ -9,7 +10,7 @@ export const Products: CollectionConfig = {
   admin: {
     group: 'Conteúdo',
     useAsTitle: 'name',
-    defaultColumns: ['name', 'brand', 'categories', 'featured', '_status'],
+    defaultColumns: ['name', 'brand', 'categories', 'online', 'featured', '_status'],
     listSearchableFields: ['name', 'slug', 'shortText'],
     preview: (doc) => {
       const base = process.env.PREVIEW_URL
@@ -19,6 +20,7 @@ export const Products: CollectionConfig = {
   versions: { drafts: true, maxPerDoc: 20 },
   access: { read: publishedOrLoggedIn, create: isLoggedIn, update: isLoggedIn, delete: isLoggedIn },
   fields: [
+    onlineField('este produto'),
     // ---- barra lateral
     slugField('name'),
     {

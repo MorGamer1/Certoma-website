@@ -441,6 +441,10 @@ export interface Category {
   id: number;
   _categories_subcategories_order?: string | null;
   _order?: string | null;
+  /**
+   * Desliga para esconder esta categoria (e as suas subcategorias e produtos) do site sem apagar. Podes mudar vários de uma vez: seleciona-os na lista e usa "Editar".
+   */
+  online?: boolean | null;
   name: string;
   /**
    * Parte do endereço do site. Deixa vazio para gerar automaticamente.
@@ -536,6 +540,10 @@ export interface Category {
 export interface Product {
   id: number;
   _products_products_order?: string | null;
+  /**
+   * Desliga para esconder este produto do site sem apagar. Podes mudar vários de uma vez: seleciona-os na lista e usa "Editar".
+   */
+  online?: boolean | null;
   /**
    * Parte do endereço do site. Deixa vazio para gerar automaticamente.
    */
@@ -1065,6 +1073,7 @@ export interface PagesSelect<T extends boolean = true> {
  */
 export interface ProductsSelect<T extends boolean = true> {
   _products_products_order?: T;
+  online?: T;
   slug?: T;
   legacyId?: T;
   featured?: T;
@@ -1130,6 +1139,7 @@ export interface ProductsSelect<T extends boolean = true> {
 export interface CategoriesSelect<T extends boolean = true> {
   _categories_subcategories_order?: T;
   _order?: T;
+  online?: T;
   name?: T;
   slug?: T;
   parent?: T;

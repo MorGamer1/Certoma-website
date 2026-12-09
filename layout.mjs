@@ -77,8 +77,15 @@ export const refId = (x) => (x && typeof x === 'object' ? x.id : x)
  *  (lista "Subcategorias" de cada setor) e produtos (lista "Produtos" de cada subcategoria; entre subcategorias
  *  diferentes, pela ordem das subcategorias). Usado pelo menu, pela página inicial e pelas páginas de categoria. */
 export async function cmsCatalogDocs(cms, q) {
-  const cats = (await cmsGet(cms, '/api/categories', { sort: '_order', ...q })).docs
+  // só o que está Online (campo "online"; vazio conta como online). Um setor offline esconde as suas
+  // subcategorias; um produto só aparece se estiver online e em pelo menos uma categoria visível.
+  const allCats = (await cmsGet(cms, '/api/categories', { sort: '_order', ...q })).docs
+  const visible = new Set()
+  for (const c of allCats) if (c.online !== false && !refId(c.parent)) visible.add(c.id)
+  for (const c of allCats) if (c.online !== false && visible.has(refId(c.parent))) visible.add(c.id)
+  const cats = allCats.filter((c) => visible.has(c.id))
   const prods = (await cmsGet(cms, '/api/products', { sort: '_products_products_order', ...q })).docs
+    .filter((p) => p.online !== false && (p.categories || []).some((x) => visible.has(refId(x))))
   const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0)   // chaves de ordem: comparar como texto simples
   const key = (k) => k ?? '\uffff'                       // sem chave = no fim
   const sectors = cats.filter((c) => !c.parent)

@@ -172,3 +172,10 @@ A mesma ordem serve para o menu, as páginas de categoria, os cartões "Mais em 
 - O slider de setores da página inicial tem a sua própria lista (no bloco da página Início).
 - A antiga "Ordem" em número foi convertida automaticamente no primeiro arranque (mesma ordem).
 
+## Online / offline
+
+Cada categoria e cada produto tem **Online (visível no site)** na barra lateral (e uma coluna na lista).
+Desligado, deixa de aparecer no menu, nas páginas, nos cartões, na pesquisa e nos destaques, sem ser apagado;
+o endereço dele passa a dar "não encontrado" até voltar a ficar online. Um setor ou subcategoria offline esconde
+também o que está dentro. Para mudar vários de uma vez: seleciona-os na lista e usa **Editar**.
+
