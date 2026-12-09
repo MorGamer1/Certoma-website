@@ -8,6 +8,9 @@
 #   PAYLOAD_SECRET  opcional: se faltar, é gerado e guardado no volume
 #   PREVIEW_KEY     chave do link secreto para veres o site com a página "Em breve" ligada (12+ letras/números)
 #   INDEXABLE       1 = o Google pode indexar o site todo (só no lançamento); vazio/0 = noindex em todas as páginas
+#   SITE_URL        opcional, deixar vazio: canonicals apontam para https://www.certoma.pt (o endereço final).
+#                   Só para testar com outro endereço (ex.: https://certoma.navegamoreira.casa); a verificação SEO
+#                   recusa publicar páginas indexáveis com outro endereço que não www.certoma.pt.
 name: certoma
 
 services:
@@ -40,6 +43,7 @@ services:
       - CHECK_EVERY=15              # segundos entre verificações de alterações no CMS
       - PREVIEW_KEY=${PREVIEW_KEY:-}  # link secreto: /__preview?key=ESTA-CHAVE (vazio = nova a cada arranque, ver logs)
       - INDEXABLE=${INDEXABLE:-0}     # 1 só no lançamento (todas as páginas indexáveis pelo Google)
+      - SITE_URL=${SITE_URL:-}        # vazio = https://www.certoma.pt (recomendado)
     ports:
       - "30390:8080"                # site: http://IP-do-servidor:30390 (porta do servidor : porta dentro do container)
     depends_on:

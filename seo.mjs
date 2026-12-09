@@ -14,8 +14,16 @@
  */
 import { e } from './layout.mjs'
 
-/** Endereço canónico do site (www, decidido a 2026-12-07). */
-export const SITE_URL = 'https://www.certoma.pt'
+/** Endereço de produção (www, decidido a 2026-12-07). Só ele pode aparecer em páginas indexáveis. */
+export const PRODUCTION_URL = 'https://www.certoma.pt'
+/**
+ * Endereço usado nos canonicals, og:url, imagens de partilha (e, no passo 2, no sitemap e robots.txt).
+ * Por omissão é o de produção, também no site de testes: as páginas de teste são noindex, por isso apontar para
+ * www.certoma.pt não faz mal, e no lançamento não há nada a trocar. Variável SITE_URL só para testar outro endereço
+ * (ex.: https://certoma.navegamoreira.casa, para as pré-visualizações de partilha funcionarem); check-seo.mjs
+ * impede publicar páginas indexáveis com outro endereço.
+ */
+export const SITE_URL = (process.env.SITE_URL || PRODUCTION_URL).replace(/\/+$/, '')
 export const SITE_NAME = 'Certoma'
 
 /**

@@ -126,6 +126,7 @@ Para ver só a página sem a ligar: `/manutencao.html`. No PC: `node build-maint
   páginas de produto). Não é indexada.
 - As páginas levam `noindex` enquanto o site for de testes. No lançamento, `INDEXABLE=1` no container `certoma-site` (vale para todas as páginas: inicial, interiores e categorias).
 - Cada build termina com `check-seo.mjs`. Se houver um erro (título ou descrição repetidos, canonical em falta, mais de um H1, `lang` diferente de `pt-PT`), **nada é publicado** e o site anterior continua no ar; o motivo aparece em `/__build/status` e nos registos do `certoma-site`. Os avisos (título longo, página sem H1) só ficam no registo.
+- Endereço nos canonicals: enquanto o DNS de www.certoma.pt aponta para o site da critec, o site de testes já escreve `https://www.certoma.pt/…` nos canonicals. Não faz mal, porque as páginas de teste são `noindex`, e no lançamento não há nada a mudar. Para testar com o endereço de testes (por exemplo, para as pré-visualizações ao partilhar um link), define `SITE_URL=https://certoma.navegamoreira.casa` no stack e tira-a antes do lançamento: com `INDEXABLE=1`, a verificação SEO não publica páginas com outro endereço.
 - Título e descrição de cada página: campos **SEO** da página no CMS. Se estiverem vazios, usa-se a proposta em `seo.mjs` (`SEO_DEFAULTS`).
 - **Catálogo:** `cms/src/seed/catalog.json` (150 produtos nas suas subcategorias). No arranque, o CMS volta a importá-lo
   **só quando o ficheiro muda** (guarda um código em `data/.catalog-hash`). A importação repõe os campos que o catálogo

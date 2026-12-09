@@ -22,7 +22,7 @@ import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { ASSET_V, BASE, SPRITE, cmsCatalogDocs, cmsGet, createLayout, e, loadCmsCatalog, loadFixedData, pageLinks, refId } from './layout.mjs'
 import { loadAllPages } from './page-blocks.mjs'
-import { SITE_URL, canonicalUrl, resolveSeo, seoHead } from './seo.mjs'
+import { canonicalUrl, resolveSeo, seoHead } from './seo.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const { values: ARGS } = parseArgs({
@@ -264,7 +264,8 @@ ${layout.chatWidget()}
 
 /** Página provisória de produto: reencaminha para a página atual no certoma.pt (substituída na Tarefa 2). */
 function productStub(p, sector, sub) {
-  const live = p.legacyId ? `${SITE_URL}/produtos/${p.legacyId}/${p.slug}` : `${SITE_URL}/categorias/${sector.slug}/${sub.slug}`
+  // BASE = o site atual da critec (onde as páginas de produto ainda existem), não o endereço deste site
+  const live = p.legacyId ? `${BASE}/produtos/${p.legacyId}/${p.slug}` : `${BASE}/categorias/${sector.slug}/${sub.slug}`
   return `<!DOCTYPE html>
 <html lang="pt-PT"><head><meta charset="utf-8">${STUB_MARK}
 <title>${e(p.name)} | Certoma</title>

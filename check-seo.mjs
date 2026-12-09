@@ -13,17 +13,19 @@
  *   - canonical repetido noutra página             - páginas com robots diferentes entre si
  *   - mais de um H1
  *   - <html lang> diferente de "pt-PT"
+ *   - página indexável com canonical fora de https://www.certoma.pt (variável SITE_URL esquecida)
  *
  * Ignora as páginas provisórias de produto (marca certoma:product-stub) e a página "Em breve" (manutencao.html).
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { PRODUCTION_URL, SITE_URL } from './seo.mjs'
 
 const HERE = fileURLToPath(new URL('.', import.meta.url))
 const DIR = resolve(process.argv[2] || HERE)
 const SKIP_DIRS = new Set(['node_modules', 'assets', 'cms', 'verify', 'docker', '.git'])
-const SITE = 'https://www.certoma.pt/'
+const SITE = SITE_URL + '/'
 
 function htmlFiles(dir) {
   const out = []
@@ -86,7 +88,10 @@ for (const file of htmlFiles(DIR).sort()) {
   if (h1 > 1) errors.push(`${page}: ${h1} H1 (devia ser um só)`)
   else if (h1 === 0) warnings.push(`${page}: sem H1`)
 
-  robotsValues.add(metaContent(html, 'robots') ?? '(sem meta robots)')
+  const robots = metaContent(html, 'robots') ?? '(sem meta robots)'
+  robotsValues.add(robots)
+  if (canon && !/noindex/i.test(robots) && !canon.startsWith(PRODUCTION_URL + '/'))
+    errors.push(`${page}: página indexável com canonical fora de ${PRODUCTION_URL} (${canon}): tira a variável SITE_URL do stack`)
 }
 
 if (robotsValues.size > 1) warnings.push(`as páginas não têm todas o mesmo meta robots: ${[...robotsValues].join(' | ')}`)
