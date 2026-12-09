@@ -611,18 +611,24 @@
     });
   }
 
-  /* Sector cards: ao passar o rato num card, os restantes ficam com opacidade .35 (classe "hovered", como no original) */
+  /* Sector cards: ao passar o rato num card, os restantes ficam com opacidade .35 (classe "hovered", como no original).
+     A zona ativa é a do próprio card (a mesma do :hover do CSS, que mostra o texto e aumenta a imagem): ao sair do card
+     para o espaço entre cards, tudo volta ao normal. Delegação de eventos, porque o carrossel tem cópias dos cards. */
   function initCatHover() {
     var track = $('.slideCats');
     if (!track) return;
+    var clear = function () { $$('.catItem.hovered', track).forEach(function (c) { c.classList.remove('hovered'); }); };
     track.addEventListener('mouseover', function (e) {
       var item = e.target.closest && e.target.closest('.catItem');
       if (!item || !track.contains(item)) return;
       $$('.catItem', track).forEach(function (c) { c.classList.toggle('hovered', c !== item); });
     });
-    track.addEventListener('mouseleave', function () {
-      $$('.catItem', track).forEach(function (c) { c.classList.remove('hovered'); });
+    track.addEventListener('mouseout', function (e) {
+      var from = e.target.closest && e.target.closest('.catItem');
+      var to = e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('.catItem');
+      if (from && from !== to) clear();
     });
+    track.addEventListener('mouseleave', clear);
   }
 
   /* ------------------------------------------------------------------ */
