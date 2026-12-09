@@ -272,6 +272,13 @@
       root.addEventListener('focusout', function (ev) { if (!root.contains(ev.relatedTarget)) { commit(); closePanel(); } });
       document.addEventListener('mousedown', function (ev) { if (open && !root.contains(ev.target)) { commit(); closePanel(); } });
       var form = root.closest('form'); if (form) form.addEventListener('submit', commit, true);
+      // vindo de uma ficha de produto ou de um endereço antigo (/pedir-orcamento?produto=ravo-r5e): já escolhido.
+      // O valor de cada opção termina no slug do produto (ex. ".../produtos/1/ravo-r5e" ou "1/ravo-r5e").
+      var want = (new URLSearchParams(location.search).get('produto') || '').trim().toLowerCase();
+      if (want) {
+        var hit = options.filter(function (o) { return o.kind === 'product' && (o.value || '').replace(/[?#].*$/, '').split('/').pop().toLowerCase() === want; })[0];
+        if (hit) choose(hit);
+      }
     });
   }
 

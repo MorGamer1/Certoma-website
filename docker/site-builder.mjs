@@ -6,6 +6,8 @@
  * - Pequeno servidor HTTP (porta 8081, só dentro do stack; o nginx encaminha /__build/):
  *     /__build/status   -> estado e o registo da última geração
  *     /__build/rebuild  -> gera já, mesmo sem alterações
+ *     qualquer outro    -> endereços sem página (o nginx só pergunta quando não há ficheiro): 301 se houver
+ *                          redirecionamento (_redirects.json, ver redirects.mjs), senão 404 (o nginx mostra a 404.html)
  *
  * Página "Em breve" (caixa "Mostrar a página Em breve" em Definições do site):
  *   - ligada: o nginx pergunta a /__auth (aqui) se cada visita pode ver o site. Pode se:
@@ -18,9 +20,10 @@
  */
 import { spawn } from 'node:child_process'
 import { createHash, randomBytes } from 'node:crypto'
-import { cpSync, mkdirSync, rmSync, readdirSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, readdirSync, statSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { join } from 'node:path'
+import { normalizePath, resolveRedirect } from '../redirects.mjs'
 
 const REPO = process.env.REPO_DIR || '/app'
 const OUT = process.env.OUT_DIR || '/site'
@@ -28,7 +31,7 @@ const CMS = (process.env.CMS_URL || 'http://cms:3000').replace(/\/+$/, '')
 const CHECK_EVERY = Number(process.env.CHECK_EVERY || 15) * 1000
 const TMP = '/tmp/site-build'
 
-const COLLECTIONS = ['pages', 'products', 'categories', 'code-blocks', 'media']
+const COLLECTIONS = ['pages', 'products', 'categories', 'code-blocks', 'media', 'redirects']
 const GLOBALS = ['footer', 'ui-strings', 'search-settings'] // site-settings é tratado à parte (ver settingsParts)
 
 // chave do link secreto: do Portainer (PREVIEW_KEY) ou gerada a cada arranque (aparece nos logs)
@@ -44,6 +47,33 @@ let state = { status: 'a iniciar', lastBuild: null, lastFingerprint: null, log: 
 let building = false
 
 const log = (msg) => console.log(`[site] ${new Date().toISOString()} ${msg}`)
+
+// ---- redirecionamentos (tabela gerada em cada build por build-redirects.mjs) ----
+let redirects = { exact: {}, products: {} }
+function loadRedirects() {
+  try { redirects = JSON.parse(readFileSync(join(OUT, '_redirects.json'), 'utf8')) } catch {}
+}
+loadRedirects()
+
+/** Há uma página publicada neste caminho? (/ → index.html; /x → x.html ou x/index.html) */
+function pageExists(path) {
+  if (path === '/') return true
+  const f = join(OUT, path)
+  return [f + '.html', join(f, 'index.html')].some((x) => { try { return statSync(x).isFile() } catch { return false } })
+}
+
+/** Resposta a um endereço sem ficheiro: 301 para o destino, ou 404. Mantém a ?query do pedido (ex.: utm_). */
+function redirectFor(url) {
+  const [rawPath, query = ''] = url.split('?')
+  const hit = resolveRedirect(redirects, rawPath)
+  let to = hit ? hit.to : null
+  // /contactos/ (barra no fim) → /contactos, quando a página existe
+  if (!to) { const p = normalizePath(rawPath); if (p !== rawPath && pageExists(p)) to = p }
+  if (!to) return null
+  if (query && !to.includes('?') && !/^https?:/i.test(to)) to += '?' + query
+  if (to.startsWith('/')) { try { to = encodeURI(decodeURI(to)) } catch {} }
+  return { to, code: hit ? hit.code : 301 }
+}
 
 async function getJson(path) {
   const r = await fetch(CMS + path)
@@ -150,6 +180,8 @@ async function build(reason) {
     out += await run(['build-categories.mjs', '--cms', CMS, '--media-base', '/', '--out', TMP, '--clean-urls', ...IDX])
     // sitemap.xml e robots.txt a partir das páginas acabadas de gerar (endereço de SITE_URL)
     out += await run(['build-seo-files.mjs', '--out', TMP, ...IDX])
+    // tabela de redirecionamentos: CMS + redirects.json + produtos pelo ID antigo
+    out += await run(['build-redirects.mjs', '--cms', CMS, '--out', TMP])
     // verificação SEO: se falhar, nada é publicado e o site anterior continua no ar
     out += await run(['check-seo.mjs', TMP])
     cpSync(join(REPO, 'assets'), join(TMP, 'assets'), { recursive: true })
@@ -157,6 +189,7 @@ async function build(reason) {
     mkdirSync(OUT, { recursive: true })
     for (const f of readdirSync(OUT)) rmSync(join(OUT, f), { recursive: true, force: true })
     cpSync(TMP, OUT, { recursive: true })
+    loadRedirects()
     state = { ...state, status: 'ok', lastBuild: new Date().toISOString(), log: out }
     log('site gerado.')
   } catch (err) {
@@ -216,6 +249,9 @@ createServer(async (req, res) => {
     res.end(`Estado: ${state.status}\nÚltima geração: ${state.lastBuild ?? '—'}\nPágina "Em breve": ${maintenanceOn ? 'LIGADA' : 'desligada'}\nCMS: ${CMS}\n\n${state.log}`)
     return
   }
+  // endereço sem página: redirecionamento ou 404
+  const r = redirectFor(req.url)
+  if (r) { res.writeHead(r.code, { location: r.to, 'cache-control': 'no-store' }).end(); return }
   res.writeHead(404).end()
 }).listen(8081, () => log(`à escuta em :8081, CMS em ${CMS}, verifica de ${CHECK_EVERY / 1000}s em ${CHECK_EVERY / 1000}s`))
 

@@ -15,6 +15,9 @@
  *   - <html lang> diferente de "pt-PT"
  *   - página indexável com canonical fora de https://www.certoma.pt (variável SITE_URL esquecida)
  *
+ * Redirecionamentos (_redirects.json, build-redirects.mjs): ERRO se um destino for também origem de outro
+ * redirecionamento (cadeia ou ciclo); AVISO se o destino não tiver página gerada.
+ *
  * Ficheiros (ERRO): falta 404.html, sitemap.xml ou robots.txt; a 404 sem noindex; sitemap vazio ou com endereços
  * fora de SITE_URL; páginas indexáveis com um robots.txt que bloqueia o site todo.
  *
@@ -25,6 +28,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { PRODUCTION_URL, SITE_URL } from './seo.mjs'
+import { normalizePath } from './redirects.mjs'
 
 const HERE = fileURLToPath(new URL('.', import.meta.url))
 const DIR = resolve(process.argv[2] || HERE)
@@ -116,6 +120,23 @@ const robotsTxt = read('robots.txt')
 if (robotsTxt === null) errors.push('falta robots.txt (build-seo-files.mjs)')
 else if ([...robotsValues].some((r) => !/noindex/i.test(r)) && /^Disallow:\s*\/\s*$/m.test(robotsTxt))
   errors.push('há páginas indexáveis mas o robots.txt bloqueia o site todo (falta --indexable no build-seo-files.mjs?)')
+
+// ---- redirecionamentos
+const redirectsRaw = read('_redirects.json')
+if (redirectsRaw !== null) {
+  const t = JSON.parse(redirectsRaw)
+  const isPage = (path) => path === '/' || [join(DIR, path + '.html'), join(DIR, path, 'index.html')].some((f) => { try { return statSync(f).isFile() } catch { return false } })
+  const missing = []
+  const check = (from, to) => {
+    if (/^https?:/i.test(to)) return
+    const p = normalizePath(to)
+    if (t.exact[p]) errors.push(`redirecionamento em cadeia: ${from} → ${p} → ${t.exact[p].to} (aponta diretamente para o destino final)`)
+    else if (!isPage(p)) missing.push(`${from} → ${p}`)
+  }
+  for (const [from, r] of Object.entries(t.exact)) check(from, r.to)
+  for (const [id, slug] of Object.entries(t.products)) check(`/produtos/${id}/…`, `/produtos/${slug}`)
+  if (missing.length) warnings.push(`${missing.length} redirecionamento(s) para páginas que ainda não existem, ex.: ${missing.slice(0, 3).join('; ')}`)
+}
 
 if (robotsValues.size > 1) warnings.push(`as páginas não têm todas o mesmo meta robots: ${[...robotsValues].join(' | ')}`)
 
