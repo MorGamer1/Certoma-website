@@ -75,6 +75,12 @@ async function loadCatalog() {
       subs: subs.map((sub) => ({
         name: sub.name, slug: sub.slug, seo: sub.seo || {}, intro: sub.intro || '', tags: tags(sub.searchTags),
         pageTitle: sub.pageTitle || '', banner: media((sub.banner || [])[0]),
+        // produto principal (CMS): a imagem dele representa a subcategoria noutras páginas
+        mainCover: (() => {
+          const id = refId((sub.mainProduct || [])[0])
+          const p = id != null && prods.find((x) => x.id === id)
+          return p ? media(p.cover, p.legacyCoverUrl) : ''
+        })(),
         products: prods.filter((p) => (p.categories || []).some((x) => refId(x) === sub.id)).map((p) => ({
           name: p.name, slug: p.slug, legacyId: p.legacyId, shortText: p.shortText || '', cover: media(p.cover, p.legacyCoverUrl),
           filter: p.filterLabel || '', group: p.groupLabel || '', brand: p.brand && typeof p.brand === 'object' ? p.brand.name : '',
@@ -173,6 +179,16 @@ function productCard(from, p) {
     `<div class="c-gray bold text-uppercase ls4">${e(p.name)}</div>${p.shortText ? `<div class="c-gray">${e(p.shortText)}</div>` : ''}</div></div></a>${sp('30')}</div>`
 }
 
+/** Cartões de subcategorias (imagem 16:9 do produto principal + nome), para "Mais em …" e a navegação dos setores. */
+function categoryTiles(from, sectorSlug, subs, label) {
+  return `<nav aria-label="${e(label)}" class="categoryTiles">${subs.map((x) => {
+    const img = x.mainCover || x.products[0]?.cover || ''
+    return `<a class="categoryTile" href="${linkTo(from, `categorias/${sectorSlug}/${x.slug}`)}">` +
+      `<div class="categoryTileImg">${img ? `<img src="${e(img)}" alt="" loading="lazy" decoding="async">` : ''}</div>` +
+      `<div class="categoryTileName">${e(x.name)}</div></a>`
+  }).join('')}</nav>`
+}
+
 const grid = (from, products) => `<div class="row categoryGrid">${products.map((p) => productCard(from, p)).join('')}</div>`
 
 function filterBar(products) {
@@ -190,9 +206,7 @@ const cta = (from) => `${sp('90 md-spacer60')}<div class="text-center"><p class=
 function sectorPage(s) {
   const path = `categorias/${s.slug}`
   const trail = [['Início', ''], [s.name, path]]
-  const nav = s.subs.length > 1
-    ? `${sp('60 md-spacer30')}<nav aria-label="Subcategorias de ${e(s.name)}" class="subcategoryNav">${s.subs.map((sub) =>
-      `<a class="productNavItem text-uppercase" href="${linkTo(path, `${path}/${sub.slug}`)}">${e(sub.name)}</a>`).join('')}</nav>` : ''
+  const nav = s.subs.length > 1 ? `${sp('30')}${categoryTiles(path, s.slug, s.subs, `Subcategorias de ${s.name}`)}` : ''
   const sections = s.subs.map((sub) => {
     const href = linkTo(path, `${path}/${sub.slug}`)
     return `${sp('90 md-spacer60')}<div class="sectionHead"><h2 class="sectionTitle t50 poppins light text-uppercase"><a href="${href}">${e(sub.name)}</a></h2>` +
@@ -215,8 +229,7 @@ function subPage(s, sub) {
   const siblings = s.subs.filter((x) => x !== sub)
   const more = siblings.length
     ? `${sp('90 md-spacer60')}<div class="sectionHead"><h2 class="sectionTitle t25 poppins light text-uppercase">Mais em ${e(s.name)}</h2></div>${sp('30')}` +
-      `<nav aria-label="Outras subcategorias de ${e(s.name)}" class="subcategoryNav">${siblings.map((x) =>
-        `<a class="productNavItem text-uppercase" href="${linkTo(path, `categorias/${s.slug}/${x.slug}`)}">${e(x.name)}</a>`).join('')}</nav>` : ''
+      categoryTiles(path, s.slug, siblings, `Outras subcategorias de ${s.name}`) : ''
   const image = sub.banner || s.banner || s.image || sub.products[0]?.cover
   return { path, trail, seo: sub.seo, name: sub.name, description: sub.seo.description, image,
     hero: hero(path, { trail, image, eyebrow: s.name, title: sub.pageTitle || sub.name, intro: sub.intro }),

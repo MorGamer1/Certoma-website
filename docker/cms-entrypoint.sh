@@ -21,7 +21,11 @@ fi
 
 # 2. A base de dados acompanha os campos (como no "npm run dev"). Sem perguntas: se houver perda de dados, não aplica.
 echo "[certoma-cms] A sincronizar a estrutura da base de dados…"
-NODE_ENV=development npx payload run scripts/sync-schema.ts < /dev/null || echo "[certoma-cms] AVISO: a sincronização falhou ou foi recusada (ver acima). A continuar."
+# Depois de o Drizzle reconstruir uma tabela (ex.: novo campo de relação), a sincronização seguinte falha uma vez com
+# "index … already exists" sem mexer nos dados; à segunda corre bem. Por isso tenta duas vezes.
+NODE_ENV=development npx payload run scripts/sync-schema.ts < /dev/null \
+  || { echo "[certoma-cms] A sincronização falhou; nova tentativa…"; NODE_ENV=development npx payload run scripts/sync-schema.ts < /dev/null; } \
+  || echo "[certoma-cms] AVISO: a sincronização falhou ou foi recusada (ver acima). A continuar."
 
 # 3. Primeira vez: carrega o conteúdo de exemplo e cria o administrador (ADMIN_EMAIL / ADMIN_PASSWORD).
 if [ ! -f data/.seeded ]; then

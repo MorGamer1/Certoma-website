@@ -57,6 +57,17 @@ export const Categories: CollectionConfig = {
           maxRows: 1,
           admin: { description: 'Imagem larga (ideal 1920 × 500 px) por trás do título. Se ficar vazia, usa a do setor.' },
         },
+        {
+          // hasMany (máx. 1) pelo mesmo motivo da imagem: fica na tabela categories_rels
+          name: 'mainProduct',
+          label: 'Produto principal',
+          type: 'relationship',
+          relationTo: 'products',
+          hasMany: true,
+          maxRows: 1,
+          filterOptions: ({ id }) => (id ? { categories: { contains: id } } : true),
+          admin: { condition: (data) => Boolean(data?.parent), description: 'A imagem deste produto representa a categoria noutras páginas (ex.: "Mais em …" no fundo das páginas de categoria). Se ficar vazio, usa o primeiro produto da categoria.' },
+        },
       ],
     },
     {

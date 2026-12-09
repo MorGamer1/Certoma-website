@@ -457,6 +457,10 @@ export interface Category {
    */
   banner?: (number | Media)[] | null;
   /**
+   * A imagem deste produto representa a categoria noutras páginas (ex.: "Mais em …" no fundo das páginas de categoria). Se ficar vazio, usa o primeiro produto da categoria.
+   */
+  mainProduct?: (number | Product)[] | null;
+  /**
    * Separadas por vírgulas. Sinónimos que levam a esta categoria e aos seus produtos na pesquisa do site (ex.: varredora, varrer, urbano).
    */
   searchTags?: string | null;
@@ -1112,6 +1116,7 @@ export interface CategoriesSelect<T extends boolean = true> {
   pageTitle?: T;
   intro?: T;
   banner?: T;
+  mainProduct?: T;
   searchTags?: T;
   seo?:
     | T

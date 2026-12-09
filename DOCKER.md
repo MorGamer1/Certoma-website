@@ -115,6 +115,9 @@ Para ver só a página sem a ligar: `/manutencao.html`. No PC: `node build-maint
   o título (H1) e a introdução. Edita-se em **Categorias › (categoria) › Topo da página da categoria**:
   "Título da página (H1)" (vazio = usa o Nome; não muda o endereço), "Introdução da página" e "Imagem do topo"
   (ideal 1920 × 500 px; vazia = usa a imagem do setor).
+- **Produto principal** (no mesmo sítio, só nas subcategorias): a imagem desse produto representa a subcategoria
+  noutras páginas: os cartões "Mais em …" no fundo das subcategorias e os cartões no topo de cada setor.
+  Vazio = usa o primeiro produto da subcategoria.
 - Campos removidos do CMS: as tabelas deles são apagadas no arranque por `cms/scripts/sync-schema.ts`
   (lista `OBSOLETE_TABLES`). Sem isso, a sincronização fica parada à espera de confirmação e não aplica mais nada.
 - A pesquisa do cabeçalho (lupa) procura em categorias e produtos: nome, marca, setor, subcategoria, grupo, filtro e as
