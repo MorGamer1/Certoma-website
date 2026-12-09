@@ -148,6 +148,8 @@ async function build(reason) {
     out += await run(['build-maintenance.mjs', '--cms', CMS, '--media-base', '/', '--out', TMP])
     // páginas de categoria, índice da pesquisa e páginas provisórias de produto (endereços limpos: /categorias/x)
     out += await run(['build-categories.mjs', '--cms', CMS, '--media-base', '/', '--out', TMP, '--clean-urls', ...IDX])
+    // sitemap.xml e robots.txt a partir das páginas acabadas de gerar (endereço de SITE_URL)
+    out += await run(['build-seo-files.mjs', '--out', TMP, ...IDX])
     // verificação SEO: se falhar, nada é publicado e o site anterior continua no ar
     out += await run(['check-seo.mjs', TMP])
     cpSync(join(REPO, 'assets'), join(TMP, 'assets'), { recursive: true })

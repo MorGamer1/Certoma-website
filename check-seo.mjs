@@ -15,7 +15,11 @@
  *   - <html lang> diferente de "pt-PT"
  *   - página indexável com canonical fora de https://www.certoma.pt (variável SITE_URL esquecida)
  *
- * Ignora as páginas provisórias de produto (marca certoma:product-stub) e a página "Em breve" (manutencao.html).
+ * Ficheiros (ERRO): falta 404.html, sitemap.xml ou robots.txt; a 404 sem noindex; sitemap vazio ou com endereços
+ * fora de SITE_URL; páginas indexáveis com um robots.txt que bloqueia o site todo.
+ *
+ * Ignora as páginas provisórias de produto (marca certoma:product-stub), a página "Em breve" (manutencao.html)
+ * e a 404 (só confirma que existe e tem noindex).
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'
@@ -53,7 +57,7 @@ let checked = 0
 for (const file of htmlFiles(DIR).sort()) {
   const html = readFileSync(file, 'utf8')
   const page = relative(DIR, file)
-  if (html.includes('<!-- certoma:product-stub -->') || page === 'manutencao.html') continue
+  if (html.includes('<!-- certoma:product-stub -->') || page === 'manutencao.html' || page === '404.html') continue
   checked++
 
   const lang = (html.match(/<html[^>]*\blang="([^"]*)"/i) || [])[1]
@@ -93,6 +97,25 @@ for (const file of htmlFiles(DIR).sort()) {
   if (canon && !/noindex/i.test(robots) && !canon.startsWith(PRODUCTION_URL + '/'))
     errors.push(`${page}: página indexável com canonical fora de ${PRODUCTION_URL} (${canon}): tira a variável SITE_URL do stack`)
 }
+
+// ---- 404, sitemap.xml e robots.txt (build-pages.mjs e build-seo-files.mjs)
+const read = (f) => { try { return readFileSync(join(DIR, f), 'utf8') } catch { return null } }
+const page404 = read('404.html')
+if (page404 === null) errors.push('falta 404.html (build-pages.mjs)')
+else if (!/<meta[^>]+name="robots"[^>]+content="[^"]*noindex/i.test(page404)) errors.push('404.html sem noindex')
+const sitemap = read('sitemap.xml')
+if (sitemap === null) errors.push('falta sitemap.xml (build-seo-files.mjs)')
+else {
+  const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].replace(/&amp;/g, '&'))
+  if (!locs.length) errors.push('sitemap.xml sem endereços')
+  for (const u of locs) if (!u.startsWith(SITE)) errors.push(`sitemap.xml: endereço fora de ${SITE}: ${u}`)
+  const missing = locs.filter((u) => !seen.canonical.has(u))
+  if (missing.length) errors.push(`sitemap.xml: ${missing.length} endereço(s) sem página gerada, ex.: ${missing[0]}`)
+}
+const robotsTxt = read('robots.txt')
+if (robotsTxt === null) errors.push('falta robots.txt (build-seo-files.mjs)')
+else if ([...robotsValues].some((r) => !/noindex/i.test(r)) && /^Disallow:\s*\/\s*$/m.test(robotsTxt))
+  errors.push('há páginas indexáveis mas o robots.txt bloqueia o site todo (falta --indexable no build-seo-files.mjs?)')
 
 if (robotsValues.size > 1) warnings.push(`as páginas não têm todas o mesmo meta robots: ${[...robotsValues].join(' | ')}`)
 

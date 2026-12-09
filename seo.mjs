@@ -112,8 +112,9 @@ export function resolveSeo({ slug, name, seo } = {}) {
  * @param {string} [o.type]       og:type ("website"; "product" nas páginas de produto)
  * @param {boolean} [o.indexable] true só no lançamento
  * @param {object[]} [o.jsonLd]   objetos schema.org (cada um num <script type="application/ld+json">)
+ * @param {boolean} [o.canonical] false só em páginas sem endereço próprio (404): sem canonical nem og:url
  */
-export function seoHead({ title, description = '', path = '', image = '', type = 'website', indexable = false, jsonLd = [] }) {
+export function seoHead({ title, description = '', path = '', image = '', type = 'website', indexable = false, jsonLd = [], canonical = true }) {
   const url = canonicalUrl(path)
   const img = absoluteImage(image)
   const lines = [
@@ -122,13 +123,13 @@ export function seoHead({ title, description = '', path = '', image = '', type =
     `<title>${e(title)}</title>`,
     description ? `<meta name="description" content="${e(description)}">` : '',
     `<meta name="robots" content="${indexable ? 'index,follow' : 'noindex,nofollow'}">`,
-    `<link rel="canonical" href="${url}">`,
+    canonical ? `<link rel="canonical" href="${url}">` : '',
     `<meta property="og:type" content="${e(type)}">`,
     '<meta property="og:locale" content="pt_PT">',
     `<meta property="og:site_name" content="${SITE_NAME}">`,
     `<meta property="og:title" content="${e(title)}">`,
     description ? `<meta property="og:description" content="${e(description)}">` : '',
-    `<meta property="og:url" content="${url}">`,
+    canonical ? `<meta property="og:url" content="${url}">` : '',
     img ? `<meta property="og:image" content="${e(img)}">` : '',
     '<meta name="twitter:card" content="summary_large_image">',
     `<meta name="twitter:title" content="${e(title)}">`,
