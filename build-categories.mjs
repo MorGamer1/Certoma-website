@@ -6,7 +6,8 @@
  *   /categorias/{setor}/{subcategoria}  29 páginas (H1 = subcategoria; grupos como H2; filtros na página)
  *   search-index.js                     índice da pesquisa do cabeçalho (categorias + produtos + palavras-chave)
  *   search-content.js                   texto das páginas de produto, para a pesquisa com Enter
- *   /produtos/{slug}                    PROVISÓRIO até haver páginas de produto (Tarefa 2): reencaminha para o site atual
+ *   /produtos/{slug}                    página de produto (product-page.mjs, conteúdo em data/product-pages.json);
+ *                                       só um produto sem esse conteúdo leva a página provisória que reencaminha para o site atual
  *
  * Uso:  node build-categories.mjs [--out pasta] [--cms http://127.0.0.1:3000 [--locale pt]] [--media-base URL]
  *                                 [--clean-urls] [--indexable]
@@ -23,6 +24,7 @@ import { parseArgs } from 'node:util'
 import { ASSET_V, BASE, SPRITE, cmsCatalogDocs, cmsGet, createLayout, e, loadCmsCatalog, loadFixedData, pageLinks, refId } from './layout.mjs'
 import { loadAllPages } from './page-blocks.mjs'
 import { canonicalUrl, resolveSeo, seoHead } from './seo.mjs'
+import { plain, productPageData, renderProduct } from './product-page.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const { values: ARGS } = parseArgs({
@@ -55,6 +57,7 @@ async function loadCatalog() {
         products: c.products.filter((p) => p.subcategory === sub.legacyId).map((p) => ({
           name: p.name, slug: p.slug, legacyId: p.legacyId, shortText: p.shortText, cover: p.cover ? c.filesBase + p.cover : '',
           filter: p.filterLabel, group: p.group, brand: p.brand, tags: p.searchTags, electric: p.electric, content: p.content || '',
+          seo: { title: p.seoTitle || '', description: p.seoDescription || '' },
         })),
       })),
     }))
@@ -82,7 +85,7 @@ async function loadCatalog() {
         products: prods.filter((p) => (p.categories || []).some((x) => refId(x) === sub.id)).map((p) => ({
           name: p.name, slug: p.slug, legacyId: p.legacyId, shortText: p.shortText || '', cover: media(p.cover, p.legacyCoverUrl),
           filter: p.filterLabel || '', group: p.groupLabel || '', brand: p.brand && typeof p.brand === 'object' ? p.brand.name : '',
-          tags: tags(p.searchTags), electric: p.electric, content: richTextToPlain(p.description),
+          tags: tags(p.searchTags), electric: p.electric, content: richTextToPlain(p.description), seo: p.seo || {},
         })),
       })),
     }
@@ -293,12 +296,45 @@ for (const s of catalog) {
   }
 }
 
-// páginas provisórias de produto (não substituem uma página de produto verdadeira, se já existir)
-let stubs = 0
-for (const s of catalog) for (const sub of s.subs) for (const p of sub.products) {
-  const file = join(OUT, 'produtos', p.slug + '.html')
-  if (existsSync(file) && !readFileSync(file, 'utf8').includes(STUB_MARK)) continue
-  write('produtos/' + p.slug, productStub(p, s, sub)); stubs++
+// páginas de produto: a primeira subcategoria onde o produto aparece é a principal (caminho e "Mais em")
+const firstOf = new Map()
+for (const s of catalog) for (const sub of s.subs) for (const p of sub.products) if (!firstOf.has(p.slug)) firstOf.set(p.slug, { p, s, sub })
+const byLegacy = new Map([...firstOf.values()].filter((x) => x.p.legacyId != null).map((x) => [String(x.p.legacyId), x.p]))
+
+function productShell(path, trail, r) {
+  const root = rootOf(path)
+  return `<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+${seoHead({ title: r.title, description: r.description, path, image: r.image, type: 'product', indexable: ARGS.indexable, jsonLd: [r.jsonLd, breadcrumbJsonLd(trail)] })}
+<link rel="stylesheet" href="${root}assets/css/home.css?v=${ASSET_V}">
+<link rel="stylesheet" href="${root}assets/css/grid.css?v=${ASSET_V}">
+<link rel="stylesheet" href="${root}assets/css/pages.css?v=${ASSET_V}">
+</head>
+<body data-page="produto">
+${SPRITE}
+${layout.header({ inner: false })}
+<main>
+${r.body}
+</main>
+${layout.footer()}
+${layout.chatWidget()}
+<loader aria-hidden="true"><div class="loader"></div></loader>
+<script src="${root}assets/js/home.js?v=${ASSET_V}"></script>
+<script src="${root}assets/js/pages.js?v=${ASSET_V}"></script>
+</body>
+</html>
+`
+}
+
+let products = 0, stubs = 0
+for (const { p, s, sub } of firstOf.values()) {
+  const path = 'produtos/' + p.slug
+  const d = productPageData(p.legacyId)
+  if (!d) { write(path, productStub(p, s, sub)); stubs++; continue }
+  const trail = [['Início', ''], [s.name, `categorias/${s.slug}`], [sub.name, `categorias/${s.slug}/${sub.slug}`], [p.name, path]]
+  const r = renderProduct({ p, d, sector: s, sub, link: (to) => linkTo(path, to), byLegacy: (id) => byLegacy.get(String(id)) || null })
+  write(path, rewriteLinks(productShell(path, trail, r), path)); products++
 }
 
 // índice da pesquisa: endereços relativos à raiz do site (o home.js junta a raiz certa)
@@ -322,9 +358,14 @@ const featured = searchSettings.featured.map((slug) => rootRel('produtos/' + slu
 const index = { contact: rootRel('contactos'), featured, items }
 // texto das páginas de produto (descrição no CMS), só para a pesquisa com Enter: ficheiro à parte, carregado quando é preciso
 const content = {}
-for (const s of catalog) for (const sub of s.subs) for (const p of sub.products) if (p.content) content[rootRel('produtos/' + p.slug)] = p.content.replace(/\s+/g, ' ')
+for (const s of catalog) for (const sub of s.subs) for (const p of sub.products) {
+  // texto do CMS (Descrição); sem ele, o texto da ficha (data/product-pages.json)
+  const d = productPageData(p.legacyId)
+  const t = p.content || (d ? plain(d.descHtml) : '')
+  if (t) content[rootRel('produtos/' + p.slug)] = t.replace(/\s+/g, ' ')
+}
 writeFileSync(join(OUT, 'search-content.js'), `/* Gerado por build-categories.mjs — não editar */\nwindow.CERTOMA_SEARCH_CONTENT=${JSON.stringify(content)};\n`, 'utf8')
 writeFileSync(join(OUT, 'search-index.js'), `/* Gerado por build-categories.mjs — não editar */\nwindow.CERTOMA_SEARCH=${JSON.stringify(index)};\n`, 'utf8')
 
-console.log(`${n} páginas de categoria, ${stubs} páginas provisórias de produto e search-index.js (${items.length} entradas, ${Object.keys(content).length} com texto do produto) em ${OUT}` +
+console.log(`${n} páginas de categoria, ${products} páginas de produto, ${stubs} provisórias e search-index.js (${items.length} entradas, ${Object.keys(content).length} com texto do produto) em ${OUT}` +
   `${CLEAN ? ' [endereços limpos]' : ''}${ARGS.indexable ? ' [indexável]' : ' [noindex]'}`)

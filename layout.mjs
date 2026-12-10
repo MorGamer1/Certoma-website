@@ -41,6 +41,9 @@ export const SPRITE =
     strokeIcon('file', VB, '<path d="M62 12H112L142 42V148H62ZM112 12V42H142"/>', 8),
     strokeIcon('search', VB, '<circle cx="84.5" cy="64.5" r="57"/><path d="M124.8 104.8 171.5 151.5"/>', 15),
     strokeIcon('sliders', '0 0 24 24', '<path d="M3 7h9M16 7h5M3 17h5M12 17h9"/><circle cx="14" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>', 1.3),
+    strokeIcon('play', '0 0 24 24', '<path d="M7.5 4.8v14.4L19 12Z"/>', 1.4),
+    strokeIcon('chevron-left', VB, '<path d="M125 25 70 80l55 55"/>', 10),
+    strokeIcon('chevron-right', VB, '<path d="M75 25l55 55-55 55"/>', 10),
     strokeIcon('phone', '0 0 24 24', '<path d="M5 3.5h4l1.6 4.2-2.3 1.5a11 11 0 0 0 6.5 6.5l1.5-2.3 4.2 1.6v4a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 3 5.7 2 2 0 0 1 5 3.5Z"/>', 1.3),
   ].join('') +
   '</defs></svg>'

@@ -297,9 +297,164 @@
     });
   }
 
+
+  /* ------------------------------------------------------------------
+   * Página de produto (product-page.mjs): contagem dos números, carrosséis (mesmos parâmetros do Slick no
+   * original), galeria em ecrã inteiro, interior/exterior e os painéis de telemóvel montados a partir da página.
+   * ------------------------------------------------------------------ */
+  function initProductPage() {
+    if (document.body.getAttribute('data-page') !== 'produto') return;
+    var C = window.CertomaCarousel;
+    var icon = function (n) { return '<i class="fa"><svg aria-hidden="true"><use href="#i-' + n + '"/></svg></i>'; };
+    function lockScroll(on) { document.body.classList.toggle('noScroll', !!on); }
+
+    // números das características: o HTML já traz o valor final (para o Google); aqui contam de 0 até lá ao aparecer
+    var nums = $$('.animateNum');
+    if (nums.length && 'IntersectionObserver' in window) {
+      nums.forEach(function (n) { n.setAttribute('data-counter-target', n.textContent.trim()); n.textContent = '0'; });
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          // à vista, ou já passou para cima (scroll rápido): conta
+          if (!en.isIntersecting && en.boundingClientRect.top > 0) return;
+          io.unobserve(en.target);
+          var el = en.target, to = parseFloat(el.getAttribute('data-counter-target')) || 0, t0 = performance.now();
+          (function step(t) {
+            var k = Math.min(1, (t - t0) / 2000);
+            el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3)));
+            if (k < 1) requestAnimationFrame(step);
+          })(t0);
+        });
+      }, { threshold: 0.3 });
+      nums.forEach(function (n) { io.observe(n); });
+    }
+
+    // setas com contador e estado "desativado" (como os arrows do Slick)
+    function wire(slider, left, right, count) {
+      var l = $(left), r = $(right), c = $(count);
+      if (l) l.addEventListener('click', function () { slider.prev(); });
+      if (r) r.addEventListener('click', function () { slider.next(); });
+      return function (s) {
+        if (c) c.textContent = (((s.cur % s.N) + s.N) % s.N) + 1;
+        if (!s.o.infinite) {
+          if (l) l.classList.toggle('slick-disabled', s.cur <= 0);
+          if (r) r.classList.toggle('slick-disabled', s.cur >= s.max);
+        }
+      };
+    }
+    function make(el, opts, left, right, count) {
+      var hook = null;
+      opts.onChange = function (s) { if (opts._current) opts._current(s); if (hook) hook(s); };
+      var slider = new C(el, opts);
+      hook = wire(slider, left, right, count);
+      hook(slider);
+      return slider;
+    }
+
+    // imagens do produto: centrado, 24% de margem de cada lado, a imagem do meio em destaque
+    var sp = $('.slideProduct');
+    if (sp && C) make(sp, {
+      show: 1, center: true, centerPadding: '24%', infinite: true, autoplay: true, autoplaySpeed: 2000, speed: 300, pauseOnHover: false,
+      responsive: [{ breakpoint: 500, settings: { show: 1, centerPadding: 0, arrows: true } }, { breakpoint: 768, settings: { show: 2, centerPadding: 0, arrows: true } }],
+      _current: function (s) {
+        var kids = s.track.children, at = s.cur + (s.before || 0);
+        for (var i = 0; i < kids.length; i++) kids[i].classList.toggle('slick-current', i === at);
+      }
+    }, '.leftProduct', '.rightProduct', '.productCount');
+
+    // relacionados: 4 / 2 / 1 por ecrã, sem loop
+    var rel = $('.slideRelated');
+    if (rel && C) make(rel, {
+      show: 4, infinite: false, speed: 300, responsive: [{ breakpoint: 500, settings: { show: 1 } }, { breakpoint: 800, settings: { show: 2 } }]
+    }, '.arrowsRelated .arrowLeft', '.arrowsRelated .arrowRight', '.relatedCount');
+
+    // galeria no telemóvel: uma imagem, autoplay, sem loop
+    var gp = $('.slideGalProduct');
+    if (gp && C) make(gp, { show: 1, infinite: false, autoplay: true, autoplaySpeed: 2000, speed: 300, pauseOnHover: false }, '.leftGalProd', '.rightGalProd', '.galProdCount');
+
+    // galeria em ecrã inteiro: montada a partir das imagens da página (não repete o HTML)
+    var modal = $('.modalGallery'), big = null;
+    if (modal && C) {
+      var srcs = $$('.slideGalProduct img').map(function (i) { return { src: i.getAttribute('src'), alt: ($('#galeria [data-gallery="' + $$('.slideGalProduct img').indexOf(i) + '"] img') || {}).alt || '' }; });
+      modal.innerHTML = '<div class="closeBtn" data-action="close-gallery" role="button" aria-label="Fechar">' + icon('times') + '</div>' +
+        '<div class="galleryContent"><div class="slideGallery">' + srcs.map(function (x) { return '<div><img src="' + x.src + '" alt="' + (x.alt || '').replace(/"/g, '&quot;') + '" loading="lazy"></div>'; }).join('') + '</div>' +
+        '<div class="galleryLeft" role="button" aria-label="Anterior">' + icon('chevron-left') + '</div><div class="galleryRight" role="button" aria-label="Seguinte">' + icon('chevron-right') + '</div>' +
+        '<div class="gallerySlidePosition"><span class="posCurrent">1</span>/' + srcs.length + '</div></div>';
+    }
+    function openGallery(i) {
+      if (!modal) return;
+      modal.classList.add('active'); lockScroll(true);
+      if (!big) big = make($('.slideGallery', modal), { show: 1, infinite: false, speed: 300 }, '.galleryLeft', '.galleryRight', '.posCurrent');
+      else big.layout();
+      big.go(i, false);
+    }
+    function closeGallery() { if (modal) modal.classList.remove('active'); lockScroll(false); }
+
+    // interior e exterior no telemóvel: painel com os mesmos títulos e textos dos pontos
+    function mobilePanel(sel, items, closeAction) {
+      var panel = $(sel); if (!panel) return;
+      panel.innerHTML = '<div class="closeBlueBtn" data-action="' + closeAction + '" role="button" aria-label="Fechar">' + icon('times') + '</div>' +
+        items.map(function (it, i) {
+          return '<div class="mobileItem"><div class="numberIconMobile">' + ('0' + (i + 1)).slice(-2) + '</div>' +
+            '<div class="t25 poppins light text-center text-uppercase my-2">' + it.title + '</div><div class="t18 customList">' + it.html + '</div></div>';
+        }).join('');
+    }
+    mobilePanel('.mobileInterior', $$('#interior .pointsInterior .contentItem').map(function (c) {
+      return { title: ($('h3', c) || {}).innerHTML || '', html: ($('.t18', c) || {}).innerHTML || '' };
+    }), 'close-mobile-interior');
+    mobilePanel('.mobileExterior', $$('#exterior .exteriorArea').map(function (a) {
+      var h = $('h3', a), t = h ? h.cloneNode(true) : null; if (t) { var dot = $('.blueDot', t); if (dot) dot.remove(); }
+      return { title: t ? t.innerHTML : '', html: ($('.t18', a) || {}).innerHTML || '' };
+    }), 'close-mobile-exterior');
+
+    // exterior no computador: um ponto abre o seu painel à esquerda da imagem
+    function closeExterior() {
+      $$('.pointsExterior').forEach(function (p) { p.classList.remove('active'); });
+      $$('.exteriorArea').forEach(function (a) { a.style.display = 'none'; });
+      lockScroll(false);
+    }
+    function openExterior(pt) {
+      var was = pt.classList.contains('active');
+      closeExterior();
+      if (was) return;
+      pt.classList.add('active');
+      var area = document.getElementById('exterior-' + pt.getAttribute('data-id'));
+      if (area) area.style.display = 'flex';
+      var mark = document.getElementById('positionScrollExterior');
+      if (mark) window.scrollTo(0, mark.getBoundingClientRect().top + window.pageYOffset - 72);
+      lockScroll(true);
+    }
+
+    document.addEventListener('click', function (ev) {
+      var g = ev.target.closest('[data-gallery]');
+      if (g && !ev.target.closest('.modalGallery')) {
+        if (g.closest('.slideGalProduct') && g.closest('.slick-list.dragging')) return;
+        ev.preventDefault(); openGallery(parseInt(g.getAttribute('data-gallery'), 10) || 0); return;
+      }
+      var a = ev.target.closest('[data-action]'); if (!a) return;
+      var act = a.getAttribute('data-action');
+      if (act === 'close-gallery') closeGallery();
+      else if (act === 'open-exterior') openExterior(a);
+      else if (act === 'close-exterior') closeExterior();
+      else if (act === 'open-mobile-interior' || act === 'open-mobile-exterior') {
+        ev.preventDefault();
+        var pn = $(act === 'open-mobile-interior' ? '.mobileInterior' : '.mobileExterior');
+        if (pn) { pn.classList.add('active'); lockScroll(true); }
+      } else if (act === 'close-mobile-interior' || act === 'close-mobile-exterior') {
+        var pc = $(act === 'close-mobile-interior' ? '.mobileInterior' : '.mobileExterior');
+        if (pc) pc.classList.remove('active'); lockScroll(false);
+      } else return;
+    });
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key !== 'Escape') return;
+      closeGallery(); closeExterior();
+      $$('.mobileInterior.active,.mobileExterior.active').forEach(function (p) { p.classList.remove('active'); }); lockScroll(false);
+    });
+  }
+
   initForms();
   initCategoryFilter();
   initProductPickers();
   initCarousels();
   initProductNav();
+  initProductPage();
 })();

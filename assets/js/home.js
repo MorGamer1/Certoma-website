@@ -410,12 +410,16 @@
   Carousel.prototype.layout = function () {
     var o = this.o, st = this.settings(), self = this;
     this.show = st.show;
+    // modo centrado e margem lateral podem mudar por largura (responsive), e a margem pode ser "24%" da largura
+    this.center = st.center != null ? st.center : !!o.center;
+    var cp = st.centerPadding != null ? st.centerPadding : (o.centerPadding || 0);
+    this.cpad = typeof cp === 'string' && /%$/.test(cp) ? Math.round(this.el.clientWidth * parseFloat(cp) / 100) : parseFloat(cp) || 0;
     this.arrows = !!st.arrows;
     $$('.slick-cloned', this.track).forEach(function (c) { c.remove(); });
     this.clones = 0; this.before = 0; this.after = 0;
     if (o.infinite && this.N > Math.ceil(this.show)) {
       // Mesma contagem de clones que o Slick: antes = ceil(show [+1 se centrado]); depois = todos os slides
-      this.before = Math.min(this.N, Math.ceil(this.show + (o.center ? 1 : 0)));
+      this.before = Math.min(this.N, Math.ceil(this.show + (this.center ? 1 : 0)));
       this.after = this.N;
       this.clones = this.before;
       var mark = function (c) { c.classList.add('slick-cloned'); c.setAttribute('aria-hidden', 'true'); return c; };
@@ -426,7 +430,7 @@
         this.track.appendChild(mark(this.src[j % this.N].cloneNode(true)));
       }
     }
-    this.list.style.padding = o.center ? '0 ' + o.centerPadding + 'px' : '';
+    this.list.style.padding = this.center && this.cpad ? '0 ' + this.cpad + 'px' : '';
     var cs = getComputedStyle(this.list);
     var listW = this.list.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
     this.W = Math.ceil(listW / this.show);
@@ -443,7 +447,7 @@
     var o = this.o;
     if (o.infinite && this.clones) {
       // Deslocamento do Slick (infinito + centrado): -W*show + W*floor(show/2) - W
-      var off = -this.W * this.show + (o.center ? this.W * Math.floor(this.show / 2) - this.W : 0);
+      var off = -this.W * this.show + (this.center ? this.W * Math.floor(this.show / 2) - this.W : 0);
       return Math.ceil(-this.W * i + off);
     }
     // Finito: o último slide encosta ao fim da lista (como o Slick com `show` fracionário, ex. 2,3)
