@@ -329,10 +329,16 @@ ${layout.chatWidget()}
 }
 
 let products = 0, stubs = 0
+const named = new Set()
 for (const { p, s, sub } of firstOf.values()) {
   const path = 'produtos/' + p.slug
   const d = productPageData(p.legacyId)
-  if (!d) { write(path, productStub(p, s, sub)); stubs++; continue }
+  // Produto repetido no CMS (o mesmo nome noutra subcategoria, ex. Macro M40 / macro-m40-2): fica com a página
+  // provisória, como antes do passo 4. Uma segunda página igual repetia título e descrição e a verificação SEO
+  // bloqueava a publicação do site inteiro.
+  const dup = named.has(p.name.trim().toLowerCase())
+  named.add(p.name.trim().toLowerCase())
+  if (!d || dup) { write(path, productStub(p, s, sub)); stubs++; continue }
   const trail = [['Início', ''], [s.name, `categorias/${s.slug}`], [sub.name, `categorias/${s.slug}/${sub.slug}`], [p.name, path]]
   const r = renderProduct({ p, d, sector: s, sub, link: (to) => linkTo(path, to), byLegacy: (id) => byLegacy.get(String(id)) || null })
   write(path, rewriteLinks(productShell(path, trail, r), path)); products++
