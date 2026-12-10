@@ -435,3 +435,8 @@ loader.active{opacity:1;pointer-events:unset}
   .searchViewHead{margin-top:20px}.searchCount{font-size:16px}.searchRow{grid-template-columns:1fr;padding:30px 20px 10px}
   .searchRow+.searchRow::before{left:20px;right:20px}
 }
+
+/* SEO (passo 7): títulos H1/H2 com o aspeto dos <div> do original (ver headings.mjs) */
+h1:where(.hx),h2:where(.hx),h3:where(.hx){margin:0;font-weight:inherit;line-height:inherit}
+/* texto só para o Google e leitores de ecrã (ex.: H1 da página inicial) */
+.visually-hidden{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}

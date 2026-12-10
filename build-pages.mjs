@@ -23,6 +23,7 @@ import { parseArgs } from 'node:util'
 import { ASSET_V, SPRITE, createLayout, loadCmsCatalog, loadFixedData, localLinks, pageLinks } from './layout.mjs'
 import { loadAllPages } from './page-blocks.mjs'
 import { resolveSeo, seoHead } from './seo.mjs'
+import { semanticHeadings } from './headings.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const { values: ARGS } = parseArgs({ options: { only: { type: 'string' }, out: { type: 'string', default: HERE }, cms: { type: 'string' }, locale: { type: 'string', default: 'pt' }, 'media-base': { type: 'string' }, 'clean-urls': { type: 'boolean', default: false }, indexable: { type: 'boolean', default: false } } })
@@ -59,7 +60,9 @@ ${STYLES}
 <body data-page="${p.slug}">
 ${SPRITE}
 ${p.hero ? '' : '<div class="fakeHeaderSpace"></div>\n'}${layout.header({ inner: !p.hero })}
-${p.body({ layout })}
+<main>
+${semanticHeadings(p.body({ layout }))}
+</main>
 ${layout.footer()}
 ${layout.chatWidget()}
 <loader aria-hidden="true"><div class="loader"></div></loader>

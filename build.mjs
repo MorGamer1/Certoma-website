@@ -22,6 +22,7 @@ import { renderBlockHtml, scopedCss, scopedJs } from './cms/src/lib/render-block
 import { ASSET_V, BASE, SPRITE, ico, e, createLayout, loadFixedData, loadCmsCatalog, cmsGet, refId, localLinks, pageLinks } from './layout.mjs'
 import { loadAllPages } from './page-blocks.mjs'
 import { resolveSeo, seoHead } from './seo.mjs'
+import { semanticHeadings } from './headings.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 
@@ -108,7 +109,7 @@ async function loadCms(cms, locale, mediaBase) {
       blocks.push({ type: t })
     }
   }
-  return { sectors, blocks, seo: pages[0].seo || {} }
+  return { sectors, blocks, seo: { ...(pages[0].seo || {}), h1: pages[0].h1 || '' } }
 }
 
 // ---------------------------------------------------------------- argumentos e dados
@@ -132,7 +133,7 @@ function link(u) {
   return u.startsWith('/') ? BASE + u : u || '#'
 }
 
-/** Banner com vídeo. O primeiro da página é o <h1>; "emphasis" vai numa linha própria, a negrito. */
+/** Banner com vídeo (título em <h2>: o H1 da página é o título principal, ver HOME_H1); "emphasis" vai numa linha própria, a negrito. */
 function banner(b, first) {
   const lines = (b.heading || '').split(/\r\n|\r|\n/).map((l) => l.trim()).filter(Boolean).map(e)
   let hHtml = lines.join('<br> ')
@@ -141,7 +142,7 @@ function banner(b, first) {
     hHtml += ' <br><strong style="font-weight:900">' + e(b.emphasis) + '</strong>'
     hStyle += ';font-weight:100;'
   }
-  const hTag = first ? 'h1' : 'h2'
+  const hTag = 'h2'
   return '<section><div class="position-relative"><div class="videoBanner"><video width="100%" height="100vh" autobuffer autoplay loop muted playsinline>' +
     `<source src="${e(b.video || '')}" type="video/mp4"></video></div>` +
     '<div class="container-fluid videoBannerContent"><div class="row justify-content-center"><div class="col-12 col-xxl-10">' +
@@ -240,6 +241,9 @@ const cbJoin = (m) => [...m.values()].filter(Boolean).join('\n\n')
 const CB_STYLE = cbJoin(CB_CSS) ? `<style data-code-blocks>\n${cbJoin(CB_CSS).replace(/<\/style/gi, '<\\/style')}\n</style>\n` : ''
 const CB_SCRIPT = cbJoin(CB_JS) ? `<script data-code-blocks>\n${cbJoin(CB_JS).replace(/<\/script/gi, '<\\/script')}\n</script>\n` : ''
 const HOME = resolveSeo({ slug: 'inicio', name: 'Início', seo: HOME_SEO })
+// H1 da página inicial (passo 7): o que a Certoma faz, não o produto do primeiro banner. Fica escondido (só para o Google
+// e leitores de ecrã) para não mudar o aspeto; o texto vem de Páginas › Início › SEO › "Título principal (H1)".
+const HOME_H1 = (HOME_SEO.h1 || '').trim() || 'Certoma: equipamentos de limpeza urbana, industrial e de saneamento' // [A VALIDAR]
 const PAGE = `<!DOCTYPE html>
 <html lang="pt-PT">
 <head>
@@ -249,7 +253,10 @@ ${CB_STYLE}</head>
 <body>
 ${SPRITE}
 ${header()}
-${BODY_BLOCKS}
+<main>
+<h1 class="visually-hidden">${e(HOME_H1)}</h1>
+${semanticHeadings(BODY_BLOCKS, { hasH1: true })}
+</main>
 ${footer()}
 ${chatWidget()}
 <loader aria-hidden="true"><div class="loader"></div></loader>

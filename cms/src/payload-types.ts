@@ -378,6 +378,10 @@ export interface Page {
     description?: string | null;
     image?: (number | null) | Media;
   };
+  /**
+   * Só para a página inicial: o título principal que o Google lê (não aparece no ecrã). Diz o que a Certoma faz, ex.: "Certoma: equipamentos de limpeza urbana, industrial e de saneamento". Nas outras páginas o H1 é o título que já aparece na página.
+   */
+  h1?: string | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -1273,6 +1277,7 @@ export interface PagesSelect<T extends boolean = true> {
         description?: T;
         image?: T;
       };
+  h1?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;

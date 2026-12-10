@@ -48,7 +48,25 @@ export const Pages: CollectionConfig = {
             },
           ],
         },
-        { label: 'SEO', fields: [seoField] },
+        {
+          label: 'SEO',
+          fields: [
+            seoField,
+            {
+              // fora do grupo "seo" (que tem imagem): coluna de texto simples, não reconstrói a tabela
+              name: 'h1',
+              label: 'Título principal (H1)',
+              type: 'text',
+              localized: true,
+              admin: {
+                description:
+                  'Só para a página inicial: o título principal que o Google lê (não aparece no ecrã). ' +
+                  'Diz o que a Certoma faz, ex.: "Certoma: equipamentos de limpeza urbana, industrial e de saneamento". ' +
+                  'Nas outras páginas o H1 é o título que já aparece na página.',
+              },
+            },
+          ],
+        },
       ],
     },
   ],
