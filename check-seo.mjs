@@ -95,6 +95,20 @@ for (const file of htmlFiles(DIR).sort()) {
   if (h1 > 1) warnings.push(`${page}: ${h1} H1 (devia ser um só)`)
   else if (h1 === 0) warnings.push(`${page}: sem H1`)
 
+  // dados estruturados (JSON-LD, passo 6): têm de ser JSON válido e usar endereços completos; aviso, não bloqueia
+  for (const m of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/gi)) {
+    let ld
+    try { ld = JSON.parse(m[1]) } catch { warnings.push(`${page}: JSON-LD inválido`); continue }
+    const relative = JSON.stringify(ld).match(/"(?:url|item|image|@id)":"(?!https?:\/\/)[^"]*"|"image":\["(?!https?:\/\/)[^"]*"/)
+    if (relative) warnings.push(`${page}: JSON-LD com endereço incompleto (${relative[0].slice(0, 80)})`)
+    if (ld['@type'] === 'Product') {
+      if (!ld.name) warnings.push(`${page}: Product sem name`)
+      if (!ld.image || !ld.image.length) warnings.push(`${page}: Product sem imagem`)
+      if (canon && ld.url && ld.url !== canon) warnings.push(`${page}: Product.url (${ld.url}) diferente do canonical`)
+      if (ld.offers || ld.aggregateRating || ld.review) warnings.push(`${page}: Product com preço/avaliações: confirmar que são reais`)
+    }
+  }
+
   const robots = metaContent(html, 'robots') ?? '(sem meta robots)'
   robotsValues.add(robots)
   if (canon && !/noindex/i.test(robots) && !canon.startsWith(PRODUCTION_URL + '/'))

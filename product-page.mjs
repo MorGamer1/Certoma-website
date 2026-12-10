@@ -24,6 +24,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { BASE, e, ico } from './layout.mjs'
+import { absoluteImage, canonicalUrl } from './seo.mjs'
 import { altMap, productImages } from './cms/src/lib/product-images.mjs'
 import { normalizeJsonPage, specValueHtml } from './cms/src/lib/product-page-data.mjs'
 
@@ -31,6 +32,13 @@ const HERE = fileURLToPath(new URL('.', import.meta.url))
 const DATA = JSON.parse(readFileSync(join(HERE, 'cms', 'src', 'seed', 'product-pages.json'), 'utf8'))
 const FILES = DATA.filesBase
 const BY_ID = new Map(DATA.products.map((p) => [String(p.id), p]))
+
+/** "CAPACIDADE DO CONTENTOR (mm)" -> "Capacidade do contentor (mm)" (só se estiver tudo em maiúsculas). */
+const sentence = (t) => {
+  const s = String(t).trim()
+  if (s !== s.toUpperCase()) return s
+  return s.toLowerCase().replace(/^\p{L}/u, (c) => c.toUpperCase()).replace(/\b(m2|m3|kw|kg|km\/h|lts?|mm)\b/gi, (u) => u)
+}
 
 /** Conteúdo da ficha original de um produto (pelo ID no site antigo), no formato da página, ou null.
  *  Só para produtos que ainda não têm a página no CMS e para os builds sem CMS. */
@@ -230,13 +238,30 @@ export function renderProduct({ p, d, sector, sub, link, relatedOf }) {
   const base = text || `${short}. ${catLabel} da Certoma.`
   const named = base.toLowerCase().startsWith(name.toLowerCase()) ? base : `${name}: ${base}`
   const description = (p.seo?.description || '').trim() || snippet(named)
-  const images = [d.banner, ...d.slides].filter(Boolean).map(img)
+  // imagens do produto (partilha e dados estruturados): banner e carrossel; sem eles, galeria e depois a capa
+  const images = [...new Set([d.banner, ...d.slides, ...d.gallery].filter(Boolean).map(img))]
+  if (!images.length && p.cover) images.push(p.cover)
+  // Passo 6: dados estruturados do produto (schema.org Product). Sem "offers": não há preço público, por isso o
+  // Google não mostra resultado enriquecido de produto; o objetivo é perceber bem a entidade (marca, categoria,
+  // imagens, características). Nunca inventar avaliações nem preços.
+  const url = canonicalUrl(`/produtos/${p.slug}`)
   const jsonLd = {
-    '@context': 'https://schema.org', '@type': 'Product', name,
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    '@id': `${url}#produto`,
+    url,
+    name,
     ...(p.brand ? { brand: { '@type': 'Brand', name: p.brand } } : {}),
-    category: catLabel,
-    ...(images.length ? { image: images.slice(0, 6) } : {}),
+    category: sub?.name || catLabel, // subcategoria, ex. "Lavadoras de pavimentos" (a barra do produto usa maiúsculas)
+    ...(images.length ? { image: images.slice(0, 6).map(absoluteImage) } : {}),
     ...(text ? { description: snippet(text, 500) } : {}),
+    // características (ícones por baixo da descrição) como propriedades: "Capacidade do contentor" = "1m3"
+    ...((d.specs || []).filter((x) => x.value && x.label).length
+      ? { additionalProperty: d.specs.filter((x) => x.value && x.label).map((x) => ({ '@type': 'PropertyValue', name: sentence(x.label), value: x.value })) }
+      : {}),
+    ...(rel.length
+      ? { isRelatedTo: rel.slice(0, 8).map((r) => ({ '@type': 'Product', name: r.name, url: canonicalUrl(`/produtos/${r.slug}`) })) }
+      : {}),
   }
   return {
     title, description, image: images[0] || p.cover || '', jsonLd,
