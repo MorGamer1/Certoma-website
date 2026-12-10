@@ -2,9 +2,11 @@
  * Página de produto (/produtos/{slug}): o mesmo aspeto e a mesma ordem de secções da ficha do site original,
  * com as correções de SEO por baixo. Usada por build-categories.mjs.
  *
- * Conteúdo: data/product-pages.json, lido das 150 fichas do www.certoma.pt a 2026-12-10 (banner, descrição,
+ * Conteúdo: cms/src/seed/product-pages.json, lido das 150 fichas do www.certoma.pt a 2026-12-10 (banner, descrição,
  * características, vídeo, imagens, destaques, interior, exterior, galeria, relacionados). As imagens ainda vêm do
- * site atual (filesBase), como nas outras páginas. Nome, frase curta, categoria e campos SEO vêm do CMS.
+ * site atual (filesBase), como nas outras páginas. Nome, frase curta, categoria e campos SEO vêm do CMS, e também
+ * o texto alternativo de cada imagem (Produtos › Textos alternativos das imagens; vazio = texto automático,
+ * ver cms/src/lib/product-images.mjs).
  *
  * Secções (como no original): 0 banner · 1 navegação do produto · 2 descrição + características · 3 vídeo ·
  * 4 imagens · 5 destaques · 6 interior · 7 exterior · 8 galeria · 9 relacionados · 10 "Solicite o catálogo".
@@ -23,9 +25,10 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { BASE, e, ico } from './layout.mjs'
+import { altMap, productImages } from './cms/src/lib/product-images.mjs'
 
 const HERE = fileURLToPath(new URL('.', import.meta.url))
-const DATA = JSON.parse(readFileSync(join(HERE, 'data', 'product-pages.json'), 'utf8'))
+const DATA = JSON.parse(readFileSync(join(HERE, 'cms', 'src', 'seed', 'product-pages.json'), 'utf8'))
 const FILES = DATA.filesBase
 const BY_ID = new Map(DATA.products.map((p) => [String(p.id), p]))
 
@@ -45,6 +48,9 @@ export function snippet(text, max = 155) {
   const cut = t.slice(0, max - 1)
   return cut.slice(0, cut.lastIndexOf(' ')).replace(/[,;:.\s]+$/, '') + '…'
 }
+const fileOf = (u) => String(u || '').split('/').pop()
+/** Alt da capa de um produto (cartões): o do CMS ou o automático. */
+export const coverAlt = (p) => altMap(productImages(null, p.name, p.cover, p.shortText), p.imageAlts).get('capa:' + fileOf(p.cover)) || p.name
 const arrowR = (extra = '') => ico('arrow-right', `t20 fixLongArrow${extra ? ' ' + extra : ''}`)
 
 /**
@@ -62,10 +68,13 @@ export function renderProduct({ p, d, sector, sub, link, byLegacy }) {
   const quote = `${link('pedir-orcamento')}?produto=${encodeURIComponent(p.slug)}`
   const subLink = link(`categorias/${sector.slug}/${sub.slug}`)
   const catLabel = d.navCat || sub.name
+  // texto alternativo de cada imagem: o do CMS (Textos alternativos das imagens) ou o automático
+  const alts = altMap(productImages(d, name, p.cover, short), p.imageAlts)
+  const alt = (section, file) => e(alts.get(`${section}:${fileOf(file)}`) || name)
 
   // ---- 0 banner (H1 = nome do produto)
   const banner = `<section><div class="position-relative">` +
-    (d.banner ? `<img src="${e(img(d.banner))}" class="bannerProductImg" alt="${e(name)}" fetchpriority="high" decoding="async">` : '') +
+    (d.banner ? `<img src="${e(img(d.banner))}" class="bannerProductImg" alt="${alt('banner', d.banner)}" fetchpriority="high" decoding="async">` : '') +
     '<div class="bannerProductContent"><div class="container-fluid"><div class="row justify-content-center"><div class="col-12 col-xxl-10">' +
     '<div class="md-spacer30"></div>' +
     `<h1 class="hx poppins extralight t80 c-white" data-aos="fade-up">${e(name)}</h1>` +
@@ -113,7 +122,7 @@ export function renderProduct({ p, d, sector, sub, link, byLegacy }) {
   const slides = d.slides.length ? `<section>${sp('60 md-spacer30')}<div class="d-flex justify-content-center">` +
     (d.slideTitle ? `<h2 class="hx text-center t50 poppins light" data-aos="fade-up">${e(d.slideTitle)}</h2>` : '<div class="text-center t50 poppins light"></div>') +
     '</div><div class="md-spacer15"></div><div class="slideProduct" data-aos="fade-up" data-aos-delay="200">' +
-    d.slides.map((s, i) => `<img src="${e(img(s))}" alt="${e(`${name}, imagem ${i + 1} de ${d.slides.length}`)}"${i ? ' loading="lazy"' : ''} decoding="async">`).join('') +
+    d.slides.map((s, i) => `<img src="${e(img(s))}" alt="${alt('imagens', s)}"${i ? ' loading="lazy"' : ''} decoding="async">`).join('') +
     '</div><div class="arrowsMobile"><div class="leftMobile leftProduct" role="button" aria-label="Imagem anterior">' + ico('arrow-left') + '</div>' +
     `<div class="countMobile"><span class="c-blue productCount">1</span><span class="c-gray">/${d.slides.length}</span></div>` +
     '<div class="rightMobile rightProduct" role="button" aria-label="Imagem seguinte">' + ico('arrow-right') + `</div></div>${sp('60 xs-spacer15')}</section>` : ''
@@ -123,7 +132,7 @@ export function renderProduct({ p, d, sector, sub, link, byLegacy }) {
     (d.highlightsTitle ? `<h2 class="hx text-center text-uppercase poppins t50 light" data-aos="fade-up">${e(d.highlightsTitle)}</h2>` : '') +
     `${sp('60 md-spacer15')}</div></div><div class="row bg-lightGray">` +
     d.highlights.map((h) => '<div class="col-12 col-md p-0">' +
-      (h.img ? `<img src="${e(img(h.img))}" class="w-100" alt="${e(h.title ? `${name}: ${h.title.toLowerCase()}` : name)}" loading="lazy" decoding="async" data-aos="fade-right">` : '') +
+      (h.img ? `<img src="${e(img(h.img))}" class="w-100" alt="${alt('destaques', h.img)}" loading="lazy" decoding="async" data-aos="fade-right">` : '') +
       '<div class="highlightsBox">' + (h.title ? `<h3 class="hx t25 poppins light" data-aos="fade-up">${e(h.title)}</h3>` : '<div class="t25 poppins light"></div>') +
       sp('30') + `<div class="t18 customList" data-aos="fade-up" data-aos-delay="200">${h.html}</div></div></div>`).join('') +
     `</div></div>${sp('60 md-spacer15')}</section>` : ''
@@ -132,7 +141,7 @@ export function renderProduct({ p, d, sector, sub, link, byLegacy }) {
   const num = (i) => String(i + 1).padStart(2, '0')
   const interior = d.interior ? `<section id="interior">${sp('90 md-spacer30')}` +
     `<h2 class="hx poppins t50 light text-center text-uppercase" data-aos="fade-up">${e(d.interior.title)}</h2>${sp('90 md-spacer15')}` +
-    `<div class="position-relative"><img src="${e(img(d.interior.img))}" class="w-100" alt="${e(`${name}: interior`)}" loading="lazy" decoding="async">` +
+    `<div class="position-relative"><img src="${e(img(d.interior.img))}" class="w-100" alt="${alt('interior', d.interior.img)}" loading="lazy" decoding="async">` +
     d.interior.points.map((pt, i) => `<div class="pointsInterior" style="left:${pt.x}%;top:${pt.y}%">${num(i)}` +
       `<div class="contentItem customList ${pt.side === 'left' ? 'left' : 'right'}"><h3 class="hx t25 poppins light">${e(pt.title)}</h3>${sp('15')}<div class="t18">${pt.html}</div></div></div>`).join('') +
     '</div><a href="#interior" data-action="open-mobile-interior" class="btnBlue mx-3 mt-4 d-block d-lg-none text-center" data-aos="fade-up">Explorar o Interior ' + arrowR('tight') + '</a>' +
@@ -149,7 +158,7 @@ export function renderProduct({ p, d, sector, sub, link, byLegacy }) {
       `<h3 class="hx t25 poppins light d-flex align-items-center"><span class="blueDot">${num(i)}</span>${e(pt.title)}</h3>${sp('15')}` +
       `<div class="t18">${pt.html}</div>${sp('30')}</div></div></div>`).join('') +
     '<div class="col-12 col-md-8 getHeightExterior"><div class="position-relative w-100">' +
-    `<img src="${e(img(ext.img))}" class="w-100" alt="${e(`${name}: exterior`)}" loading="lazy" decoding="async">` +
+    `<img src="${e(img(ext.img))}" class="w-100" alt="${alt('exterior', ext.img)}" loading="lazy" decoding="async">` +
     ext.points.map((pt, i) => `<div class="pointsExterior" data-id="${i + 1}" data-action="open-exterior" role="button" aria-label="${e(pt.title)}" style="left:${pt.x}%;top:${pt.y}%">${num(i)}</div>`).join('') +
     '</div></div></div></div>' +
     '<a href="#exterior" data-action="open-mobile-exterior" class="btnBlue mx-3 mt-4 d-block d-lg-none text-center" data-aos="fade-up">Explorar o Exterior ' + arrowR('tight') + '</a>' +
@@ -157,7 +166,7 @@ export function renderProduct({ p, d, sector, sub, link, byLegacy }) {
 
   // ---- 8 galeria: 4 imagens no computador (a última com "+N"), carrossel no telemóvel; ecrã inteiro pelo JavaScript
   const G = d.gallery
-  const galAlt = (i) => `${name}, galeria, imagem ${i + 1} de ${G.length}`
+  const galAlt = (i) => alts.get(`galeria:${fileOf(G[i])}`) || name
   const cell = (cls, i, delay) => G[i] ? `<div class="${cls}" data-aos="fade-up"${delay ? ` data-aos-delay="${delay}"` : ''}>` +
     `<img src="${e(img(G[i]))}" data-gallery="${i}" alt="${e(galAlt(i))}" loading="lazy" decoding="async"></div>` : ''
   const gallery = G.length ? `<section id="galeria">${sp('90 md-spacer30')}<div class="container-fluid imagesPointer d-none d-md-block"><div class="row">` +
@@ -169,7 +178,7 @@ export function renderProduct({ p, d, sector, sub, link, byLegacy }) {
     (G.length > 4 ? `<div class="galOverlayPlus pointer" data-gallery="3" role="button" aria-label="Ver as ${G.length} imagens" data-aos="fade-up" data-aos-delay="400">+${G.length - 4}</div>` : '') +
     `${cell('squareImgCover', 3, 400)}</div></div></div></div></div>` +
     '<div class="d-md-none"><div class="slideGalProduct">' +
-    G.map((g, i) => `<div class="squareImgCover" data-gallery="${i}"><img src="${e(img(g))}" alt="" loading="lazy" decoding="async"></div>`).join('') +
+    G.map((g, i) => `<div class="squareImgCover" data-gallery="${i}"><img src="${e(img(g))}" alt="${e(galAlt(i))}" loading="lazy" decoding="async"></div>`).join('') +
     `</div>${sp('15')}<div class="arrowsMobile"><div class="leftMobile leftGalProd" role="button" aria-label="Imagem anterior">${ico('arrow-left')}</div>` +
     `<div class="countMobile"><span class="c-blue galProdCount">1</span><span class="c-gray">/${G.length}</span></div>` +
     `<div class="rightMobile rightGalProd" role="button" aria-label="Imagem seguinte">${ico('arrow-right')}</div></div></div>` +
@@ -181,7 +190,7 @@ export function renderProduct({ p, d, sector, sub, link, byLegacy }) {
     `<h2 class="hx t50 poppins light text-center text-uppercase" data-aos="fade-up">Produtos Relacionados</h2>${sp('60 md-spacer15')}</div>` +
     '<div class="col-12 col-md-10 col-xxl-8 position-relative"><div class="slideRelated" data-aos="fade-up" data-aos-delay="200">' +
     rel.map((r) => `<div class="m-3"><a href="${link('produtos/' + r.slug)}" class="productMenuItem"><div class="position-relative"><div class="menuProductImg">` +
-      (r.cover ? `<img src="${e(r.cover)}" alt="${e(r.shortText ? `${r.name}, ${r.shortText.toLowerCase()}` : r.name)}" loading="lazy" decoding="async">` : '') + '</div>' +
+      (r.cover ? `<img src="${e(r.cover)}" alt="${e(coverAlt(r))}" loading="lazy" decoding="async">` : '') + '</div>' +
       (r.electric === true || r.electric === 'True' ? `<img src="${BASE}/images/eletric.svg" class="eletricIcon" alt="Elétrico" width="30" height="30">` : '') + '</div>' +
       '<div class="d-flex justify-content-between br-t mt-3 pt-3"><div class="me-2 productMenuName">' +
       `<div class="c-gray bold text-uppercase ls4">${e(r.name)}</div>${r.shortText ? `<div class="c-gray">${e(r.shortText)}</div>` : ''}</div>` +

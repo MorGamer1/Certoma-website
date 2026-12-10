@@ -46,6 +46,18 @@ if [ "$(cat data/.catalog-hash 2>/dev/null)" != "$CAT_HASH" ]; then
   fi
 fi
 
+# 3c. Imagens das páginas de produto (src/seed/product-pages.json): cria em cada produto a lista
+#     "Textos alternativos das imagens" (uma linha por imagem). Só quando o ficheiro muda; nunca apaga textos escritos.
+IMG_HASH="$(sha1sum src/seed/product-pages.json src/lib/product-images.mjs | sha1sum | cut -d' ' -f1)"
+if [ "$(cat data/.product-images-hash 2>/dev/null)" != "$IMG_HASH" ]; then
+  echo "[certoma-cms] product-pages.json mudou: a preparar os textos alternativos das imagens…"
+  if NODE_ENV=development npx payload run scripts/import-product-images.ts < /dev/null; then
+    echo "$IMG_HASH" > data/.product-images-hash
+  else
+    echo "[certoma-cms] AVISO: a preparação dos textos alternativos falhou (ver acima). A continuar."
+  fi
+fi
+
 # 4. Servidor de produção, a escutar em todas as interfaces do container (o teu PC continua com 127.0.0.1).
 echo "[certoma-cms] Pronto em http://0.0.0.0:3000/admin"
 exec npx next start -H 0.0.0.0 -p 3000

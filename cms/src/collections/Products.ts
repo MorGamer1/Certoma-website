@@ -117,6 +117,46 @@ export const Products: CollectionConfig = {
           ],
         },
         {
+          // Uma linha por imagem da página do produto (capa, banner, carrossel, destaques, interior, exterior, galeria).
+          // As linhas são criadas e atualizadas no arranque (scripts/import-product-images.ts): só o texto alternativo
+          // se edita. Fica numa tabela própria (array), por isso acrescentar o campo não reconstrói a tabela dos produtos.
+          label: 'Textos alternativos',
+          fields: [
+            {
+              name: 'imageAlts',
+              label: 'Textos alternativos das imagens (alt)',
+              type: 'array',
+              labels: { singular: 'Imagem', plural: 'Imagens' },
+              admin: {
+                description:
+                  'Descreve o que se vê em cada imagem, numa frase curta (até ~125 caracteres), como a dirias a quem não a vê. ' +
+                  'Serve a leitores de ecrã e ao Google Imagens. Vazio = usa-se o texto automático. ' +
+                  'Para abrir a imagem, copia o endereço do campo "Imagem".',
+                initCollapsed: false,
+              },
+              fields: [
+                {
+                  type: 'row',
+                  fields: [
+                    { name: 'place', label: 'Onde aparece', type: 'text', admin: { readOnly: true, width: '35%' } },
+                    { name: 'image', label: 'Imagem', type: 'text', admin: { readOnly: true, width: '65%' } },
+                  ],
+                },
+                {
+                  name: 'alt',
+                  label: 'Texto alternativo',
+                  type: 'text',
+                  localized: true,
+                  maxLength: 250,
+                  admin: { description: 'Ex.: "Varredora RAVO R5e a varrer uma rua com o contentor aberto". Sem "imagem de" nem "foto de".' },
+                },
+                { name: 'autoAlt', label: 'Texto automático (quando o campo acima está vazio)', type: 'text', admin: { readOnly: true } },
+                { name: 'key', type: 'text', admin: { hidden: true } },
+              ],
+            },
+          ],
+        },
+        {
           label: 'Relacionados e transferências',
           fields: [
             {

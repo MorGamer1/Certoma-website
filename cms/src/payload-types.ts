@@ -621,6 +621,22 @@ export interface Product {
   videoUrl?: string | null;
   legacyCoverUrl?: string | null;
   legacyHoverUrl?: string | null;
+  /**
+   * Descreve o que se vê em cada imagem, numa frase curta (até ~125 caracteres), como a dirias a quem não a vê. Serve a leitores de ecrã e ao Google Imagens. Vazio = usa-se o texto automático. Para abrir a imagem, copia o endereço do campo "Imagem".
+   */
+  imageAlts?:
+    | {
+        place?: string | null;
+        image?: string | null;
+        /**
+         * Ex.: "Varredora RAVO R5e a varrer uma rua com o contentor aberto". Sem "imagem de" nem "foto de".
+         */
+        alt?: string | null;
+        autoAlt?: string | null;
+        key?: string | null;
+        id?: string | null;
+      }[]
+    | null;
   related?: (number | Product)[] | null;
   downloads?:
     | {
@@ -1113,6 +1129,16 @@ export interface ProductsSelect<T extends boolean = true> {
   videoUrl?: T;
   legacyCoverUrl?: T;
   legacyHoverUrl?: T;
+  imageAlts?:
+    | T
+    | {
+        place?: T;
+        image?: T;
+        alt?: T;
+        autoAlt?: T;
+        key?: T;
+        id?: T;
+      };
   related?: T;
   downloads?:
     | T

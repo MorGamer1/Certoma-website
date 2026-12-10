@@ -24,7 +24,7 @@ import { parseArgs } from 'node:util'
 import { ASSET_V, BASE, SPRITE, cmsCatalogDocs, cmsGet, createLayout, e, loadCmsCatalog, loadFixedData, pageLinks, refId } from './layout.mjs'
 import { loadAllPages } from './page-blocks.mjs'
 import { canonicalUrl, resolveSeo, seoHead } from './seo.mjs'
-import { plain, productPageData, renderProduct } from './product-page.mjs'
+import { coverAlt, plain, productPageData, renderProduct } from './product-page.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const { values: ARGS } = parseArgs({
@@ -86,6 +86,7 @@ async function loadCatalog() {
           name: p.name, slug: p.slug, legacyId: p.legacyId, shortText: p.shortText || '', cover: media(p.cover, p.legacyCoverUrl),
           filter: p.filterLabel || '', group: p.groupLabel || '', brand: p.brand && typeof p.brand === 'object' ? p.brand.name : '',
           tags: tags(p.searchTags), electric: p.electric, content: richTextToPlain(p.description), seo: p.seo || {},
+          imageAlts: p.imageAlts || [],
         })),
       })),
     }
@@ -172,7 +173,7 @@ function breadcrumbJsonLd(trail) {
 }
 
 function productCard(from, p) {
-  const alt = p.shortText ? `${p.name}, ${p.shortText.toLowerCase()}` : p.name
+  const alt = coverAlt(p) // CMS › Produtos › Textos alternativos das imagens (vazio = nome e frase curta)
   return `<div class="col-12 col-md-6 col-lg-4" data-filter="${e(p.filter || '')}">${sp('30')}` +
     `<a href="${linkTo(from, 'produtos/' + p.slug)}" class="productMenuItem">` +
     `<div class="menuProductImg">${p.cover ? `<img src="${e(p.cover)}" alt="${e(alt)}" width="600" height="312" loading="lazy" decoding="async">` : ''}</div>` +
@@ -359,7 +360,7 @@ const index = { contact: rootRel('contactos'), featured, items }
 // texto das páginas de produto (descrição no CMS), só para a pesquisa com Enter: ficheiro à parte, carregado quando é preciso
 const content = {}
 for (const s of catalog) for (const sub of s.subs) for (const p of sub.products) {
-  // texto do CMS (Descrição); sem ele, o texto da ficha (data/product-pages.json)
+  // texto do CMS (Descrição); sem ele, o texto da ficha (cms/src/seed/product-pages.json)
   const d = productPageData(p.legacyId)
   const t = p.content || (d ? plain(d.descHtml) : '')
   if (t) content[rootRel('produtos/' + p.slug)] = t.replace(/\s+/g, ' ')
