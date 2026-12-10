@@ -1,8 +1,9 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig, Field } from 'payload'
 import { onlineField } from '../lib/onlineField'
 import { anyone, isLoggedIn, publishedOrLoggedIn } from '../access'
 import { slugField } from '../lib/slugField'
 import { seoField } from '../lib/seoField'
+import { syncImageAlts } from '../lib/product-alts'
 
 export const Products: CollectionConfig = {
   slug: 'products',
@@ -18,6 +19,8 @@ export const Products: CollectionConfig = {
     },
   },
   versions: { drafts: true, maxPerDoc: 20 },
+  // a lista de textos alternativos acompanha as imagens da página (ver lib/product-alts.ts)
+  hooks: { beforeChange: [syncImageAlts] },
   access: { read: publishedOrLoggedIn, create: isLoggedIn, update: isLoggedIn, delete: isLoggedIn },
   fields: [
     onlineField('este produto'),
@@ -82,53 +85,110 @@ export const Products: CollectionConfig = {
             { name: 'shortText', label: 'Frase curta', type: 'text', localized: true, admin: { description: 'Aparece por baixo do nome nas listagens. Ex.: "Ultra compacta".' } },
             { name: 'brand', label: 'Marca', type: 'relationship', relationTo: 'brands' },
             { name: 'categories', label: 'Categorias', type: 'relationship', relationTo: 'categories', hasMany: true },
-            { name: 'description', label: 'Descrição', type: 'richText', localized: true },
           ],
         },
         {
-          label: 'Destaques e características',
+          // Passo 5: o conteúdo da página do produto, pela ordem em que aparece na página.
+          // Campos novos em listas (tabelas próprias) ou texto simples: acrescentá-los não reconstrói a tabela dos produtos.
+          label: 'Página do produto',
+          description:
+            'O que aparece na página do produto, de cima para baixo. Uma secção vazia não aparece. ' +
+            'Imagens: carrega um ficheiro para a trocar; o endereço do site antigo só conta enquanto não houver ficheiro.',
           fields: [
             {
-              name: 'highlights',
+              type: 'collapsible',
+              label: 'Topo',
+              fields: [
+                { name: 'pageBanner', label: 'Imagem do topo (banner)', type: 'array', maxRows: 1, labels: { singular: 'Imagem', plural: 'Imagens' }, fields: imageFields() },
+                { name: 'navCat', label: 'Categoria na barra do produto', type: 'text', localized: true, admin: { description: 'Ex.: "Varredoras". Vazio = nome da subcategoria principal.' } },
+              ],
+            },
+            {
+              type: 'collapsible',
+              label: 'Descrição e características',
+              fields: [
+                { name: 'descTitle', label: 'Título da descrição', type: 'text', localized: true, admin: { description: 'Ex.: "Pequena e ágil".' } },
+                { name: 'description', label: 'Descrição', type: 'richText', localized: true },
+                {
+                  name: 'pageSpecs',
+                  label: 'Características (ícones por baixo da descrição)',
+                  type: 'array',
+                  labels: { singular: 'Característica', plural: 'Características' },
+                  admin: { description: 'Até 4 por linha. Os números do valor contam a subir quando aparecem no ecrã.' },
+                  fields: [
+                    {
+                      type: 'row',
+                      fields: [
+                        { name: 'value', label: 'Valor', type: 'text', localized: true, admin: { width: '35%', description: 'Ex.: "1m3", "PM2.5/10", "ÁGUA".' } },
+                        { name: 'label', label: 'Legenda', type: 'text', localized: true, admin: { width: '65%', description: 'Ex.: "CAPACIDADE DO CONTENTOR".' } },
+                      ],
+                    },
+                    { name: 'note', label: 'Nota pequena (opcional)', type: 'text', localized: true, admin: { description: 'Por baixo da legenda, em letra pequena. Ex.: "*depende das condições da rota".' } },
+                    ...imageFields('Ícone', 'icon', 'iconUrl'),
+                  ],
+                },
+              ],
+            },
+            {
+              type: 'collapsible',
+              label: 'Vídeo',
+              fields: [{ name: 'videoUrl', label: 'Vídeo do YouTube', type: 'text', admin: { description: 'Endereço do vídeo (ex.: https://www.youtube.com/watch?v=…). Vazio = sem secção de vídeo.' } }],
+            },
+            {
+              type: 'collapsible',
+              label: 'Imagens (carrossel)',
+              fields: [
+                { name: 'slideTitle', label: 'Título do carrossel', type: 'text', localized: true },
+                { name: 'pageSlides', label: 'Imagens do carrossel', type: 'array', labels: { singular: 'Imagem', plural: 'Imagens' }, fields: imageFields() },
+              ],
+            },
+            {
+              type: 'collapsible',
               label: 'Destaques',
-              type: 'array',
-              labels: { singular: 'Destaque', plural: 'Destaques' },
-              admin: { description: 'Lista livre (sem limite de 3).' },
               fields: [
-                { name: 'title', label: 'Título', type: 'text', required: true, localized: true },
-                { name: 'text', label: 'Texto', type: 'textarea', localized: true },
+                { name: 'highlightsTitle', label: 'Título dos destaques', type: 'text', localized: true, admin: { description: 'Ex.: "Highlights".' } },
+                {
+                  name: 'pageHighlights',
+                  label: 'Destaques',
+                  type: 'array',
+                  labels: { singular: 'Destaque', plural: 'Destaques' },
+                  fields: [...imageFields(), { name: 'title', label: 'Título', type: 'text', localized: true }, { name: 'text', label: 'Texto', type: 'richText', localized: true }],
+                },
               ],
             },
             {
-              name: 'specIcons',
-              label: 'Características com ícone',
-              type: 'array',
-              labels: { singular: 'Característica', plural: 'Características' },
-              fields: [
-                { name: 'icon', label: 'Ícone', type: 'upload', relationTo: 'media' },
-                { name: 'title', label: 'Título', type: 'text', required: true, localized: true },
-                { name: 'text', label: 'Texto', type: 'text', localized: true },
-              ],
+              type: 'collapsible',
+              label: 'Interior e exterior',
+              admin: { initCollapsed: true, description: 'Imagem com pontos numerados. Posição de cada ponto em % da imagem (0 = esquerda/topo, 100 = direita/fundo).' },
+              fields: [viewField('pageInterior', 'Interior', 'Explore o interior'), viewField('pageExterior', 'Exterior', 'Explore o exterior')],
             },
+            {
+              type: 'collapsible',
+              label: 'Galeria',
+              fields: [{ name: 'pageGallery', label: 'Galeria', type: 'array', labels: { singular: 'Imagem', plural: 'Imagens' }, admin: { description: 'As 4 primeiras aparecem na página; as outras abrem em ecrã inteiro.' }, fields: imageFields() }],
+            },
+            {
+              type: 'collapsible',
+              label: 'Fim da página',
+              fields: [{ name: 'catalogTitle', label: 'Título do pedido de catálogo', type: 'text', localized: true, admin: { description: 'Vazio = "Solicite o catálogo de produto".' } }],
+            },
+            // marca: o conteúdo do site antigo já foi importado para este produto (não volta a ser importado)
+            { name: 'pageImported', type: 'checkbox', defaultValue: false, admin: { hidden: true } },
+            // campos antigos, nunca usados pelo site (vazios); escondidos para não confundir, mantidos para não mexer na base de dados
+            { name: 'highlights', type: 'array', admin: { hidden: true }, fields: [{ name: 'title', type: 'text', required: true, localized: true }, { name: 'text', type: 'textarea', localized: true }] },
+            { name: 'specIcons', type: 'array', admin: { hidden: true }, fields: [{ name: 'icon', type: 'upload', relationTo: 'media' }, { name: 'title', type: 'text', required: true, localized: true }, { name: 'text', type: 'text', localized: true }] },
+            { name: 'gallery', type: 'array', admin: { hidden: true }, fields: [{ name: 'image', type: 'upload', relationTo: 'media', required: true }] },
           ],
         },
         {
-          label: 'Imagens e vídeo',
+          label: 'Imagens de listagem',
           fields: [
-            { name: 'cover', label: 'Imagem de capa', type: 'upload', relationTo: 'media' },
+            { name: 'cover', label: 'Imagem de capa', type: 'upload', relationTo: 'media', admin: { description: 'Nos cartões: menu, categorias, pesquisa e relacionados.' } },
             { name: 'hoverImage', label: 'Imagem ao passar o rato', type: 'upload', relationTo: 'media' },
-            {
-              name: 'gallery',
-              label: 'Galeria',
-              type: 'array',
-              labels: { singular: 'Imagem', plural: 'Imagens' },
-              fields: [{ name: 'image', label: 'Imagem', type: 'upload', relationTo: 'media', required: true }],
-            },
-            { name: 'videoUrl', label: 'Vídeo (URL)', type: 'text', admin: { description: 'YouTube ou ficheiro mp4.' } },
             {
               type: 'collapsible',
               label: 'Imagens no site antigo (temporário)',
-              admin: { initCollapsed: true, description: 'Servem para importar os ficheiros para "Ficheiros". Depois de importados, podem ser apagados.' },
+              admin: { initCollapsed: true, description: 'Usadas enquanto não houver imagem carregada acima.' },
               fields: [
                 { name: 'legacyCoverUrl', label: 'Capa (URL)', type: 'text' },
                 { name: 'legacyHoverUrl', label: 'Imagem ao passar o rato (URL)', type: 'text' },
@@ -138,7 +198,7 @@ export const Products: CollectionConfig = {
         },
         {
           // Uma linha por imagem da página do produto (capa, banner, carrossel, destaques, interior, exterior, galeria).
-          // As linhas são criadas e atualizadas no arranque (scripts/import-product-images.ts): só o texto alternativo
+          // As linhas atualizam-se sozinhas ao guardar o produto (lib/product-alts.ts): só o texto alternativo
           // se edita. Fica numa tabela própria (array), por isso acrescentar o campo não reconstrói a tabela dos produtos.
           label: 'Textos alternativos',
           fields: [
@@ -203,4 +263,54 @@ export const Products: CollectionConfig = {
       ],
     },
   ],
+}
+
+/** Imagem: ficheiro carregado (Ficheiros) ou, enquanto não houver, o endereço no site antigo. */
+function imageFields(label = 'Imagem', upload = 'image', url = 'imageUrl'): Field[] {
+  return [
+    {
+      type: 'row',
+      fields: [
+        { name: upload, label, type: 'upload', relationTo: 'media', admin: { width: '50%' } },
+        { name: url, label: 'ou endereço (site antigo)', type: 'text', admin: { width: '50%', description: 'Só conta se não houver ficheiro carregado.' } },
+      ],
+    },
+  ]
+}
+
+/** Interior / exterior: título, imagem e pontos numerados com texto (e imagem opcional). */
+function viewField(name: string, label: string, title: string): Field {
+  return {
+    name,
+    label,
+    type: 'array',
+    maxRows: 1,
+    labels: { singular: label, plural: label },
+    fields: [
+      { name: 'title', label: 'Título', type: 'text', localized: true, admin: { description: `Ex.: "${title}".` } },
+      ...imageFields(),
+      {
+        name: 'points',
+        label: 'Pontos',
+        type: 'array',
+        labels: { singular: 'Ponto', plural: 'Pontos' },
+        fields: [
+          {
+            type: 'row',
+            fields: [
+              { name: 'x', label: 'Posição horizontal (%)', type: 'number', min: 0, max: 100, admin: { width: '33%' } },
+              { name: 'y', label: 'Posição vertical (%)', type: 'number', min: 0, max: 100, admin: { width: '33%' } },
+              {
+                name: 'side', label: 'Texto abre para', type: 'select', defaultValue: 'left', admin: { width: '34%', description: 'Só no interior.' },
+                options: [{ label: 'Esquerda', value: 'left' }, { label: 'Direita', value: 'right' }],
+              },
+            ],
+          },
+          { name: 'title', label: 'Título', type: 'text', localized: true },
+          { name: 'text', label: 'Texto', type: 'richText', localized: true },
+          ...imageFields('Imagem no texto (opcional)'),
+        ],
+      },
+    ],
+  }
 }

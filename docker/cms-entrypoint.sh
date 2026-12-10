@@ -46,15 +46,16 @@ if [ "$(cat data/.catalog-hash 2>/dev/null)" != "$CAT_HASH" ]; then
   fi
 fi
 
-# 3c. Imagens das páginas de produto (src/seed/product-pages.json): cria em cada produto a lista
-#     "Textos alternativos das imagens" (uma linha por imagem). Só quando o ficheiro muda; nunca apaga textos escritos.
-IMG_HASH="$(sha1sum src/seed/product-pages.json src/lib/product-images.mjs | sha1sum | cut -d' ' -f1)"
-if [ "$(cat data/.product-images-hash 2>/dev/null)" != "$IMG_HASH" ]; then
-  echo "[certoma-cms] product-pages.json mudou: a preparar os textos alternativos das imagens…"
-  if NODE_ENV=development npx payload run scripts/import-product-images.ts < /dev/null; then
-    echo "$IMG_HASH" > data/.product-images-hash
+# 3c. Páginas de produto (passo 5): copia o conteúdo das fichas do site antigo (src/seed/product-pages.json) para o
+#     separador "Página do produto" de cada produto. Cada produto só é importado uma vez; o que se editar no CMS fica.
+#     Ao guardar cada produto, a lista "Textos alternativos das imagens" atualiza-se sozinha.
+PAGES_HASH="$(sha1sum src/seed/product-pages.json scripts/import-product-pages.ts src/lib/rich-text.mjs src/lib/product-page-data.mjs | sha1sum | cut -d' ' -f1)"
+if [ "$(cat data/.product-pages-hash 2>/dev/null)" != "$PAGES_HASH" ]; then
+  echo "[certoma-cms] a importar o conteúdo das páginas de produto…"
+  if NODE_ENV=development npx payload run scripts/import-product-pages.ts < /dev/null; then
+    echo "$PAGES_HASH" > data/.product-pages-hash
   else
-    echo "[certoma-cms] AVISO: a preparação dos textos alternativos falhou (ver acima). A continuar."
+    echo "[certoma-cms] AVISO: a importação das páginas de produto falhou (ver acima). A continuar; o site usa o conteúdo antigo."
   fi
 fi
 

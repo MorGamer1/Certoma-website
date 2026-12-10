@@ -2,11 +2,10 @@
  * Página de produto (/produtos/{slug}): o mesmo aspeto e a mesma ordem de secções da ficha do site original,
  * com as correções de SEO por baixo. Usada por build-categories.mjs.
  *
- * Conteúdo: cms/src/seed/product-pages.json, lido das 150 fichas do www.certoma.pt a 2026-12-10 (banner, descrição,
- * características, vídeo, imagens, destaques, interior, exterior, galeria, relacionados). As imagens ainda vêm do
- * site atual (filesBase), como nas outras páginas. Nome, frase curta, categoria e campos SEO vêm do CMS, e também
- * o texto alternativo de cada imagem (Produtos › Textos alternativos das imagens; vazio = texto automático,
- * ver cms/src/lib/product-images.mjs).
+ * Conteúdo: o CMS (Produtos › Página do produto; ver cms/src/lib/product-page-data.mjs → pageDataFromCms). Os
+ * produtos que ainda não o têm, e os builds sem CMS, usam cms/src/seed/product-pages.json (as 150 fichas lidas do
+ * www.certoma.pt a 2026-12-10). Nome, frase curta, categoria, SEO e o texto alternativo de cada imagem vêm sempre
+ * do CMS (Produtos › Textos alternativos; vazio = texto automático, ver cms/src/lib/product-images.mjs).
  *
  * Secções (como no original): 0 banner · 1 navegação do produto · 2 descrição + características · 3 vídeo ·
  * 4 imagens · 5 destaques · 6 interior · 7 exterior · 8 galeria · 9 relacionados · 10 "Solicite o catálogo".
@@ -26,17 +25,19 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { BASE, e, ico } from './layout.mjs'
 import { altMap, productImages } from './cms/src/lib/product-images.mjs'
+import { normalizeJsonPage, specValueHtml } from './cms/src/lib/product-page-data.mjs'
 
 const HERE = fileURLToPath(new URL('.', import.meta.url))
 const DATA = JSON.parse(readFileSync(join(HERE, 'cms', 'src', 'seed', 'product-pages.json'), 'utf8'))
 const FILES = DATA.filesBase
 const BY_ID = new Map(DATA.products.map((p) => [String(p.id), p]))
 
-/** Conteúdo da ficha original de um produto (pelo ID no site antigo), ou null. */
-export const productPageData = (legacyId) => BY_ID.get(String(legacyId)) || null
+/** Conteúdo da ficha original de um produto (pelo ID no site antigo), no formato da página, ou null.
+ *  Só para produtos que ainda não têm a página no CMS e para os builds sem CMS. */
+export const productPageData = (legacyId) => normalizeJsonPage(BY_ID.get(String(legacyId)) || null)
 
 const sp = (n) => `<div class="spacer${n}"></div>`
-const img = (name) => (!name ? '' : /^https?:/.test(name) ? name : FILES + name)
+const img = (name) => (!name ? '' : /^(https?:|\/)/.test(name) ? name : FILES + name) // ficheiro do CMS (/api/media/…) ou endereço completo ficam como estão
 /** Texto simples de um bocado de HTML (para a meta description e o JSON-LD). */
 export const plain = (html) => String(html || '').replace(/<br\s*\/?>/gi, ' ').replace(/<\/(p|li|div)>/gi, ' ').replace(/<[^>]+>/g, '')
   .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#0?39;|&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>')
@@ -59,10 +60,10 @@ const arrowR = (extra = '') => ico('arrow-right', `t20 fixLongArrow${extra ? ' '
  * @param {object} o.d        productPageData(p.legacyId)
  * @param {object} o.sector, o.sub   setor e subcategoria principais
  * @param {(path:string)=>string} o.link   ligação a uma página do site a partir desta
- * @param {(legacyId)=>object|null} o.byLegacy   produto do catálogo pelo ID antigo (relacionados)
+ * @param {(key:string)=>object|null} o.relatedOf   produto do catálogo por chave ("cms:{id}" ou "legacy:{id}")
  * @returns {{ title, description, image, jsonLd, body }}
  */
-export function renderProduct({ p, d, sector, sub, link, byLegacy }) {
+export function renderProduct({ p, d, sector, sub, link, relatedOf }) {
   const name = p.name || d.title
   const short = p.shortText || d.short
   const quote = `${link('pedir-orcamento')}?produto=${encodeURIComponent(p.slug)}`
@@ -104,8 +105,8 @@ export function renderProduct({ p, d, sector, sub, link, byLegacy }) {
     ? `<div class="row justify-content-center">${d.specs.map((s) =>
       '<div class="col-12 col-md-3 mb-5 mb-md-0">' +
       (s.icon ? `<img src="${e(img(s.icon))}" class="d-block mx-auto" height="50" alt="" loading="lazy" decoding="async">` : '') +
-      `<div class="t50 poppins light text-center mt-4">${s.value}</div>` +
-      `<div class="poppins semibold text-center mt-3">${s.label}</div></div>`).join('')}</div>`
+      `<div class="t50 poppins light text-center mt-4">${specValueHtml(s.value)}</div>` +
+      `<div class="poppins semibold text-center mt-3">${e(s.label)}${s.note ? `<br><small>${e(s.note)}</small>` : ''}</div></div>`).join('')}</div>`
     : '<div class="row justify-content-center"></div>'
   const descSection = '<section id="description"><div class="container-fluid"><div class="row justify-content-center"><div class="col-12 col-lg-10 col-xxl-7">' +
     sp('90 md-spacer30') +
@@ -114,8 +115,12 @@ export function renderProduct({ p, d, sector, sub, link, byLegacy }) {
     `</div></div></div>${sp('60 md-spacer0')}</section>`
 
   // ---- 3 vídeo (iframe só carrega perto do ecrã)
+  // d.video: ID do YouTube; outro endereço (ex.: ficheiro .mp4 carregado) toca num <video>
+  const yt = !/^(https?:|\/)/.test(d.video || '')
   const video = d.video ? `<section id="video">${sp('60 xs-spacer30')}<div class="youtube100" data-aos="fade-left">` +
-    `<iframe src="https://www.youtube.com/embed/${e(d.video)}" title="Vídeo: ${e(name)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>` +
+    (yt
+      ? `<iframe src="https://www.youtube.com/embed/${e(d.video)}" title="Vídeo: ${e(name)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`
+      : `<video src="${e(d.video)}" controls preload="metadata" title="Vídeo: ${e(name)}"></video>`) +
     `</div>${sp('60 xs-spacer15')}</section>` : ''
 
   // ---- 4 imagens (carrossel centrado)
@@ -139,11 +144,17 @@ export function renderProduct({ p, d, sector, sub, link, byLegacy }) {
 
   // ---- 6 interior (pontos com o texto ao passar o rato; no telemóvel, painel montado pelo JavaScript)
   const num = (i) => String(i + 1).padStart(2, '0')
+  // imagem de um ponto (no original vinha dentro do texto, depois de duas quebras de linha)
+  const pointText = (sec, pt) => {
+    if (!pt.img) return pt.html
+    const tag = `<img src="${e(img(pt.img))}" alt="${alt(sec + '-ponto', pt.img)}" loading="lazy" decoding="async">`
+    return /<\/p>\s*$/.test(pt.html) ? pt.html.replace(/<\/p>\s*$/, `<br> <br> ${tag}</p>`) : `${pt.html}<p>${tag}</p>`
+  }
   const interior = d.interior ? `<section id="interior">${sp('90 md-spacer30')}` +
     `<h2 class="hx poppins t50 light text-center text-uppercase" data-aos="fade-up">${e(d.interior.title)}</h2>${sp('90 md-spacer15')}` +
     `<div class="position-relative"><img src="${e(img(d.interior.img))}" class="w-100" alt="${alt('interior', d.interior.img)}" loading="lazy" decoding="async">` +
     d.interior.points.map((pt, i) => `<div class="pointsInterior" style="left:${pt.x}%;top:${pt.y}%">${num(i)}` +
-      `<div class="contentItem customList ${pt.side === 'left' ? 'left' : 'right'}"><h3 class="hx t25 poppins light">${e(pt.title)}</h3>${sp('15')}<div class="t18">${pt.html}</div></div></div>`).join('') +
+      `<div class="contentItem customList ${pt.side === 'left' ? 'left' : 'right'}"><h3 class="hx t25 poppins light">${e(pt.title)}</h3>${sp('15')}<div class="t18">${pointText('interior', pt)}</div></div></div>`).join('') +
     '</div><a href="#interior" data-action="open-mobile-interior" class="btnBlue mx-3 mt-4 d-block d-lg-none text-center" data-aos="fade-up">Explorar o Interior ' + arrowR('tight') + '</a>' +
     '<div class="mobileInterior" aria-label="Interior" role="dialog"></div><div class="md-spacer15"></div></section>' : ''
 
@@ -156,7 +167,7 @@ export function renderProduct({ p, d, sector, sub, link, byLegacy }) {
       '<div class="row w-100"><div class="col-12 col-md-9 offset-md-3">' + sp('30') +
       `<div class="closeBtn bg-white ms-auto" data-action="close-exterior" role="button" aria-label="Fechar">${ico('times')}</div>${sp('30')}` +
       `<h3 class="hx t25 poppins light d-flex align-items-center"><span class="blueDot">${num(i)}</span>${e(pt.title)}</h3>${sp('15')}` +
-      `<div class="t18">${pt.html}</div>${sp('30')}</div></div></div>`).join('') +
+      `<div class="t18">${pointText('exterior', pt)}</div>${sp('30')}</div></div></div>`).join('') +
     '<div class="col-12 col-md-8 getHeightExterior"><div class="position-relative w-100">' +
     `<img src="${e(img(ext.img))}" class="w-100" alt="${alt('exterior', ext.img)}" loading="lazy" decoding="async">` +
     ext.points.map((pt, i) => `<div class="pointsExterior" data-id="${i + 1}" data-action="open-exterior" role="button" aria-label="${e(pt.title)}" style="left:${pt.x}%;top:${pt.y}%">${num(i)}</div>`).join('') +
@@ -185,7 +196,7 @@ export function renderProduct({ p, d, sector, sub, link, byLegacy }) {
     '<div class="modalGallery" role="dialog" aria-label="Galeria"></div><div class="md-spacer15"></div></section>' : ''
 
   // ---- 9 relacionados (mesmo cartão do menu e das categorias)
-  const rel = (d.related || []).map((id) => byLegacy(id)).filter(Boolean)
+  const rel = [...new Set((d.related || []).map((k) => relatedOf(k)).filter((r) => r && r.slug !== p.slug))]
   const related = rel.length ? `<section>${sp('90 md-spacer30')}<div class="container-fluid"><div class="row justify-content-center"><div class="col-12">` +
     `<h2 class="hx t50 poppins light text-center text-uppercase" data-aos="fade-up">Produtos Relacionados</h2>${sp('60 md-spacer15')}</div>` +
     '<div class="col-12 col-md-10 col-xxl-8 position-relative"><div class="slideRelated" data-aos="fade-up" data-aos-delay="200">' +

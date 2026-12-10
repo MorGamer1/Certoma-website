@@ -574,6 +574,24 @@ export interface Product {
   shortText?: string | null;
   brand?: (number | null) | Brand;
   categories?: (number | Category)[] | null;
+  pageBanner?:
+    | {
+        image?: (number | null) | Media;
+        /**
+         * Só conta se não houver ficheiro carregado.
+         */
+        imageUrl?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Ex.: "Varredoras". Vazio = nome da subcategoria principal.
+   */
+  navCat?: string | null;
+  /**
+   * Ex.: "Pequena e ágil".
+   */
+  descTitle?: string | null;
   description?: {
     root: {
       type: string;
@@ -590,8 +608,185 @@ export interface Product {
     [k: string]: unknown;
   } | null;
   /**
-   * Lista livre (sem limite de 3).
+   * Até 4 por linha. Os números do valor contam a subir quando aparecem no ecrã.
    */
+  pageSpecs?:
+    | {
+        /**
+         * Ex.: "1m3", "PM2.5/10", "ÁGUA".
+         */
+        value?: string | null;
+        /**
+         * Ex.: "CAPACIDADE DO CONTENTOR".
+         */
+        label?: string | null;
+        /**
+         * Por baixo da legenda, em letra pequena. Ex.: "*depende das condições da rota".
+         */
+        note?: string | null;
+        icon?: (number | null) | Media;
+        /**
+         * Só conta se não houver ficheiro carregado.
+         */
+        iconUrl?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Endereço do vídeo (ex.: https://www.youtube.com/watch?v=…). Vazio = sem secção de vídeo.
+   */
+  videoUrl?: string | null;
+  slideTitle?: string | null;
+  pageSlides?:
+    | {
+        image?: (number | null) | Media;
+        /**
+         * Só conta se não houver ficheiro carregado.
+         */
+        imageUrl?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Ex.: "Highlights".
+   */
+  highlightsTitle?: string | null;
+  pageHighlights?:
+    | {
+        image?: (number | null) | Media;
+        /**
+         * Só conta se não houver ficheiro carregado.
+         */
+        imageUrl?: string | null;
+        title?: string | null;
+        text?: {
+          root: {
+            type: string;
+            children: {
+              type: any;
+              version: number;
+              [k: string]: unknown;
+            }[];
+            direction: ('ltr' | 'rtl') | null;
+            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+            indent: number;
+            version: number;
+          };
+          [k: string]: unknown;
+        } | null;
+        id?: string | null;
+      }[]
+    | null;
+  pageInterior?:
+    | {
+        /**
+         * Ex.: "Explore o interior".
+         */
+        title?: string | null;
+        image?: (number | null) | Media;
+        /**
+         * Só conta se não houver ficheiro carregado.
+         */
+        imageUrl?: string | null;
+        points?:
+          | {
+              x?: number | null;
+              y?: number | null;
+              /**
+               * Só no interior.
+               */
+              side?: ('left' | 'right') | null;
+              title?: string | null;
+              text?: {
+                root: {
+                  type: string;
+                  children: {
+                    type: any;
+                    version: number;
+                    [k: string]: unknown;
+                  }[];
+                  direction: ('ltr' | 'rtl') | null;
+                  format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                  indent: number;
+                  version: number;
+                };
+                [k: string]: unknown;
+              } | null;
+              image?: (number | null) | Media;
+              /**
+               * Só conta se não houver ficheiro carregado.
+               */
+              imageUrl?: string | null;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  pageExterior?:
+    | {
+        /**
+         * Ex.: "Explore o exterior".
+         */
+        title?: string | null;
+        image?: (number | null) | Media;
+        /**
+         * Só conta se não houver ficheiro carregado.
+         */
+        imageUrl?: string | null;
+        points?:
+          | {
+              x?: number | null;
+              y?: number | null;
+              /**
+               * Só no interior.
+               */
+              side?: ('left' | 'right') | null;
+              title?: string | null;
+              text?: {
+                root: {
+                  type: string;
+                  children: {
+                    type: any;
+                    version: number;
+                    [k: string]: unknown;
+                  }[];
+                  direction: ('ltr' | 'rtl') | null;
+                  format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                  indent: number;
+                  version: number;
+                };
+                [k: string]: unknown;
+              } | null;
+              image?: (number | null) | Media;
+              /**
+               * Só conta se não houver ficheiro carregado.
+               */
+              imageUrl?: string | null;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * As 4 primeiras aparecem na página; as outras abrem em ecrã inteiro.
+   */
+  pageGallery?:
+    | {
+        image?: (number | null) | Media;
+        /**
+         * Só conta se não houver ficheiro carregado.
+         */
+        imageUrl?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Vazio = "Solicite o catálogo de produto".
+   */
+  catalogTitle?: string | null;
+  pageImported?: boolean | null;
   highlights?:
     | {
         title: string;
@@ -607,8 +802,6 @@ export interface Product {
         id?: string | null;
       }[]
     | null;
-  cover?: (number | null) | Media;
-  hoverImage?: (number | null) | Media;
   gallery?:
     | {
         image: number | Media;
@@ -616,9 +809,10 @@ export interface Product {
       }[]
     | null;
   /**
-   * YouTube ou ficheiro mp4.
+   * Nos cartões: menu, categorias, pesquisa e relacionados.
    */
-  videoUrl?: string | null;
+  cover?: (number | null) | Media;
+  hoverImage?: (number | null) | Media;
   legacyCoverUrl?: string | null;
   legacyHoverUrl?: string | null;
   /**
@@ -1102,7 +1296,94 @@ export interface ProductsSelect<T extends boolean = true> {
   shortText?: T;
   brand?: T;
   categories?: T;
+  pageBanner?:
+    | T
+    | {
+        image?: T;
+        imageUrl?: T;
+        id?: T;
+      };
+  navCat?: T;
+  descTitle?: T;
   description?: T;
+  pageSpecs?:
+    | T
+    | {
+        value?: T;
+        label?: T;
+        note?: T;
+        icon?: T;
+        iconUrl?: T;
+        id?: T;
+      };
+  videoUrl?: T;
+  slideTitle?: T;
+  pageSlides?:
+    | T
+    | {
+        image?: T;
+        imageUrl?: T;
+        id?: T;
+      };
+  highlightsTitle?: T;
+  pageHighlights?:
+    | T
+    | {
+        image?: T;
+        imageUrl?: T;
+        title?: T;
+        text?: T;
+        id?: T;
+      };
+  pageInterior?:
+    | T
+    | {
+        title?: T;
+        image?: T;
+        imageUrl?: T;
+        points?:
+          | T
+          | {
+              x?: T;
+              y?: T;
+              side?: T;
+              title?: T;
+              text?: T;
+              image?: T;
+              imageUrl?: T;
+              id?: T;
+            };
+        id?: T;
+      };
+  pageExterior?:
+    | T
+    | {
+        title?: T;
+        image?: T;
+        imageUrl?: T;
+        points?:
+          | T
+          | {
+              x?: T;
+              y?: T;
+              side?: T;
+              title?: T;
+              text?: T;
+              image?: T;
+              imageUrl?: T;
+              id?: T;
+            };
+        id?: T;
+      };
+  pageGallery?:
+    | T
+    | {
+        image?: T;
+        imageUrl?: T;
+        id?: T;
+      };
+  catalogTitle?: T;
+  pageImported?: T;
   highlights?:
     | T
     | {
@@ -1118,15 +1399,14 @@ export interface ProductsSelect<T extends boolean = true> {
         text?: T;
         id?: T;
       };
-  cover?: T;
-  hoverImage?: T;
   gallery?:
     | T
     | {
         image?: T;
         id?: T;
       };
-  videoUrl?: T;
+  cover?: T;
+  hoverImage?: T;
   legacyCoverUrl?: T;
   legacyHoverUrl?: T;
   imageAlts?:

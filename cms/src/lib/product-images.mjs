@@ -3,13 +3,15 @@
  *
  * Usado em dois sítios, para dizerem sempre o mesmo:
  *   - product-page.mjs (gerador do site): alt de cada imagem = o do CMS, ou o automático se estiver vazio;
- *   - cms/scripts/import-product-images.ts: preenche a lista "Textos alternativos das imagens" de cada produto
- *     no CMS, uma linha por imagem, com o sítio onde aparece e o texto automático.
+ *   - cms/src/lib/product-alts.ts: preenche a lista "Textos alternativos das imagens" de cada produto no CMS,
+ *     uma linha por imagem, com o sítio onde aparece e o texto automático.
  *
  * A chave de cada imagem ("secção:ficheiro") liga a linha do CMS à imagem na página, mesmo que a ordem mude.
  * Os ícones das características e os do site (catálogo, elétrico) são decorativos: alt vazio, não entram na lista.
  *
- * @param {object} d     conteúdo da ficha (cms/src/seed/product-pages.json)
+ * As linhas do CMS são atualizadas sozinhas sempre que o produto é guardado (cms/src/lib/product-alts.ts).
+ *
+ * @param {object} d     conteúdo da página (formato de product-page-data.mjs)
  * @param {string} name  nome do produto
  * @param {string} [cover] imagem de capa (listagens e relacionados), se houver
  * @param {string} [shortText]
@@ -24,8 +26,12 @@ export function productImages(d, name, cover = '', shortText = '') {
     add('banner', d.banner, 'Banner do topo', name)
     ;(d.slides || []).forEach((s, i, a) => add('imagens', s, `Imagens (carrossel) ${i + 1} de ${a.length}`, `${name}, imagem ${i + 1} de ${a.length}`))
     ;(d.highlights || []).forEach((h, i) => add('destaques', h.img, `Destaque ${i + 1}${h.title ? `: ${h.title}` : ''}`, h.title ? `${name}: ${h.title.toLowerCase()}` : name))
-    if (d.interior) add('interior', d.interior.img, 'Interior', `${name}: interior`)
-    if (d.exterior) add('exterior', d.exterior.img, 'Exterior', `${name}: exterior`)
+    for (const [sec, label, v] of [['interior', 'Interior', d.interior], ['exterior', 'Exterior', d.exterior]]) {
+      if (!v) continue
+      add(sec, v.img, label, `${name}: ${label.toLowerCase()}`)
+      ;(v.points || []).forEach((pt, i) => add(`${sec}-ponto`, pt.img, `${label}, ponto ${i + 1}${pt.title ? `: ${pt.title}` : ''}`,
+        pt.title ? `${name}: ${String(pt.title).toLowerCase()}` : `${name}: ${label.toLowerCase()}`))
+    }
     ;(d.gallery || []).forEach((g, i, a) => add('galeria', g, `Galeria ${i + 1} de ${a.length}`, `${name}, galeria, imagem ${i + 1} de ${a.length}`))
   }
   return out

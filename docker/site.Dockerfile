@@ -8,7 +8,7 @@ WORKDIR /app
 COPY build.mjs build-pages.mjs build-maintenance.mjs build-categories.mjs layout.mjs page-blocks.mjs seo.mjs check-seo.mjs build-seo-files.mjs build-redirects.mjs redirects.mjs redirects.json product-page.mjs ./
 COPY pages/ ./pages/
 COPY assets/ ./assets/
-COPY cms/src/lib/render-block.mjs cms/src/lib/product-images.mjs ./cms/src/lib/
+COPY cms/src/lib/render-block.mjs cms/src/lib/product-images.mjs cms/src/lib/product-page-data.mjs cms/src/lib/rich-text.mjs ./cms/src/lib/
 COPY cms/src/seed/home-data.json cms/src/seed/inner-pages.json cms/src/seed/catalog.json cms/src/seed/product-pages.json ./cms/src/seed/
 COPY docker/site-builder.mjs ./docker/site-builder.mjs
 COPY docker/site-nginx.conf /etc/nginx/http.d/site.conf

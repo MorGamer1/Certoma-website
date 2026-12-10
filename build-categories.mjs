@@ -25,6 +25,7 @@ import { ASSET_V, BASE, SPRITE, cmsCatalogDocs, cmsGet, createLayout, e, loadCms
 import { loadAllPages } from './page-blocks.mjs'
 import { canonicalUrl, resolveSeo, seoHead } from './seo.mjs'
 import { coverAlt, plain, productPageData, renderProduct } from './product-page.mjs'
+import { hasCmsPage, pageDataFromCms } from './cms/src/lib/product-page-data.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const { values: ARGS } = parseArgs({
@@ -85,9 +86,12 @@ async function loadCatalog() {
         })(),
         products: prods.filter((p) => (p.categories || []).some((x) => refId(x) === sub.id)).map((p) => ({
           name: p.name, slug: p.slug, legacyId: p.legacyId, shortText: p.shortText || '', cover: media(p.cover, p.legacyCoverUrl),
-          filter: p.filterLabel || '', group: refId((p.categories || [])[0]) === sub.id ? p.groupLabel || '' : '', // grupo só na 1.ª categoria brand: p.brand && typeof p.brand === 'object' ? p.brand.name : '',
+          filter: p.filterLabel || '', group: refId((p.categories || [])[0]) === sub.id ? p.groupLabel || '' : '', // grupo só na 1.ª categoria
+          brand: p.brand && typeof p.brand === 'object' ? p.brand.name : '',
           tags: tags(p.searchTags), electric: p.electric, content: richTextToPlain(p.description), seo: p.seo || {},
-          imageAlts: p.imageAlts || [],
+          imageAlts: p.imageAlts || [], id: p.id,
+          // conteúdo da página (separador "Página do produto"); sem ele, a página usa a ficha antiga (product-pages.json)
+          page: hasCmsPage(p) ? pageDataFromCms(p, media) : null,
         })),
       })),
     }
@@ -305,6 +309,13 @@ for (const s of catalog) for (const sub of s.subs) for (const p of sub.products)
 // produtos que eram repetidos no site antigo (ex.: 163 = 10): os "relacionados" que apontavam para a cópia passam a apontar para o produto único
 const SAME_AS = (() => { try { return JSON.parse(readFileSync(new URL('./redirects.json', import.meta.url), 'utf8')).produtosIguais || {} } catch { return {} } })()
 const byLegacy = new Map([...firstOf.values()].filter((x) => x.p.legacyId != null).map((x) => [String(x.p.legacyId), x.p]))
+const byCmsId = new Map([...firstOf.values()].filter((x) => x.p.id != null).map((x) => [String(x.p.id), x.p]))
+/** Produto relacionado por chave: "cms:{id}" (CMS) ou "legacy:{id}" (ID no site antigo). */
+const relatedOf = (key) => {
+  const [kind, id] = String(key).split(':')
+  if (kind === 'cms') return byCmsId.get(id) || null
+  return byLegacy.get(id) || byLegacy.get(String(SAME_AS[id] ?? '')) || null
+}
 
 function productShell(path, trail, r) {
   const root = rootOf(path)
@@ -336,7 +347,7 @@ let products = 0, stubs = 0
 const named = new Set()
 for (const { p, s, sub } of firstOf.values()) {
   const path = 'produtos/' + p.slug
-  const d = productPageData(p.legacyId)
+  const d = p.page || productPageData(p.legacyId)
   // Produto repetido no CMS (o mesmo nome noutra subcategoria, ex. Macro M40 / macro-m40-2): fica com a página
   // provisória, como antes do passo 4. Uma segunda página igual repetia título e descrição e a verificação SEO
   // bloqueava a publicação do site inteiro.
@@ -344,7 +355,7 @@ for (const { p, s, sub } of firstOf.values()) {
   named.add(p.name.trim().toLowerCase())
   if (!d || dup) { write(path, productStub(p, s, sub)); stubs++; continue }
   const trail = [['Início', ''], [s.name, `categorias/${s.slug}`], [sub.name, `categorias/${s.slug}/${sub.slug}`], [p.name, path]]
-  const r = renderProduct({ p, d, sector: s, sub, link: (to) => linkTo(path, to), byLegacy: (id) => byLegacy.get(String(id)) || byLegacy.get(String(SAME_AS[id] ?? '')) || null })
+  const r = renderProduct({ p, d, sector: s, sub, link: (to) => linkTo(path, to), relatedOf })
   write(path, rewriteLinks(productShell(path, trail, r), path)); products++
 }
 
