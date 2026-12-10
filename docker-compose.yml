@@ -45,6 +45,8 @@ services:
       - PREVIEW_KEY=${PREVIEW_KEY:-}  # link secreto: /__preview?key=ESTA-CHAVE (vazio = nova a cada arranque, ver logs)
       - INDEXABLE=${INDEXABLE:-0}     # 1 só no lançamento (todas as páginas indexáveis pelo Google)
       - SITE_URL=${SITE_URL:-https://certoma.navegamoreira.casa}  # ⚠ lançamento: https://www.certoma.pt
+    volumes:
+      - site-data:/site             # versões publicadas do site; se um build falhar, a última boa continua no ar
     ports:
       - "30390:8080"                # site: http://IP-do-servidor:30390 (porta do servidor : porta dentro do container)
     depends_on:
@@ -54,3 +56,4 @@ services:
 volumes:
   cms-data:
   cms-media:
+  site-data:

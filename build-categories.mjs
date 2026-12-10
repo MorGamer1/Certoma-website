@@ -54,9 +54,10 @@ async function loadCatalog() {
       subs: s.subcategories.map((sub) => ({
         name: sub.name, slug: sub.slug, seo: { title: sub.seoTitle, description: sub.seoDescription }, intro: sub.intro, tags: sub.searchTags,
         pageTitle: '', banner: '',
-        products: c.products.filter((p) => p.subcategory === sub.legacyId).map((p) => ({
+        // um produto pode estar em várias subcategorias (alsoIn); o grupo só conta na principal
+        products: c.products.filter((p) => p.subcategory === sub.legacyId || (p.alsoIn || []).includes(sub.legacyId)).map((p) => ({
           name: p.name, slug: p.slug, legacyId: p.legacyId, shortText: p.shortText, cover: p.cover ? c.filesBase + p.cover : '',
-          filter: p.filterLabel, group: p.group, brand: p.brand, tags: p.searchTags, electric: p.electric, content: p.content || '',
+          filter: p.filterLabel, group: p.subcategory === sub.legacyId ? p.group : '', brand: p.brand, tags: p.searchTags, electric: p.electric, content: p.content || '',
           seo: { title: p.seoTitle || '', description: p.seoDescription || '' },
         })),
       })),
@@ -84,7 +85,7 @@ async function loadCatalog() {
         })(),
         products: prods.filter((p) => (p.categories || []).some((x) => refId(x) === sub.id)).map((p) => ({
           name: p.name, slug: p.slug, legacyId: p.legacyId, shortText: p.shortText || '', cover: media(p.cover, p.legacyCoverUrl),
-          filter: p.filterLabel || '', group: p.groupLabel || '', brand: p.brand && typeof p.brand === 'object' ? p.brand.name : '',
+          filter: p.filterLabel || '', group: refId((p.categories || [])[0]) === sub.id ? p.groupLabel || '' : '', // grupo só na 1.ª categoria brand: p.brand && typeof p.brand === 'object' ? p.brand.name : '',
           tags: tags(p.searchTags), electric: p.electric, content: richTextToPlain(p.description), seo: p.seo || {},
           imageAlts: p.imageAlts || [],
         })),
@@ -300,6 +301,8 @@ for (const s of catalog) {
 // páginas de produto: a primeira subcategoria onde o produto aparece é a principal (caminho e "Mais em")
 const firstOf = new Map()
 for (const s of catalog) for (const sub of s.subs) for (const p of sub.products) if (!firstOf.has(p.slug)) firstOf.set(p.slug, { p, s, sub })
+// produtos que eram repetidos no site antigo (ex.: 163 = 10): os "relacionados" que apontavam para a cópia passam a apontar para o produto único
+const SAME_AS = (() => { try { return JSON.parse(readFileSync(new URL('./redirects.json', import.meta.url), 'utf8')).produtosIguais || {} } catch { return {} } })()
 const byLegacy = new Map([...firstOf.values()].filter((x) => x.p.legacyId != null).map((x) => [String(x.p.legacyId), x.p]))
 
 function productShell(path, trail, r) {
@@ -340,18 +343,21 @@ for (const { p, s, sub } of firstOf.values()) {
   named.add(p.name.trim().toLowerCase())
   if (!d || dup) { write(path, productStub(p, s, sub)); stubs++; continue }
   const trail = [['Início', ''], [s.name, `categorias/${s.slug}`], [sub.name, `categorias/${s.slug}/${sub.slug}`], [p.name, path]]
-  const r = renderProduct({ p, d, sector: s, sub, link: (to) => linkTo(path, to), byLegacy: (id) => byLegacy.get(String(id)) || null })
+  const r = renderProduct({ p, d, sector: s, sub, link: (to) => linkTo(path, to), byLegacy: (id) => byLegacy.get(String(id)) || byLegacy.get(String(SAME_AS[id] ?? '')) || null })
   write(path, rewriteLinks(productShell(path, trail, r), path)); products++
 }
 
 // índice da pesquisa: endereços relativos à raiz do site (o home.js junta a raiz certa)
 const rootRel = (path) => (CLEAN ? '/' + path : path + '.html')
 const items = []
+const seenInSearch = new Set()
 for (const s of catalog) {
   items.push({ type: 'c', t: s.name, s: 'Setor', u: rootRel(`categorias/${s.slug}`), k: [s.name, ...s.tags].join(' ') })
   for (const sub of s.subs) {
     items.push({ type: 'c', t: sub.name, s: s.name, u: rootRel(`categorias/${s.slug}/${sub.slug}`), k: [sub.name, s.name, ...sub.tags, ...s.tags].join(' ') })
     for (const p of sub.products) {
+      if (seenInSearch.has(p.slug)) continue // produto em várias subcategorias: uma só entrada na pesquisa
+      seenInSearch.add(p.slug)
       items.push({
         type: 'p', t: p.name, s: `${s.name} › ${sub.name}${p.group && p.group !== sub.name ? ' › ' + p.group : ''}`,
         u: rootRel('produtos/' + p.slug), i: p.cover, d: p.shortText || sub.name,

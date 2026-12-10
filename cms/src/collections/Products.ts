@@ -58,7 +58,27 @@ export const Products: CollectionConfig = {
         {
           label: 'Geral',
           fields: [
-            { name: 'name', label: 'Nome', type: 'text', required: true },
+            {
+              name: 'name',
+              label: 'Nome',
+              type: 'text',
+              required: true,
+              // Um produto = uma página. Para o mostrar noutra subcategoria, acrescenta-se a categoria; não se duplica.
+              // (Dois produtos iguais faziam duas páginas com o mesmo título e descrição.)
+              validate: async (value: string | null | undefined, { req, id }: { req: any; id?: string | number }) => {
+                const name = String(value || '').trim()
+                if (!name) return 'Obrigatório.'
+                const { docs } = await req.payload.find({
+                  collection: 'products', where: { name: { like: name } }, limit: 20, depth: 0, draft: true, pagination: false, req,
+                })
+                const clash = (docs as { id: string | number; name?: string }[]).find(
+                  (d) => d.id !== id && String(d.name || '').trim().toLowerCase() === name.toLowerCase(),
+                )
+                return clash
+                  ? `Já existe um produto com este nome ("${clash.name}"). Para o mostrar noutra subcategoria, abre esse produto e acrescenta a subcategoria no campo "Categorias".`
+                  : true
+              },
+            },
             { name: 'shortText', label: 'Frase curta', type: 'text', localized: true, admin: { description: 'Aparece por baixo do nome nas listagens. Ex.: "Ultra compacta".' } },
             { name: 'brand', label: 'Marca', type: 'relationship', relationTo: 'brands' },
             { name: 'categories', label: 'Categorias', type: 'relationship', relationTo: 'categories', hasMany: true },

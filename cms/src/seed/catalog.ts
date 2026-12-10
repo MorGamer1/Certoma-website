@@ -17,12 +17,16 @@ type Product = {
   legacyId: number; slug: string; name: string; shortText: string; cover: string; filterLabel: string
   electric: boolean; h2: boolean; subcategory: number; group: string; brand: string | null; searchTags: string[]
   content?: string
+  /** outras subcategorias onde o mesmo produto aparece (um produto, uma página, várias categorias) */
+  alsoIn?: number[]
 }
 const catalog = JSON.parse(readFileSync(new URL('./catalog.json', import.meta.url), 'utf8')) as {
   filesBase: string
   sectors: Sector[]
   products: Product[]
   search: { featured: number[] }
+  /** produtos que eram cópias de outro (mesmo produto noutra subcategoria): apagados, o original fica nas duas */
+  merged?: { from: number; into: number }[]
 }
 
 type Id = number | string
@@ -85,6 +89,16 @@ export async function importCatalog(payload: Payload) {
     for (const c of s.subcategories) subId.set(c.legacyId, await upsertCategory(payload, c, sid))
   }
 
+  // cópias antigas (ex.: Macro M40 em "Varredoras aspiradoras"): apaga-as antes de atualizar os originais,
+  // que passam a estar nas duas subcategorias. O endereço antigo da cópia redireciona (redirects.json).
+  for (const m of catalog.merged || []) {
+    const copy = await findOne(payload, 'products', { legacyId: { equals: m.from } })
+    if (copy) {
+      await payload.delete({ collection: 'products', id: copy.id })
+      payload.logger.info(`Catálogo: produto repetido (ID antigo ${m.from}) apagado; fica o ${m.into}, em várias subcategorias.`)
+    }
+  }
+
   const brands = new Map<string, Id>()
   for (const p of catalog.products) {
     const data = {
@@ -95,7 +109,7 @@ export async function importCatalog(payload: Payload) {
       searchTags: p.searchTags.join(', ') || undefined,
       electric: p.electric,
       h2: p.h2,
-      categories: [subId.get(p.subcategory)!],
+      categories: [p.subcategory, ...(p.alsoIn || [])].map((id) => subId.get(id)!).filter(Boolean),
       brand: await brandId(payload, p.brand, brands),
       legacyCoverUrl: p.cover ? catalog.filesBase + p.cover : undefined,
       _status: 'published',

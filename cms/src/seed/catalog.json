@@ -810,7 +810,10 @@
    "subcategory": 6,
    "group": "Varredoras",
    "brand": "Macro",
-   "searchTags": []
+   "searchTags": [],
+   "alsoIn": [
+    65
+   ]
   },
   {
    "legacyId": 10,
@@ -824,7 +827,10 @@
    "subcategory": 6,
    "group": "Varredoras",
    "brand": "Macro",
-   "searchTags": []
+   "searchTags": [],
+   "alsoIn": [
+    65
+   ]
   },
   {
    "legacyId": 8,
@@ -2648,36 +2654,6 @@
    "content": "PRÁTICO E SIMPLES DE USAR\nO sistema de limpeza de vidros UNGER é o dos mais eficientes água pura (desmineralizada). Equipado com 1, 2 ou 4 sacos de resina de 6 litros, produz até 6.140 lts de água pura para mais de 20 horas de trabalho. O sistema FastLock e a tampa amovível permitem uma rápida e fácil abertura para substituição da resina. O medidor de TDS (Total Dissolved Solids) permite uma medição instantânea da água.\nLigação fácil da mangueira com sistema de engate rápido.\nVÁRIOS MODELOS DISPONÍVEIS\nLIMPEZA SUSTENTÁVEL\n100% amigo do meio ambiente;\n100% seguro – trabalho realizado no solo, evitando quedas, muitas vezes fatais\nALTO DESEMPENHO\nExcelente acessibilidade a superfícies horizontais e verticais;\nExcelente custo benefício."
   },
   {
-   "legacyId": 163,
-   "slug": "macro-m60",
-   "name": "MACRO M60",
-   "shortText": "Limpeza Extrema",
-   "cover": "m60ezgif.comwebptopngconverter_65c3ade0b4a78.png",
-   "filterLabel": "6 m3",
-   "electric": false,
-   "h2": false,
-   "subcategory": 65,
-   "group": "",
-   "brand": "Macro",
-   "searchTags": [],
-   "content": "ASPIRAÇÃO MECÂNICA\nA M60 é a varredora de aspiração mecânica mais avançada da atualidade. Durante anos a tecnologia MACRO concentrou-se em quatro objetivos: facilidade de utilização, redução do consumo de combustível, baixo impacto sobre o meio ambiente e rápido retorno do investimento.\nAs varredoras MACRO são mecânico-aspiradoras que aproveitam a força mecânica das escovas para recolher resíduos. O contentor de 6 m3 de volume e os 6.000 kg de carga útil são características incomparáveis de desempenho, permitindo trabalhar nas condições mais pesadas, tanto no ambiente urbano como no industrial.\nCompacta e fiável\nCondução cómoda e segura\nLimpeza extrema\nGrande capacidade de carga\nDesgaste reduzido das escovas\nMenor consumo de combustível\nDireção às quatro rodas\nCabine espaçosa"
-  },
-  {
-   "legacyId": 164,
-   "slug": "macro-m40",
-   "name": "MACRO M40",
-   "shortText": "Limpeza extrema",
-   "cover": "MCROM40_65c3ac8230dd9.png",
-   "filterLabel": "4/5 m3",
-   "electric": false,
-   "h2": false,
-   "subcategory": 65,
-   "group": "",
-   "brand": "Macro",
-   "searchTags": [],
-   "content": "VARREDORA MONTADA EM CHASSIS\nA M40 é a varredora mecânica mais avançada da atualidade. Durante anos a tecnologia MACRO concentrou-se em quatro objetivos: facilidade de utilização, redução do consumo de combustível, baixo impacto sobre o meio ambiente e rápido retorno do investimento.\nAs varredoras MACRO aproveitam a força mecânica das escovas para recolher resíduos. O contentor de 4 m3 de volume e a excelente carga útil são características incomparáveis de desempenho, permitindo trabalhar nas condições mais pesadas, tanto no ambiente urbano como no industrial.\nCompacta e fiável\nCondução cómoda e segura\nDireção às quatro rodas\nLimpeza extrema\nGrande capacidade de carga\nCabine espaçosa"
-  },
-  {
    "legacyId": 153,
    "slug": "disab-camiao",
    "name": "DISAB CAMIÃO",
@@ -2851,5 +2827,15 @@
    79,
    81
   ]
- }
+ },
+ "merged": [
+  {
+   "from": 163,
+   "into": 10
+  },
+  {
+   "from": 164,
+   "into": 27
+  }
+ ]
 }

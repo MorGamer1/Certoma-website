@@ -165,8 +165,9 @@ export function loadFixedData() {
       cs.subcategories.map((c) => [c.legacyId, menuName.get(c.legacyId) || c.name, `${BASE}/categorias/${cs.slug}/${c.slug}`]),
       s.menuListTitle,
       ['TUDO', ...s.menuFilters],
-      cat.products.filter((p) => subIds.has(p.subcategory)).map((p) => [
-        `${p.legacyId}/${p.slug}`, p.name, p.shortText || '', p.cover ? cat.filesBase + p.cover : '', p.filterLabel || '', p.electric ? 1 : 0, p.subcategory,
+      cat.products.filter((p) => subIds.has(p.subcategory) || (p.alsoIn || []).some((x) => subIds.has(x))).map((p) => [
+        `${p.legacyId}/${p.slug}`, p.name, p.shortText || '', p.cover ? cat.filesBase + p.cover : '', p.filterLabel || '', p.electric ? 1 : 0,
+        subIds.has(p.subcategory) ? p.subcategory : (p.alsoIn || []).find((x) => subIds.has(x)), // subcategoria neste setor
       ]),
       `${BASE}/categorias/${cs.slug}`,
     ]

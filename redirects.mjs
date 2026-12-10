@@ -33,10 +33,11 @@ export function normalizeTarget(raw) {
 
 /**
  * Tabela de redirecionamentos a partir das três origens.
- * @param {{ cms?: {from,to,code}[], file?: {from,to,code}[], products?: {legacyId,slug}[] }} src
+ * @param {{ cms?: {from,to,code}[], file?: {from,to,code}[], products?: {legacyId,slug}[], aliases?: Record<string,number|string> }} src
+ *   aliases: ID antigo de um produto repetido -> ID antigo do produto que ficou (redirects.json › produtosIguais)
  * @returns {{ exact: Record<string,{to:string,code:number,source:string}>, products: Record<string,string> }}
  */
-export function buildTable({ cms = [], file = [], products = [] } = {}) {
+export function buildTable({ cms = [], file = [], products = [], aliases = {} } = {}) {
   const exact = {}
   const add = (list, source) => {
     for (const r of list) {
@@ -50,6 +51,7 @@ export function buildTable({ cms = [], file = [], products = [] } = {}) {
   add(file, 'redirects.json')
   const byId = {}
   for (const p of products) if (p && p.legacyId != null && p.slug) byId[String(p.legacyId)] = p.slug
+  for (const [from, to] of Object.entries(aliases || {})) if (!byId[from] && byId[String(to)]) byId[from] = byId[String(to)]
   return { exact, products: byId }
 }
 

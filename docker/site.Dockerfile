@@ -15,4 +15,4 @@ COPY docker/site-nginx.conf /etc/nginx/http.d/site.conf
 
 ENV CMS_URL=http://cms:3000 OUT_DIR=/site CHECK_EVERY=15
 EXPOSE 8080
-CMD ["sh", "-c", "mkdir -p /site && nginx && exec node docker/site-builder.mjs"]
+CMD ["sh", "-c", "mkdir -p /site/releases && nginx && exec node docker/site-builder.mjs"]

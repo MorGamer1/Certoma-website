@@ -20,7 +20,8 @@ const HERE = fileURLToPath(new URL('.', import.meta.url))
 const { values: ARGS } = parseArgs({ options: { out: { type: 'string', default: HERE }, cms: { type: 'string' }, locale: { type: 'string', default: 'pt' } } })
 const OUT = resolve(ARGS.out)
 
-const file = JSON.parse(readFileSync(join(HERE, 'redirects.json'), 'utf8')).redirects || []
+const FILE = JSON.parse(readFileSync(join(HERE, 'redirects.json'), 'utf8'))
+const file = FILE.redirects || []
 let cms = []
 let products
 if (ARGS.cms) {
@@ -32,7 +33,7 @@ if (ARGS.cms) {
   products = JSON.parse(readFileSync(join(HERE, 'cms', 'src', 'seed', 'catalog.json'), 'utf8')).products
 }
 
-const table = buildTable({ cms, file, products })
+const table = buildTable({ cms, file, products, aliases: FILE.produtosIguais || {} })
 writeFileSync(join(OUT, '_redirects.json'), JSON.stringify(table), 'utf8')
 const n = Object.keys(table.exact).length
 console.log(`_redirects.json: ${n} regras (${cms.length} do CMS, ${file.length} de redirects.json) + ${Object.keys(table.products).length} produtos pelo ID antigo, em ${OUT}`)

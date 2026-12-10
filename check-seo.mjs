@@ -1,28 +1,27 @@
 #!/usr/bin/env node
 /**
- * Verificação SEO das páginas geradas. Corre no fim de cada build (docker/site-builder.mjs):
- * se encontrar um ERRO, sai com código 1 e o site anterior continua no ar.
+ * Verificação das páginas geradas. Corre no fim de cada build (docker/site-builder.mjs).
+ *
+ * Regra: um problema de conteúdo nunca deita o site abaixo. Só um ERRO impede a publicação, e ERRO é só o que
+ * deixaria o site partido ou perigoso; tudo o resto é AVISO (aparece no registo do build e em /__build/status,
+ * e o site publica na mesma).
  *
  * Uso:  node check-seo.mjs [pasta]      (por omissão, a pasta do projeto)
  *
- * ERRO (bloqueia a publicação)                  AVISO (só fica no registo do build)
- *   - página sem <title>                           - título com mais de 60 caracteres
- *   - título repetido noutra página                - página sem meta description
- *   - meta description repetida noutra página      - meta description com mais de 160 caracteres
- *   - sem canonical, ou canonical não absoluto     - página sem H1
- *   - canonical repetido noutra página             - páginas com robots diferentes entre si
- *   - mais de um H1
- *   - <html lang> diferente de "pt-PT"
- *   - página indexável com canonical fora de https://www.certoma.pt (variável SITE_URL esquecida)
+ * ERRO (não publica; o site anterior continua no ar)
+ *   - falta uma página essencial: início, 404, contactos, pedir orçamento, pelo menos uma categoria e um produto
+ *   - falta sitemap.xml ou robots.txt; sitemap vazio, com endereços fora de SITE_URL ou sem página gerada
+ *   - página indexável com canonical fora de https://www.certoma.pt (SITE_URL de testes esquecida no lançamento)
+ *   - páginas indexáveis com um robots.txt que bloqueia o site todo
+ *   - redirecionamento em ciclo (A → B → A)
  *
- * Redirecionamentos (_redirects.json, build-redirects.mjs): ERRO se um destino for também origem de outro
- * redirecionamento (cadeia ou ciclo); AVISO se o destino não tiver página gerada.
- *
- * Ficheiros (ERRO): falta 404.html, sitemap.xml ou robots.txt; a 404 sem noindex; sitemap vazio ou com endereços
- * fora de SITE_URL; páginas indexáveis com um robots.txt que bloqueia o site todo.
+ * AVISO (publica na mesma; corrigir no CMS)
+ *   - título ou meta description em falta, repetidos ou longos; canonical em falta, relativo ou repetido
+ *   - nenhum ou mais de um H1; <html lang> diferente de "pt-PT"; 404 sem noindex
+ *   - redirecionamento em cadeia ou para uma página que ainda não existe; páginas com robots diferentes
  *
  * Ignora as páginas provisórias de produto (marca certoma:product-stub), a página "Em breve" (manutencao.html)
- * e a 404 (só confirma que existe e tem noindex).
+ * e a 404 (só confirma que existe).
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'
@@ -65,13 +64,13 @@ for (const file of htmlFiles(DIR).sort()) {
   checked++
 
   const lang = (html.match(/<html[^>]*\blang="([^"]*)"/i) || [])[1]
-  if (lang !== 'pt-PT') errors.push(`${page}: <html lang> é "${lang ?? '(vazio)'}", devia ser "pt-PT"`)
+  if (lang !== 'pt-PT') warnings.push(`${page}: <html lang> é "${lang ?? '(vazio)'}", devia ser "pt-PT"`)
 
   const title = unescape(((html.match(/<title>([\s\S]*?)<\/title>/i) || [])[1] || '').trim())
-  if (!title) errors.push(`${page}: sem <title>`)
+  if (!title) warnings.push(`${page}: sem <title>`)
   else {
     if ([...title].length > 60) warnings.push(`${page}: título com ${[...title].length} caracteres (ideal até 60): "${title}"`)
-    if (seen.title.has(title)) errors.push(`${page}: título igual ao de ${seen.title.get(title)}: "${title}"`)
+    if (seen.title.has(title)) warnings.push(`${page}: título igual ao de ${seen.title.get(title)}: "${title}"`)
     else seen.title.set(title, page)
   }
 
@@ -79,21 +78,21 @@ for (const file of htmlFiles(DIR).sort()) {
   if (!desc) warnings.push(`${page}: sem meta description`)
   else {
     if ([...desc].length > 160) warnings.push(`${page}: meta description com ${[...desc].length} caracteres (ideal até 160)`)
-    if (seen.description.has(desc)) errors.push(`${page}: meta description igual à de ${seen.description.get(desc)}`)
+    if (seen.description.has(desc)) warnings.push(`${page}: meta description igual à de ${seen.description.get(desc)}`)
     else seen.description.set(desc, page)
   }
 
   const canonTag = (html.match(/<link[^>]+rel="canonical"[^>]*>/i) || [])[0]
   const canon = canonTag && attr(canonTag, 'href')
-  if (!canon) errors.push(`${page}: sem <link rel="canonical">`)
-  else if (!canon.startsWith(SITE)) errors.push(`${page}: canonical não é um endereço completo de ${SITE}: "${canon}"`)
-  else if (seen.canonical.has(canon)) errors.push(`${page}: canonical igual ao de ${seen.canonical.get(canon)}: ${canon}`)
+  if (!canon) warnings.push(`${page}: sem <link rel="canonical">`)
+  else if (!canon.startsWith(SITE)) warnings.push(`${page}: canonical não é um endereço completo de ${SITE}: "${canon}"`)
+  else if (seen.canonical.has(canon)) warnings.push(`${page}: canonical igual ao de ${seen.canonical.get(canon)}: ${canon}`)
   else seen.canonical.set(canon, page)
 
   // só conta H1 fora de comentários e de <template> (que não aparecem na página)
   const visible = html.replace(/<!--[\s\S]*?-->/g, '').replace(/<template[\s\S]*?<\/template>/gi, '')
   const h1 = (visible.match(/<h1[\s>]/gi) || []).length
-  if (h1 > 1) errors.push(`${page}: ${h1} H1 (devia ser um só)`)
+  if (h1 > 1) warnings.push(`${page}: ${h1} H1 (devia ser um só)`)
   else if (h1 === 0) warnings.push(`${page}: sem H1`)
 
   const robots = metaContent(html, 'robots') ?? '(sem meta robots)'
@@ -102,11 +101,18 @@ for (const file of htmlFiles(DIR).sort()) {
     errors.push(`${page}: página indexável com canonical fora de ${PRODUCTION_URL} (${canon}): tira a variável SITE_URL do stack`)
 }
 
+// ---- páginas essenciais: sem elas o site está partido (ex.: o CMS respondeu vazio)
+const has = (f) => { try { return statSync(join(DIR, f)).isFile() } catch { return false } }
+const listHtml = (d) => { try { return readdirSync(join(DIR, d)).filter((f) => f.endsWith('.html')).length } catch { return 0 } }
+for (const f of ['index.html', '404.html', 'contactos.html', 'pedir-orcamento.html']) if (!has(f)) errors.push(`falta a página essencial ${f}`)
+if (!listHtml('categorias')) errors.push('não foi gerada nenhuma página de categoria')
+if (!listHtml('produtos')) errors.push('não foi gerada nenhuma página de produto')
+
 // ---- 404, sitemap.xml e robots.txt (build-pages.mjs e build-seo-files.mjs)
 const read = (f) => { try { return readFileSync(join(DIR, f), 'utf8') } catch { return null } }
 const page404 = read('404.html')
 if (page404 === null) errors.push('falta 404.html (build-pages.mjs)')
-else if (!/<meta[^>]+name="robots"[^>]+content="[^"]*noindex/i.test(page404)) errors.push('404.html sem noindex')
+else if (!/<meta[^>]+name="robots"[^>]+content="[^"]*noindex/i.test(page404)) warnings.push('404.html sem noindex')
 const sitemap = read('sitemap.xml')
 if (sitemap === null) errors.push('falta sitemap.xml (build-seo-files.mjs)')
 else {
@@ -130,7 +136,12 @@ if (redirectsRaw !== null) {
   const check = (from, to) => {
     if (/^https?:/i.test(to)) return
     const p = normalizePath(to)
-    if (t.exact[p]) errors.push(`redirecionamento em cadeia: ${from} → ${p} → ${t.exact[p].to} (aponta diretamente para o destino final)`)
+    if (t.exact[p]) {
+      const back = normalizePath(t.exact[p].to) === normalizePath(from)
+      ;(back ? errors : warnings).push(back
+        ? `redirecionamento em ciclo: ${from} → ${p} → ${from}`
+        : `redirecionamento em cadeia: ${from} → ${p} → ${t.exact[p].to} (aponta diretamente para o destino final)`)
+    }
     else if (!isPage(p)) missing.push(`${from} → ${p}`)
   }
   for (const [from, r] of Object.entries(t.exact)) check(from, r.to)
@@ -141,10 +152,11 @@ if (redirectsRaw !== null) {
 if (robotsValues.size > 1) warnings.push(`as páginas não têm todas o mesmo meta robots: ${[...robotsValues].join(' | ')}`)
 
 const label = `verificação SEO: ${checked} páginas`
-for (const w of warnings) console.log('  aviso:', w)
+for (const w of warnings.slice(0, 40)) console.log('  aviso:', w)
+if (warnings.length > 40) console.log(`  … e mais ${warnings.length - 40} aviso(s)`)
 if (errors.length) {
   for (const x of errors) console.error('  ERRO:', x)
-  console.error(`${label}, ${errors.length} erro(s), ${warnings.length} aviso(s). Nada foi publicado.`)
+  console.error(`${label}, ${errors.length} erro(s), ${warnings.length} aviso(s). Nada foi publicado; o site anterior continua no ar.`)
   process.exit(1)
 }
 console.log(`${label}, 0 erros, ${warnings.length} aviso(s). Robots: ${[...robotsValues].join(' | ')}`)

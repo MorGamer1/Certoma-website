@@ -20,13 +20,20 @@
  */
 import { spawn } from 'node:child_process'
 import { createHash, randomBytes } from 'node:crypto'
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, readdirSync, statSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, readFileSync, readlinkSync, renameSync, rmSync, readdirSync, statSync, symlinkSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { join } from 'node:path'
 import { normalizePath, resolveRedirect } from '../redirects.mjs'
 
 const REPO = process.env.REPO_DIR || '/app'
-const OUT = process.env.OUT_DIR || '/site'
+// Publicação por versões (volume site-data): cada build bem-sucedido fica em /site/releases/AAAA-MM-DDTHH-MM-SS,
+// e /site/current é uma ligação para a versão no ar (o nginx serve /site/current). Trocar de versão é mudar a ligação,
+// de uma só vez: nunca há um site a meio nem vazio. Um build falhado não toca em nada; o site anterior continua no ar,
+// também depois de um redeploy (o volume guarda as versões). Ficam as últimas KEEP_RELEASES versões.
+const ROOT = process.env.OUT_DIR || '/site'
+const RELEASES = join(ROOT, 'releases')
+const OUT = join(ROOT, 'current')
+const KEEP_RELEASES = Math.max(2, Number(process.env.KEEP_RELEASES || 5))
 const CMS = (process.env.CMS_URL || 'http://cms:3000').replace(/\/+$/, '')
 const CHECK_EVERY = Number(process.env.CHECK_EVERY || 15) * 1000
 const TMP = '/tmp/site-build'
@@ -44,6 +51,8 @@ if (!/^[A-Za-z0-9_-]{12,}$/.test(PREVIEW_KEY)) {
 let maintenanceOn = null // ainda não aplicado
 
 let state = { status: 'a iniciar', lastBuild: null, lastFingerprint: null, log: '' }
+// depois de um redeploy, a última versão publicada continua no ar até haver uma nova
+if (currentRelease()) state.status = `a iniciar (no ar: versão ${currentRelease()})`
 let building = false
 
 const log = (msg) => console.log(`[site] ${new Date().toISOString()} ${msg}`)
@@ -161,7 +170,41 @@ function run(args) {
   })
 }
 
-async function build(reason) {
+/** Número de páginas .html de uma pasta (com subpastas). */
+function countPages(dir) {
+  let n = 0
+  try {
+    for (const f of readdirSync(dir, { withFileTypes: true })) {
+      if (f.isDirectory()) { if (f.name !== 'assets') n += countPages(join(dir, f.name)) }
+      else if (f.name.endsWith('.html')) n++
+    }
+  } catch {}
+  return n
+}
+
+/** Copia TMP para uma versão nova e aponta /site/current para ela (troca atómica); apaga versões antigas. */
+function publish() {
+  mkdirSync(RELEASES, { recursive: true })
+  const name = new Date().toISOString().replace(/\.\d+Z$/, '').replace(/:/g, '-')
+  const dir = join(RELEASES, name)
+  rmSync(dir, { recursive: true, force: true })
+  cpSync(TMP, dir, { recursive: true })
+  const tmpLink = join(ROOT, 'current.new')
+  rmSync(tmpLink, { force: true })
+  symlinkSync(join('releases', name), tmpLink)
+  renameSync(tmpLink, OUT) // rename substitui a ligação antiga de uma vez
+  const live = currentRelease()
+  const old = readdirSync(RELEASES).sort().reverse().slice(KEEP_RELEASES).filter((x) => x !== live)
+  for (const x of old) rmSync(join(RELEASES, x), { recursive: true, force: true })
+  return `publicado: versão ${name} (${countPages(dir)} páginas; versões guardadas: ${Math.min(KEEP_RELEASES, readdirSync(RELEASES).length)})`
+}
+
+/** Nome da versão no ar (pasta para onde /site/current aponta), ou null. */
+function currentRelease() {
+  try { return readlinkSync(OUT).split('/').pop() } catch { return null }
+}
+
+async function build(reason, force = false) {
   if (building) return
   building = true
   state.status = 'a gerar'
@@ -185,10 +228,13 @@ async function build(reason) {
     // verificação SEO: se falhar, nada é publicado e o site anterior continua no ar
     out += await run(['check-seo.mjs', TMP])
     cpSync(join(REPO, 'assets'), join(TMP, 'assets'), { recursive: true })
-    // troca o conteúdo publicado só no fim, para nunca servir um site a meio
-    mkdirSync(OUT, { recursive: true })
-    for (const f of readdirSync(OUT)) rmSync(join(OUT, f), { recursive: true, force: true })
-    cpSync(TMP, OUT, { recursive: true })
+    // proteção extra: se o site novo tiver muito menos páginas do que o que está no ar (ex.: o CMS respondeu
+    // vazio a meio), não publica. Para publicar mesmo assim (ex.: apagaram-se muitos produtos): /__build/rebuild?force
+    const before = countPages(OUT), after = countPages(TMP)
+    if (before && after < before * 0.7 && !force) {
+      throw new Error(`o site novo tem ${after} páginas e o que está no ar tem ${before}: não publicado (para publicar mesmo assim: /__build/rebuild?force)`)
+    }
+    out += `\n${publish()}`
     loadRedirects()
     state = { ...state, status: 'ok', lastBuild: new Date().toISOString(), log: out }
     log('site gerado.')
@@ -238,7 +284,7 @@ createServer(async (req, res) => {
     return
   }
   if (req.url.startsWith('/__build/rebuild')) {
-    await build('pedido manual')
+    await build('pedido manual', /[?&]force\b/.test(req.url))
     if (state.status === 'ok') {
       const fp = await fingerprint().catch(() => null)
       if (fp) { state.lastFingerprint = fp.site; state.lastMaint = fp.maint }
@@ -246,7 +292,7 @@ createServer(async (req, res) => {
   }
   if (req.url.startsWith('/__build/')) {
     res.writeHead(200, { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' })
-    res.end(`Estado: ${state.status}\nÚltima geração: ${state.lastBuild ?? '—'}\nPágina "Em breve": ${maintenanceOn ? 'LIGADA' : 'desligada'}\nCMS: ${CMS}\n\n${state.log}`)
+    res.end(`Estado: ${state.status}\nÚltima geração: ${state.lastBuild ?? '—'}\nVersão no ar: ${currentRelease() ?? '— (ainda nenhuma)'}\nPágina "Em breve": ${maintenanceOn ? 'LIGADA' : 'desligada'}\nCMS: ${CMS}\n\n${state.log}`)
     return
   }
   // endereço sem página: redirecionamento ou 404
