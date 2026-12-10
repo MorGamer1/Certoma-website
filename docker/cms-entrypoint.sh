@@ -31,7 +31,7 @@ NODE_ENV=development npx payload run scripts/sync-schema.ts < /dev/null \
 if [ ! -f data/.seeded ]; then
   echo "[certoma-cms] Primeira vez: a carregar o conteúdo inicial…"
   SEED_ADMIN_EMAIL="${ADMIN_EMAIL:-admin@certoma.local}" SEED_ADMIN_PASSWORD="$ADMIN_PASSWORD" \
-    NODE_ENV=development npx payload run src/seed/index.ts < /dev/null
+    PAYLOAD_SKIP_PUSH=1 NODE_ENV=development npx payload run src/seed/index.ts < /dev/null
   touch data/.seeded
 fi
 
@@ -39,7 +39,7 @@ fi
 CAT_HASH="$(sha1sum src/seed/catalog.json | cut -d' ' -f1)"
 if [ "$(cat data/.catalog-hash 2>/dev/null)" != "$CAT_HASH" ]; then
   echo "[certoma-cms] catalog.json mudou: a importar categorias e produtos…"
-  if NODE_ENV=development npx payload run scripts/import-catalog.ts < /dev/null; then
+  if PAYLOAD_SKIP_PUSH=1 NODE_ENV=development npx payload run scripts/import-catalog.ts < /dev/null; then
     echo "$CAT_HASH" > data/.catalog-hash
   else
     echo "[certoma-cms] AVISO: a importação do catálogo falhou (ver acima). A continuar com os dados que existem."
@@ -52,10 +52,21 @@ fi
 PAGES_HASH="$(sha1sum src/seed/product-pages.json scripts/import-product-pages.ts src/lib/rich-text.mjs src/lib/product-page-data.mjs | sha1sum | cut -d' ' -f1)"
 if [ "$(cat data/.product-pages-hash 2>/dev/null)" != "$PAGES_HASH" ]; then
   echo "[certoma-cms] a importar o conteúdo das páginas de produto…"
-  if NODE_ENV=development npx payload run scripts/import-product-pages.ts < /dev/null; then
+  if PAYLOAD_SKIP_PUSH=1 NODE_ENV=development npx payload run scripts/import-product-pages.ts < /dev/null; then
     echo "$PAGES_HASH" > data/.product-pages-hash
   else
     echo "[certoma-cms] AVISO: a importação das páginas de produto falhou (ver acima). A continuar; o site usa o conteúdo antigo."
+  fi
+fi
+
+# 3d. Passo 8: notícias e catálogos lidos do site antigo (src/seed/content-passo8.json). Só cria os que faltam.
+C8_HASH="$(sha1sum src/seed/content-passo8.json scripts/import-content-passo8.ts | sha1sum | cut -d' ' -f1)"
+if [ "$(cat data/.content-passo8-hash 2>/dev/null)" != "$C8_HASH" ]; then
+  echo "[certoma-cms] a importar notícias e catálogos do site antigo…"
+  if PAYLOAD_SKIP_PUSH=1 NODE_ENV=development npx payload run scripts/import-content-passo8.ts < /dev/null; then
+    echo "$C8_HASH" > data/.content-passo8-hash
+  else
+    echo "[certoma-cms] AVISO: a importação de notícias/catálogos falhou (ver acima). A continuar."
   fi
 fi
 

@@ -1,9 +1,11 @@
 import { FILES, aos, sp } from './_helpers.mjs'
+import { jobCards } from '../content-pages.mjs'
 
 export default {
   slug: 'recrutamento',
   title: 'Recrutamento',
-  body: () => `<section>
+  // ofertas abertas (CMS › Ofertas de emprego), postas por build-pages.mjs em layout.jobs; sem ofertas, uma frase
+  body: ({ layout } = {}) => `<section>
 <div class="container-fluid"><div class="row justify-content-center"><div class="col-12 col-xxl-10">
 <div class="row justify-content-center"><div class="col-12 col-xxl-8">
 ${sp('90 md-spacer30')}
@@ -14,7 +16,7 @@ ${sp('60 md-spacer15')}
 ${sp('90 md-spacer30')}
 <div class="t50 text-uppercase light poppins text-center text-md-start"${aos()}>Ofertas</div>
 ${sp('30 md-spacer15')}
-<div class="row"></div>
+<div class="row">${(layout?.jobs || []).length ? jobCards({ link: (from, path) => layout.link(path) }, 'recrutamento', layout.jobs) : `<div class="col-12"><p class="t18 text-center text-md-start">De momento não temos ofertas abertas. Pode enviar-nos a sua candidatura espontânea.</p></div>`}</div>
 </div></div></div>
 </section>
 <section>

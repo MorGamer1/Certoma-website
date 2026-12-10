@@ -70,6 +70,9 @@ export interface Config {
     pages: Page;
     products: Product;
     categories: Category;
+    news: News;
+    catalogs: Catalog;
+    jobs: Job;
     'code-blocks': CodeBlock;
     brands: Brand;
     requests: Request;
@@ -92,6 +95,9 @@ export interface Config {
     pages: PagesSelect<false> | PagesSelect<true>;
     products: ProductsSelect<false> | ProductsSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
+    news: NewsSelect<false> | NewsSelect<true>;
+    catalogs: CatalogsSelect<false> | CatalogsSelect<true>;
+    jobs: JobsSelect<false> | JobsSelect<true>;
     'code-blocks': CodeBlocksSelect<false> | CodeBlocksSelect<true>;
     brands: BrandsSelect<false> | BrandsSelect<true>;
     requests: RequestsSelect<false> | RequestsSelect<true>;
@@ -549,6 +555,12 @@ export interface Product {
    */
   online?: boolean | null;
   /**
+   * Aparece em /usados. Põe também o produto numa subcategoria para ter página.
+   */
+  isUsed?: boolean | null;
+  usedYear?: number | null;
+  usedHours?: number | null;
+  /**
    * Parte do endereço do site. Deixa vazio para gerar automaticamente.
    */
   slug?: string | null;
@@ -912,6 +924,186 @@ export interface CodeBlock {
   createdAt: string;
 }
 /**
+ * Aparecem em /noticias, as mais recentes primeiro.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "news".
+ */
+export interface News {
+  id: number;
+  /**
+   * Desliga para esconder esta notícia do site sem apagar. Podes mudar vários de uma vez: seleciona-os na lista e usa "Editar".
+   */
+  online?: boolean | null;
+  title: string;
+  /**
+   * Parte do endereço do site. Deixa vazio para gerar automaticamente.
+   */
+  slug?: string | null;
+  date: string;
+  /**
+   * Topo da notícia e cartão na lista.
+   */
+  cover?:
+    | {
+        image?: (number | null) | Media;
+        /**
+         * Só conta se não houver ficheiro carregado.
+         */
+        imageUrl?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  body?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  gallery?:
+    | {
+        image?: (number | null) | Media;
+        /**
+         * Só conta se não houver ficheiro carregado.
+         */
+        imageUrl?: string | null;
+        /**
+         * O que mostra a fotografia (para o Google e leitores de ecrã).
+         */
+        alt?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Se ficar vazio, usa-se o nome da categoria. A imagem de partilha é a do primeiro produto.
+   */
+  seo?: {
+    /**
+     * Idealmente até 60 caracteres.
+     */
+    title?: string | null;
+    /**
+     * Idealmente 140 a 160 caracteres.
+     */
+    description?: string | null;
+  };
+  /**
+   * Para redirecionar /noticia/{id}/… para esta notícia.
+   */
+  legacyId?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Aparecem em /catalogos, pela ordem desta lista (arrastar).
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "catalogs".
+ */
+export interface Catalog {
+  id: number;
+  _order?: string | null;
+  /**
+   * Desliga para esconder este catálogo do site sem apagar. Podes mudar vários de uma vez: seleciona-os na lista e usa "Editar".
+   */
+  online?: boolean | null;
+  name: string;
+  /**
+   * Parte do endereço do site. Deixa vazio para gerar automaticamente.
+   */
+  slug?: string | null;
+  cover?: (number | null) | Media;
+  /**
+   * Só conta se não houver capa carregada.
+   */
+  coverUrl?: string | null;
+  /**
+   * Aparece por cima do formulário de pedido.
+   */
+  description?: string | null;
+  /**
+   * Para enviar a quem pedir. Não fica público no site.
+   */
+  file?: (number | null) | Media;
+  /**
+   * Se ficar vazio, usa-se o nome da categoria. A imagem de partilha é a do primeiro produto.
+   */
+  seo?: {
+    /**
+     * Idealmente até 60 caracteres.
+     */
+    title?: string | null;
+    /**
+     * Idealmente 140 a 160 caracteres.
+     */
+    description?: string | null;
+  };
+  legacyId?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "jobs".
+ */
+export interface Job {
+  id: number;
+  /**
+   * Desliga quando a vaga fechar: sai do site e o endereço passa a levar a /recrutamento.
+   */
+  open?: boolean | null;
+  title: string;
+  /**
+   * Parte do endereço do site. Deixa vazio para gerar automaticamente.
+   */
+  slug?: string | null;
+  location?: string | null;
+  type?: ('FULL_TIME' | 'PART_TIME' | 'INTERN' | 'TEMPORARY') | null;
+  date?: string | null;
+  summary?: string | null;
+  body?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  validThrough?: string | null;
+  /**
+   * Se ficar vazio, usa-se o nome da categoria. A imagem de partilha é a do primeiro produto.
+   */
+  seo?: {
+    /**
+     * Idealmente até 60 caracteres.
+     */
+    title?: string | null;
+    /**
+     * Idealmente 140 a 160 caracteres.
+     */
+    description?: string | null;
+  };
+  legacyId?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Tudo o que chega pelos formulários do site (orçamentos, contactos, "liguem-me", candidaturas, catálogos).
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1046,6 +1238,18 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'categories';
         value: number | Category;
+      } | null)
+    | ({
+        relationTo: 'news';
+        value: number | News;
+      } | null)
+    | ({
+        relationTo: 'catalogs';
+        value: number | Catalog;
+      } | null)
+    | ({
+        relationTo: 'jobs';
+        value: number | Job;
       } | null)
     | ({
         relationTo: 'code-blocks';
@@ -1289,6 +1493,9 @@ export interface PagesSelect<T extends boolean = true> {
 export interface ProductsSelect<T extends boolean = true> {
   _products_products_order?: T;
   online?: T;
+  isUsed?: T;
+  usedYear?: T;
+  usedHours?: T;
   slug?: T;
   legacyId?: T;
   featured?: T;
@@ -1478,6 +1685,88 @@ export interface CategoriesSelect<T extends boolean = true> {
       };
   legacyImageUrl?: T;
   featured?: T;
+  legacyId?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "news_select".
+ */
+export interface NewsSelect<T extends boolean = true> {
+  online?: T;
+  title?: T;
+  slug?: T;
+  date?: T;
+  cover?:
+    | T
+    | {
+        image?: T;
+        imageUrl?: T;
+        id?: T;
+      };
+  body?: T;
+  gallery?:
+    | T
+    | {
+        image?: T;
+        imageUrl?: T;
+        alt?: T;
+        id?: T;
+      };
+  seo?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+      };
+  legacyId?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "catalogs_select".
+ */
+export interface CatalogsSelect<T extends boolean = true> {
+  _order?: T;
+  online?: T;
+  name?: T;
+  slug?: T;
+  cover?: T;
+  coverUrl?: T;
+  description?: T;
+  file?: T;
+  seo?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+      };
+  legacyId?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "jobs_select".
+ */
+export interface JobsSelect<T extends boolean = true> {
+  open?: T;
+  title?: T;
+  slug?: T;
+  location?: T;
+  type?: T;
+  date?: T;
+  summary?: T;
+  body?: T;
+  validThrough?: T;
+  seo?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+      };
   legacyId?: T;
   updatedAt?: T;
   createdAt?: T;

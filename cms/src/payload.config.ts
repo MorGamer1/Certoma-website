@@ -16,6 +16,9 @@ import { NewsletterSubscribers } from './collections/NewsletterSubscribers'
 import { Pages } from './collections/Pages'
 import { Products } from './collections/Products'
 import { Redirects } from './collections/Redirects'
+import { News } from './collections/News'
+import { Catalogs } from './collections/Catalogs'
+import { Jobs } from './collections/Jobs'
 import { Requests } from './collections/Requests'
 import { Users } from './collections/Users'
 import { Footer } from './globals/Footer'
@@ -30,7 +33,13 @@ const dirname = path.dirname(fileURLToPath(import.meta.url))
 const databaseUrl = process.env.DATABASE_URL || 'file:./data/certoma.db'
 const db = /^postgres(ql)?:\/\//.test(databaseUrl)
   ? postgresAdapter({ pool: { connectionString: databaseUrl } })
-  : sqliteAdapter({ client: { url: databaseUrl } })
+  : sqliteAdapter({
+      client: { url: databaseUrl },
+      // PAYLOAD_SKIP_PUSH=1: os scripts de importação do arranque (docker/cms-entrypoint.sh) não voltam a sincronizar a
+      // estrutura, que o sync-schema.ts acabou de fazer. Sincronizar duas vezes seguidas falhava com "index … already exists"
+      // quando há coleções novas (a ferramenta reconstrói a tabela payload_locked_documents_rels).
+      push: process.env.PAYLOAD_SKIP_PUSH !== '1',
+    })
 
 export default buildConfig({
   admin: {
@@ -40,7 +49,7 @@ export default buildConfig({
     meta: { titleSuffix: ' – Certoma CMS' },
   },
   // withSiteNotify: ao guardar/publicar/apagar, avisa o site para se atualizar logo (ver lib/notify-site.ts)
-  collections: [Pages, Products, Categories, CodeBlocks, Brands, Requests, NewsletterSubscribers, Media, Users, Redirects].map(withSiteNotify),
+  collections: [Pages, Products, Categories, News, Catalogs, Jobs, CodeBlocks, Brands, Requests, NewsletterSubscribers, Media, Users, Redirects].map(withSiteNotify),
   globals: [SiteSettings, Footer, UiStrings, SearchSettings].map(withSiteNotifyGlobal),
   localization: {
     locales: [

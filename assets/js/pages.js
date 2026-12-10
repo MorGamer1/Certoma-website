@@ -303,7 +303,8 @@
    * original), galeria em ecrã inteiro, interior/exterior e os painéis de telemóvel montados a partir da página.
    * ------------------------------------------------------------------ */
   function initProductPage() {
-    if (document.body.getAttribute('data-page') !== 'produto') return;
+    // também nas notícias: o carrossel "Outras notícias" usa as mesmas setas/contador (o resto só existe nos produtos)
+    if (document.body.getAttribute('data-page') !== 'produto' && !$('.slideNews')) return;
     var C = window.CertomaCarousel;
     var icon = function (n) { return '<i class="fa"><svg aria-hidden="true"><use href="#i-' + n + '"/></svg></i>'; };
     function lockScroll(on) { document.body.classList.toggle('noScroll', !!on); }
@@ -360,6 +361,12 @@
         for (var i = 0; i < kids.length; i++) kids[i].classList.toggle('slick-current', i === at);
       }
     }, '.leftProduct', '.rightProduct', '.productCount');
+
+    // "Outras notícias" (passo 8): 3 / 2 / 1 por ecrã, sem loop; setas e contador no telemóvel
+    var nw = $('.slideNews');
+    if (nw && C) make(nw, {
+      show: 3, infinite: false, speed: 300, responsive: [{ breakpoint: 768, settings: { show: 1 } }, { breakpoint: 1000, settings: { show: 2 } }]
+    }, '.leftNews', '.rightNews', '.newsCount');
 
     // relacionados: 4 / 2 / 1 por ecrã, sem loop
     var rel = $('.slideRelated');

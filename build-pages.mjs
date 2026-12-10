@@ -20,7 +20,7 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
-import { ASSET_V, SPRITE, createLayout, loadCmsCatalog, loadFixedData, localLinks, pageLinks } from './layout.mjs'
+import { ASSET_V, SPRITE, cmsGet, createLayout, loadCmsCatalog, loadFixedData, localLinks, pageLinks } from './layout.mjs'
 import { loadAllPages } from './page-blocks.mjs'
 import { resolveSeo, seoHead } from './seo.mjs'
 import { semanticHeadings } from './headings.mjs'
@@ -33,6 +33,11 @@ mkdirSync(OUT, { recursive: true })
 // setores, categorias e produtos (menus e campo "Produto de interesse"): do CMS com --cms, senão os dados fixos
 const { sectors } = ARGS.cms ? await loadCmsCatalog(ARGS.cms, ARGS.locale, ARGS['media-base'] || ARGS.cms) : loadFixedData()
 const layout = createLayout(sectors)
+// ofertas de emprego abertas (passo 8) para a secção "Ofertas" de /recrutamento; as páginas de cada oferta vêm do build-categories.mjs
+layout.jobs = ARGS.cms
+  ? ((await cmsGet(ARGS.cms, '/api/jobs', { limit: '100', depth: '0', locale: ARGS.locale, 'where[open][equals]': 'true', sort: '-date' })).docs || [])
+  : []
+layout.link = (path) => (ARGS['clean-urls'] ? '/' + path : path + '.html')
 
 // páginas: dados (ficheiro de sementes ou CMS) + módulos que ainda não foram migrados
 const pages = await loadAllPages({ cms: ARGS.cms, locale: ARGS.locale })

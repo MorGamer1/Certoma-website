@@ -26,6 +26,8 @@ import { loadAllPages } from './page-blocks.mjs'
 import { canonicalUrl, resolveSeo, seoHead } from './seo.mjs'
 import { coverAlt, plain, productPageData, renderProduct } from './product-page.mjs'
 import { hasCmsPage, pageDataFromCms } from './cms/src/lib/product-page-data.mjs'
+import { lexicalToHtml, lexicalToPlain } from './cms/src/lib/rich-text.mjs'
+import { NEWS_PER_PAGE, catalogListPage, catalogPage, jobPage, newsArticlePage, newsListPage, usedListPage } from './content-pages.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const { values: ARGS } = parseArgs({
@@ -90,6 +92,8 @@ async function loadCatalog() {
           brand: p.brand && typeof p.brand === 'object' ? p.brand.name : '',
           tags: tags(p.searchTags), electric: p.electric, content: richTextToPlain(p.description), seo: p.seo || {},
           imageAlts: p.imageAlts || [], id: p.id,
+          // usados (passo 8): aparecem em /usados; a linha por baixo do nome diz "Usada · 2019 · 3500 h"
+          used: !!p.isUsed, usedLabel: p.isUsed ? ['Usada', p.usedYear, p.usedHours ? `${p.usedHours} h` : ''].filter(Boolean).join(' · ') : '',
           // conteúdo da página (separador "Página do produto"); sem ele, a página usa a ficha antiga (product-pages.json)
           page: hasCmsPage(p) ? pageDataFromCms(p, media) : null,
         })),
@@ -357,6 +361,79 @@ for (const { p, s, sub } of firstOf.values()) {
   const trail = [['Início', ''], [s.name, `categorias/${s.slug}`], [sub.name, `categorias/${s.slug}/${sub.slug}`], [p.name, path]]
   const r = renderProduct({ p, d, sector: s, sub, link: (to) => linkTo(path, to), relatedOf })
   write(path, rewriteLinks(productShell(path, trail, r), path)); products++
+}
+
+
+// ---------------------------------------------------------------- passo 8: notícias, catálogos, usados, ofertas
+// Do CMS (Notícias, Catálogos, Ofertas de emprego; produtos marcados "Usado") ou, sem --cms, do que foi lido do
+// site antigo (cms/src/seed/content-passo8.json). HTML em content-pages.mjs.
+const content8 = await loadContent()
+const ctx = { link: linkTo, root: rootOf }
+function contentShell(pg) {
+  const root = rootOf(pg.path)
+  return `<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+${seoHead({ title: pg.title, description: pg.description, path: pg.path, image: pg.image, type: pg.type || 'website', indexable: ARGS.indexable, jsonLd: [...pg.jsonLd, breadcrumbJsonLd(pg.trail)] })}
+<link rel="stylesheet" href="${root}assets/css/home.css?v=${ASSET_V}">
+<link rel="stylesheet" href="${root}assets/css/grid.css?v=${ASSET_V}">
+<link rel="stylesheet" href="${root}assets/css/pages.css?v=${ASSET_V}">
+</head>
+<body data-page="${pg.path.split('/')[0]}">
+${SPRITE}
+<div class="fakeHeaderSpace"></div>
+${layout.header({ inner: true })}
+<main>
+${pg.body}
+</main>
+${layout.footer()}
+${layout.chatWidget()}
+<loader aria-hidden="true"><div class="loader"></div></loader>
+<script src="${root}assets/js/home.js?v=${ASSET_V}"></script>
+<script src="${root}assets/js/pages.js?v=${ASSET_V}"></script>
+</body>
+</html>
+`
+}
+const put = (pg) => { write(pg.path, rewriteLinks(contentShell(pg), pg.path)); return 1 }
+let extra = 0
+const news = content8.news
+const newsPages = Math.max(1, Math.ceil(news.length / NEWS_PER_PAGE))
+for (let i = 1; i <= newsPages; i++) extra += put(newsListPage(ctx, news, i, newsPages))
+for (const n of news) extra += put(newsArticlePage(ctx, n, news.filter((o) => o.slug !== n.slug).slice(0, 3)))
+extra += put(catalogListPage(ctx, content8.catalogs))
+for (const c of content8.catalogs) extra += put(catalogPage(ctx, c))
+const usedProducts = [...firstOf.values()].map((x) => x.p).filter((p) => p.used)
+extra += put(usedListPage(ctx, usedProducts, coverAlt))
+for (const j of content8.jobs) extra += put(jobPage(ctx, j))
+// a lista de ofertas de /recrutamento é gerada por build-pages.mjs (lê as mesmas ofertas)
+console.log(`passo 8: ${extra} páginas (${news.length} notícias em ${newsPages} página(s) de lista, ${content8.catalogs.length} catálogos, ${usedProducts.length} usado(s), ${content8.jobs.length} oferta(s))`)
+
+async function loadContent() {
+  if (!ARGS.cms) {
+    const c = JSON.parse(readFileSync(join(HERE, 'cms', 'src', 'seed', 'content-passo8.json'), 'utf8'))
+    return {
+      news: c.news.map((n) => ({ ...n, cover: n.coverUrl, gallery: n.gallery.map((g) => ({ src: g.imageUrl, alt: g.alt || '' })), bodyText: plain(n.bodyHtml) })),
+      catalogs: c.catalogs.map((x) => ({ ...x, cover: x.coverUrl })),
+      jobs: [],
+    }
+  }
+  const base = ARGS['media-base'] || ARGS.cms
+  const media = (m, fallback = '') => (m && typeof m === 'object' && m.url ? (/^https?:/.test(m.url) ? m.url : base.replace(/\/+$/, '') + m.url) : fallback)
+  const get = async (col, params) => (await cmsGet(ARGS.cms, `/api/${col}`, { limit: '1000', depth: '1', locale: ARGS.locale, ...params })).docs || []
+  const news = await get('news', { 'where[online][equals]': 'true', sort: '-date' })
+  const catalogs = await get('catalogs', { 'where[online][equals]': 'true', sort: '_order' })
+  const jobs = await get('jobs', { 'where[open][equals]': 'true', sort: '-date' })
+  return {
+    news: news.map((n) => ({
+      slug: n.slug, title: n.title, date: n.date, updatedAt: n.updatedAt, legacyId: n.legacyId,
+      cover: media((n.cover || [])[0]?.image, (n.cover || [])[0]?.imageUrl || ''),
+      gallery: (n.gallery || []).map((g) => ({ src: media(g.image, g.imageUrl || ''), alt: g.alt || '' })).filter((g) => g.src),
+      bodyHtml: lexicalToHtml(n.body), bodyText: lexicalToPlain(n.body), seoDescription: n.seo?.description || '',
+    })),
+    catalogs: catalogs.map((c) => ({ slug: c.slug, name: c.name, cover: media(c.cover, c.coverUrl || ''), description: c.description || '', seoDescription: c.seo?.description || '', legacyId: c.legacyId })),
+    jobs: jobs.map((j) => ({ ...j, bodyHtml: lexicalToHtml(j.body), bodyText: lexicalToPlain(j.body), seoDescription: j.seo?.description || '' })),
+  }
 }
 
 // índice da pesquisa: endereços relativos à raiz do site (o home.js junta a raiz certa)

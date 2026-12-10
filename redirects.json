@@ -5,7 +5,8 @@
     "O que se escrever no CMS (Sistema › Redirecionamentos) ganha a estas regras. Os produtos e os pedidos de",
     "orçamento antigos (/produtos/{id}/…, /pedir-orcamento/{id}) são automáticos, pelo 'ID no site antigo'.",
     "'pendentes' NÃO são aplicados: esperam que a página de destino exista ou uma decisão (backlog B1–B5).",
-    "'produtosIguais': ID antigo de um produto repetido -> ID do produto que ficou (o mesmo produto noutra subcategoria). /produtos/{id}/… e /pedir-orcamento/{id} seguem o produto que ficou."
+    "'produtosIguais': ID antigo de um produto repetido -> ID do produto que ficou (o mesmo produto noutra subcategoria). /produtos/{id}/… e /pedir-orcamento/{id} seguem o produto que ficou.",
+    "Passo 8: /noticia/{id}/…, /catalogos/{id}/… e /recrutamento/{id}/… são automáticos pelo 'ID no site antigo' das Notícias, Catálogos e Ofertas; sem correspondência vão para a lista."
   ],
   "redirects": [
     {
@@ -45,78 +46,30 @@
       "to": "/produtos/macro-m60",
       "code": 301,
       "note": "cópia apagada (2026-12-10)"
+    },
+    {
+      "from": "/campanhas",
+      "to": "/noticias",
+      "code": 301,
+      "note": "página partida no site antigo (\"This page is not associated\"); B1"
+    },
+    {
+      "from": "/produtos/15/ravo-5-eseries-usado",
+      "to": "/usados",
+      "code": 301,
+      "note": "usado já vendido / sem página; B2"
     }
   ],
   "pendentes": [
-    {
-      "from": "/noticias",
-      "to": "/noticias",
-      "why": "página de notícias ainda não existe no site novo (passo 8)"
-    },
-    {
-      "from": "/noticia/15/certoma-no-eneg-2023",
-      "to": "/noticias/certoma-no-eneg-2023",
-      "why": "passo 8"
-    },
-    {
-      "from": "/noticia/16/presentes-no-5o-enlu-2023-estoril",
-      "to": "/noticias/presentes-no-5o-enlu-2023-estoril",
-      "why": "passo 8"
-    },
-    {
-      "from": "/noticia/17/feliz-natal-na-companhia-da-appacdm",
-      "to": "/noticias/feliz-natal-na-companhia-da-appacdm",
-      "why": "passo 8"
-    },
-    {
-      "from": "/noticia/18/todos-a-bordo-com-os-4-n-alheta",
-      "to": "/noticias/todos-a-bordo-com-os-4-n-alheta",
-      "why": "passo 8"
-    },
-    {
-      "from": "/catalogos",
-      "to": "/catalogos",
-      "why": "página de catálogos ainda não existe (passo 8)"
-    },
-    {
-      "from": "/catalogos/26/limpeza-urbana",
-      "to": "/catalogos/limpeza-urbana",
-      "why": "passo 8"
-    },
-    {
-      "from": "/catalogos/27/solucoes-coletores-detecao-de-fugas",
-      "to": "/catalogos/solucoes-coletores-detecao-de-fugas",
-      "why": "passo 8"
-    },
-    {
-      "from": "/catalogos/28/solucoes-coletores-inspecao-video",
-      "to": "/catalogos/solucoes-coletores-inspecao-video",
-      "why": "passo 8"
-    },
-    {
-      "from": "/usados",
-      "to": "/usados",
-      "why": "página de usados ainda não existe (passo 8)"
-    },
     {
       "from": "/eletricos",
       "to": "/eletricos",
       "why": "página de elétricos ainda não existe"
     },
     {
-      "from": "/campanhas",
-      "to": "/noticias",
-      "why": "backlog B1: decidir"
-    },
-    {
       "from": "/cookies",
       "to": "/politica-de-qualidade",
       "why": "mudar o slug da página Política de qualidade no CMS; depois trocar esta regra"
-    },
-    {
-      "from": "/produtos/15/ravo-5-eseries-usado",
-      "to": "/usados",
-      "why": "backlog B2"
     },
     {
       "from": "/produtos/43/beachtech-marina",

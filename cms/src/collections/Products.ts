@@ -25,6 +25,13 @@ export const Products: CollectionConfig = {
   fields: [
     onlineField('este produto'),
     // ---- barra lateral
+    // usados (passo 8): colunas simples (não reconstroem a tabela dos produtos)
+    {
+      name: 'isUsed', label: 'Usado', type: 'checkbox', defaultValue: false, index: true,
+      admin: { position: 'sidebar', description: 'Aparece em /usados. Põe também o produto numa subcategoria para ter página.' },
+    },
+    { name: 'usedYear', label: 'Ano (usado)', type: 'number', admin: { position: 'sidebar', condition: (d) => Boolean(d?.isUsed) } },
+    { name: 'usedHours', label: 'Horas de trabalho (usado)', type: 'number', admin: { position: 'sidebar', condition: (d) => Boolean(d?.isUsed) } },
     slugField('name'),
     {
       name: 'legacyId',

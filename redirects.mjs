@@ -37,7 +37,7 @@ export function normalizeTarget(raw) {
  *   aliases: ID antigo de um produto repetido -> ID antigo do produto que ficou (redirects.json › produtosIguais)
  * @returns {{ exact: Record<string,{to:string,code:number,source:string}>, products: Record<string,string> }}
  */
-export function buildTable({ cms = [], file = [], products = [], aliases = {} } = {}) {
+export function buildTable({ cms = [], file = [], products = [], aliases = {}, news = [], catalogs = [], jobs = [] } = {}) {
   const exact = {}
   const add = (list, source) => {
     for (const r of list) {
@@ -52,7 +52,9 @@ export function buildTable({ cms = [], file = [], products = [], aliases = {} } 
   const byId = {}
   for (const p of products) if (p && p.legacyId != null && p.slug) byId[String(p.legacyId)] = p.slug
   for (const [from, to] of Object.entries(aliases || {})) if (!byId[from] && byId[String(to)]) byId[from] = byId[String(to)]
-  return { exact, products: byId }
+  // passo 8: notícias, catálogos e ofertas pelo ID antigo (/noticia/{id}/…, /catalogos/{id}/…, /recrutamento/{id}/…)
+  const ids = (list) => Object.fromEntries(list.filter((x) => x && x.legacyId != null && x.slug).map((x) => [String(x.legacyId), x.slug]))
+  return { exact, products: byId, news: ids(news), catalogs: ids(catalogs), jobs: ids(jobs) }
 }
 
 /** Para onde vai um endereço pedido (ou null se não houver regra). */
@@ -70,5 +72,18 @@ export function resolveRedirect(table, raw) {
       ? { to: `/pedir-orcamento?produto=${encodeURIComponent(slug)}`, code: 301, source: 'orçamento (legacyId)' }
       : { to: '/pedir-orcamento', code: 301, source: 'orçamento (produto antigo sem correspondência)' }
   }
+  // passo 8: com o ID antigo conhecido vai para a página nova; sem ele, para a lista (a notícia/catálogo/oferta já não existe)
+  m = path.match(/^\/noticia\/(\d+)(?:\/.*)?$/i)
+  if (m) return table.news?.[m[1]]
+    ? { to: `/noticias/${table.news[m[1]]}`, code: 301, source: 'notícia (legacyId)' }
+    : { to: '/noticias', code: 301, source: 'notícia antiga sem correspondência' }
+  m = path.match(/^\/catalogos\/(\d+)(?:\/.*)?$/i)
+  if (m) return table.catalogs?.[m[1]]
+    ? { to: `/catalogos/${table.catalogs[m[1]]}`, code: 301, source: 'catálogo (legacyId)' }
+    : { to: '/catalogos', code: 301, source: 'catálogo antigo sem correspondência' }
+  m = path.match(/^\/recrutamento\/([1-9]\d*)(?:\/.*)?$/i) // /recrutamento/0/… é a candidatura espontânea (redirects.json)
+  if (m) return table.jobs?.[m[1]]
+    ? { to: `/recrutamento/${table.jobs[m[1]]}`, code: 301, source: 'oferta (legacyId)' }
+    : { to: '/recrutamento', code: 301, source: 'oferta antiga (fechada)' }
   return null
 }

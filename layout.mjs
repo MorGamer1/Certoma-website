@@ -420,6 +420,8 @@ export function pageLinks(pages, sectors = []) {
   const links = { '': 'index.html' }
   for (const p of pages) links[p.slug] = p.file || p.slug + '.html'
   links['assistencia-e-manutenção'] = links['assistencia-e-manutencao'] || links['assistencia-e-manutenção']
+  // passo 8 (build-categories.mjs → content-pages.mjs): notícias, catálogos e usados passam a ser páginas do site novo
+  for (const slug of ['noticias', 'catalogos', 'usados']) links[slug] = slug + '.html'
   // páginas de categoria (build-categories.mjs): /categorias/{setor} e /categorias/{setor}/{subcategoria}
   for (const [sid, , cats = [], , , , shref] of sectors) {
     if (shref) links[shref.replace(BASE + '/', '')] = shref.replace(BASE + '/', '') + '.html'

@@ -22,7 +22,7 @@ const afterDelete: CollectionAfterDeleteHook = ({ doc }) => { ping(); return doc
 const globalAfterChange: GlobalAfterChangeHook = ({ doc }) => { ping(); return doc }
 
 /** Coleções e globais que aparecem no site (as mesmas que o gerador vigia em docker/site-builder.mjs). */
-export const SITE_COLLECTIONS = new Set(['pages', 'products', 'categories', 'code-blocks', 'media', 'redirects'])
+export const SITE_COLLECTIONS = new Set(['pages', 'products', 'categories', 'news', 'catalogs', 'jobs', 'code-blocks', 'media', 'redirects'])
 
 export function withSiteNotify(c: CollectionConfig): CollectionConfig {
   if (!SITE_COLLECTIONS.has(c.slug)) return c
