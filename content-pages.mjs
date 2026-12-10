@@ -106,7 +106,7 @@ export function newsArticlePage(ctx, n, others) {
   const text = n.bodyText || ''
   return {
     path: from,
-    title: `${n.title} | Notícias Certoma`.length <= 65 ? `${n.title} | Notícias Certoma` : `${n.title} | Certoma`,
+    title: n.seoTitle || fitTitle(n.titleForSeo || n.title, ['Notícias Certoma', 'Certoma']),
     description: n.seoDescription || snippet(text || n.title, 155),
     image: n.cover,
     type: 'article',
@@ -250,6 +250,16 @@ export function jobPage(ctx, j) {
     }],
     trail: [['Início', ''], ['Recrutamento', 'recrutamento'], [j.title, from]],
   }
+}
+
+/** "{texto} | {marca}" até 60 caracteres: tenta cada marca; se nem a mais curta cabe, corta o texto numa palavra (…). */
+function fitTitle(text, brands, max = 60) {
+  const t = String(text || '').replace(/\s+/g, ' ').trim().replace(/[.!]+$/, '')
+  for (const b of brands) if (`${t} | ${b}`.length <= max) return `${t} | ${b}`
+  const b = brands[brands.length - 1]
+  const room = max - b.length - 4 // " | " + "…"
+  const cut = t.slice(0, room)
+  return `${cut.slice(0, cut.lastIndexOf(' ') > room * 0.5 ? cut.lastIndexOf(' ') : room).replace(/[\s,.;:–-]+$/, '')}… | ${b}`
 }
 
 function snippet(text, max) {

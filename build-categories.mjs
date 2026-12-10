@@ -26,7 +26,7 @@ import { loadAllPages } from './page-blocks.mjs'
 import { canonicalUrl, resolveSeo, seoHead } from './seo.mjs'
 import { coverAlt, plain, productPageData, renderProduct } from './product-page.mjs'
 import { hasCmsPage, pageDataFromCms } from './cms/src/lib/product-page-data.mjs'
-import { lexicalToHtml, lexicalToPlain } from './cms/src/lib/rich-text.mjs'
+import { htmlToLexical, lexicalToHtml, lexicalToPlain } from './cms/src/lib/rich-text.mjs'
 import { NEWS_PER_PAGE, catalogListPage, catalogPage, jobPage, newsArticlePage, newsListPage, usedListPage } from './content-pages.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
@@ -62,6 +62,7 @@ async function loadCatalog() {
           name: p.name, slug: p.slug, legacyId: p.legacyId, shortText: p.shortText, cover: p.cover ? c.filesBase + p.cover : '',
           filter: p.filterLabel, group: p.subcategory === sub.legacyId ? p.group : '', brand: p.brand, tags: p.searchTags, electric: p.electric, content: p.content || '',
           seo: { title: p.seoTitle || '', description: p.seoDescription || '' },
+          used: !!p.used, usedLabel: p.used ? 'Usada' : '',
         })),
       })),
     }))
@@ -398,6 +399,13 @@ ${layout.chatWidget()}
 const put = (pg) => { write(pg.path, rewriteLinks(contentShell(pg), pg.path)); return 1 }
 let extra = 0
 const news = content8.news
+// notícias com o mesmo título (ex.: "Estamos lá em seu apoio!" em 2023 e 2024): as mais antigas levam o ano no título da página
+const seenTitle = new Set()
+for (const n of news) { // já vêm da mais recente para a mais antiga
+  const k = n.title.trim().toLowerCase().replace(/[\s.!?…]+$/, '') // "Estamos cá!" = "Estamos cá"
+  if (seenTitle.has(k)) n.titleForSeo = `${n.title.trim().replace(/[.!]+$/, '')} (${String(n.date).slice(0, 4)})`
+  seenTitle.add(k)
+}
 const newsPages = Math.max(1, Math.ceil(news.length / NEWS_PER_PAGE))
 for (let i = 1; i <= newsPages; i++) extra += put(newsListPage(ctx, news, i, newsPages))
 for (const n of news) extra += put(newsArticlePage(ctx, n, news.filter((o) => o.slug !== n.slug).slice(0, 3)))
@@ -413,7 +421,10 @@ async function loadContent() {
   if (!ARGS.cms) {
     const c = JSON.parse(readFileSync(join(HERE, 'cms', 'src', 'seed', 'content-passo8.json'), 'utf8'))
     return {
-      news: c.news.map((n) => ({ ...n, cover: n.coverUrl, gallery: n.gallery.map((g) => ({ src: g.imageUrl, alt: g.alt || '' })), bodyText: plain(n.bodyHtml) })),
+      news: c.news.filter((n) => n.online !== false).map((n) => {
+        const rt = htmlToLexical(n.bodyHtml).value // o mesmo caminho do CMS: <h1> do texto passa a <h2>, sem spans/estilos
+        return { ...n, cover: n.coverUrl, gallery: n.gallery.map((g) => ({ src: g.imageUrl, alt: g.alt || '' })), bodyHtml: lexicalToHtml(rt), bodyText: lexicalToPlain(rt) }
+      }),
       catalogs: c.catalogs.map((x) => ({ ...x, cover: x.coverUrl })),
       jobs: [],
     }
@@ -429,7 +440,7 @@ async function loadContent() {
       slug: n.slug, title: n.title, date: n.date, updatedAt: n.updatedAt, legacyId: n.legacyId,
       cover: media((n.cover || [])[0]?.image, (n.cover || [])[0]?.imageUrl || ''),
       gallery: (n.gallery || []).map((g) => ({ src: media(g.image, g.imageUrl || ''), alt: g.alt || '' })).filter((g) => g.src),
-      bodyHtml: lexicalToHtml(n.body), bodyText: lexicalToPlain(n.body), seoDescription: n.seo?.description || '',
+      bodyHtml: lexicalToHtml(n.body), bodyText: lexicalToPlain(n.body), seoTitle: n.seo?.title || '', seoDescription: n.seo?.description || '',
     })),
     catalogs: catalogs.map((c) => ({ slug: c.slug, name: c.name, cover: media(c.cover, c.coverUrl || ''), description: c.description || '', seoDescription: c.seo?.description || '', legacyId: c.legacyId })),
     jobs: jobs.map((j) => ({ ...j, bodyHtml: lexicalToHtml(j.body), bodyText: lexicalToPlain(j.body), seoDescription: j.seo?.description || '' })),

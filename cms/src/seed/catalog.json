@@ -2816,6 +2816,25 @@
     "eletricos"
    ],
    "content": "ÁGIL, INTELIGENTE E AUTÓNOMA\nO Riley Robot é um robot de limpeza de pavimentos autónomo com inteligência artificial, concebido para reduzir custos operacionais sem perder eficácia na limpeza. Graças à capacidade de girar sobre si próprio, o Riley Robot consegue limpar cantos apertados e espaços de configuração complexa sem ficar bloqueado. O seu mapeamento adaptativo aprende o espaço e torna-se mais inteligente e eficiente a cada ciclo de limpeza.\nAutónoma\nAI Integrada\nDepósito\nÁgua limpa 50L / 42L água suja\n360º\nGira sobre si mesma\nEFICIÊNCIA DE LIMPEZA\n1300 m²/h\nAUTONOMIA\nATÉ 4h\nLARGURA DE LIMPEZA\n520 mm\nDepósito de água suja\nArmazena a água recolhida durante o processo de limpeza, mantendo a água limpa e a água suja totalmente separadas.\nFiltro HEPA\nSistema de filtragem que ajuda a reter partículas finas e impurezas, contribuindo para uma limpeza mais eficaz e para uma melhor qualidade do ar.\nDepósito de água limpa\nArmazena a água limpa necessária para garantir uma limpeza contínua e eficiente.\nVelocidade máxima de limpeza 1,1 m/s\nRealiza a limpeza de espaços públicos de forma mais rápida do que a maioria das viaturas de condução sentada ou apeada, combinando elevada eficiência, segurança e eficácia em zonas de circulação pedonal.\nSistema de Varredura Tripla\nTrês escovas com uma largura de limpeza de 520 mm\nPads intercambiáveis\nPressão de limpeza até 34 g/cm2\nGarante uma ação de limpeza eficaz, aplicando uma pressão otimizada para remover a sujidade mais difícil.\nForça das escovas até 29 kg\nElevada pressão descendente das escovas para uma remoção eficaz da sujidade, mesmo nas superfícies mais exigentes.\nSENSOR 3D LIDAR\nCria uma perceção tridimensional do ambiente, permitindo ao robô mapear o espaço e identificar obstáculos com precisão.\nSonar Sensors\nDetetam objetos próximos através de ondas sonoras, ajudando a evitar colisões.\n2 Câmeras de Profundidade\nAnalisam a distância e profundidade dos objetos, permitindo uma melhor deteção de obstáculos.\n3 RGB Cameras\nCaptam imagens a cores do ambiente, fornecendo informação visual e contexto para a navegação.\n2 2D LIDAR\nToF Sensors\nMedem distâncias com precisão através do tempo que a luz demora a regressar ao sensor."
+  },
+  {
+   "legacyId": 140,
+   "slug": "ravo-5-iseries",
+   "name": "RAVO 5 iSeries",
+   "shortText": "Usada",
+   "cover": "RAVO5iSerieswhite_1_2_65c39604cf3e3.png",
+   "filterLabel": "",
+   "electric": false,
+   "h2": false,
+   "subcategory": 6,
+   "group": "",
+   "brand": "Ravo",
+   "searchTags": [
+    "usada",
+    "usado",
+    "usados"
+   ],
+   "used": true
   }
  ],
  "search": {

@@ -30,7 +30,7 @@ for (const n of seed.news) {
     collection: 'news',
     locale: 'pt',
     data: {
-      online: true,
+      online: n.online !== false, // sem texto: entra desligada
       title: n.title,
       slug: n.slug,
       date: `${n.date}T12:00:00.000Z`,

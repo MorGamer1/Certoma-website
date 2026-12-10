@@ -16,6 +16,7 @@ type Sector = Sub & { subcategories: Sub[] }
 type Product = {
   legacyId: number; slug: string; name: string; shortText: string; cover: string; filterLabel: string
   electric: boolean; h2: boolean; subcategory: number; group: string; brand: string | null; searchTags: string[]
+  used?: boolean // usado (passo 8): aparece em /usados
   content?: string
   /** outras subcategorias onde o mesmo produto aparece (um produto, uma página, várias categorias) */
   alsoIn?: number[]
@@ -109,6 +110,7 @@ export async function importCatalog(payload: Payload) {
       searchTags: p.searchTags.join(', ') || undefined,
       electric: p.electric,
       h2: p.h2,
+      ...(p.used ? { isUsed: true } : {}),
       categories: [p.subcategory, ...(p.alsoIn || [])].map((id) => subId.get(id)!).filter(Boolean),
       brand: await brandId(payload, p.brand, brands),
       legacyCoverUrl: p.cover ? catalog.filesBase + p.cover : undefined,

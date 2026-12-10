@@ -36,7 +36,7 @@ if (ARGS.cms) {
 } else {
   products = JSON.parse(readFileSync(join(HERE, 'cms', 'src', 'seed', 'catalog.json'), 'utf8')).products
   const c8 = JSON.parse(readFileSync(join(HERE, 'cms', 'src', 'seed', 'content-passo8.json'), 'utf8'))
-  news = c8.news; catalogs = c8.catalogs
+  news = c8.news.filter((n) => n.online !== false); catalogs = c8.catalogs
 }
 
 const table = buildTable({ cms, file, products, aliases: FILE.produtosIguais || {}, news, catalogs, jobs })
