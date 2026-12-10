@@ -26,6 +26,7 @@ services:
       - ADMIN_PASSWORD=${ADMIN_PASSWORD:-}
       - PAYLOAD_SECRET=${PAYLOAD_SECRET:-}
       - TZ=Europe/Lisbon
+      - SITE_BUILDER_URL=http://site:8081   # avisa o site logo que algo é guardado no CMS (atualiza em segundos)
     volumes:
       - cms-data:/app/cms/data      # base de dados SQLite (o conteúdo todo)
       - cms-media:/app/cms/media    # imagens, vídeos e PDF enviados

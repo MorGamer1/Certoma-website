@@ -22,6 +22,7 @@ import { Footer } from './globals/Footer'
 import { SiteSettings } from './globals/SiteSettings'
 import { UiStrings } from './globals/UiStrings'
 import { SearchSettings } from './globals/SearchSettings'
+import { withSiteNotify, withSiteNotifyGlobal } from './lib/notify-site'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 
@@ -38,8 +39,9 @@ export default buildConfig({
     importMap: { baseDir: path.resolve(dirname) },
     meta: { titleSuffix: ' – Certoma CMS' },
   },
-  collections: [Pages, Products, Categories, CodeBlocks, Brands, Requests, NewsletterSubscribers, Media, Users, Redirects],
-  globals: [SiteSettings, Footer, UiStrings, SearchSettings],
+  // withSiteNotify: ao guardar/publicar/apagar, avisa o site para se atualizar logo (ver lib/notify-site.ts)
+  collections: [Pages, Products, Categories, CodeBlocks, Brands, Requests, NewsletterSubscribers, Media, Users, Redirects].map(withSiteNotify),
+  globals: [SiteSettings, Footer, UiStrings, SearchSettings].map(withSiteNotifyGlobal),
   localization: {
     locales: [
       { label: 'Português', code: 'pt' },

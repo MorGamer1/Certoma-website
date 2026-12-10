@@ -246,7 +246,7 @@ async function build(reason, force = false) {
   }
 }
 
-async function tick() {
+async function checkOnce() {
   try {
     const fp = await fingerprint()
     if (fp.on !== maintenanceOn) applyMaintenance(fp.on) // primeiro o interruptor, depois as páginas
@@ -263,7 +263,20 @@ async function tick() {
     state.status = state.lastBuild ? state.status : 'à espera do CMS'
     log(`CMS ainda não responde (${err.message}). Volto a tentar.`)
   }
-  setTimeout(tick, CHECK_EVERY)
+}
+
+// Verificação do CMS: logo que o CMS avisa que algo foi guardado (/__build/notify, ver cms/src/lib/notify-site.ts)
+// e, por segurança, de CHECK_EVERY em CHECK_EVERY (se um aviso se perder, a alteração aparece na mesma).
+// Vários avisos seguidos (ex.: guardar 5 produtos) juntam-se numa só verificação.
+let tickTimer = null, ticking = false, again = false
+function scheduleTick(ms) { clearTimeout(tickTimer); tickTimer = setTimeout(tick, ms) }
+async function tick() {
+  if (ticking) { again = true; return }
+  ticking = true
+  try { await checkOnce() } finally {
+    ticking = false
+    if (again) { again = false; scheduleTick(300) } else scheduleTick(CHECK_EVERY)
+  }
 }
 
 createServer(async (req, res) => {
@@ -281,6 +294,12 @@ createServer(async (req, res) => {
     } else {
       res.writeHead(403, { 'content-type': 'text/plain; charset=utf-8' }).end('Link inválido.')
     }
+    return
+  }
+  if (req.url.startsWith('/__build/notify')) {
+    // aviso do CMS ("guardei/publiquei algo"): verifica daqui a 1 s, sem fazer esperar o CMS
+    if (ticking) again = true; else scheduleTick(1000)
+    res.writeHead(202, { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' }).end('ok')
     return
   }
   if (req.url.startsWith('/__build/rebuild')) {
