@@ -21,7 +21,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
-import { ASSET_V, BASE, SPRITE, cmsCatalogDocs, cmsGet, createLayout, e, loadCmsCatalog, loadFixedData, pageLinks, refId } from './layout.mjs'
+import { ASSET_V, BASE, SPRITE, cmsCatalogDocs, cmsGet, createLayout, e, loadCmsCatalog, linkKey, loadFixedData, pageLinks, refId } from './layout.mjs'
 import { loadAllPages } from './page-blocks.mjs'
 import { canonicalUrl, resolveSeo, seoHead } from './seo.mjs'
 import { coverAlt, plain, productPageData, renderProduct } from './product-page.mjs'
@@ -137,8 +137,9 @@ const rootOf = (from) => (CLEAN ? '/' : '../'.repeat(depthOf(from)))
 
 /** Ligações do cabeçalho/rodapé (https://www.certoma.pt/…): páginas recriadas vão para o ficheiro/endereço local. */
 function rewriteLinks(html, from) {
-  return html.replace(/(?<!rel="canonical" )href="https:\/\/www\.certoma\.pt(\/[^"#]*)?(#[^"]*)?"/g, (m, path, hash) => {
-    const key = (path || '').replace(/^\//, '')
+  return html.replace(/href="\/(produtos\/\d+\/[^"#?/]+)\/?"/g, (m, path) => `href="${BASE}/${path}"`) // "/produtos/{id}/{slug}" (ex.: botões do CMS) trata-se como o endereço completo
+    .replace(/(?<!rel="canonical" )href="https:\/\/www\.certoma\.pt(\/[^"#]*)?(#[^"]*)?"/g, (m, path, hash) => {
+    const key = linkKey(path)
     if (!(key in LINKS)) return m
     if (CLEAN) return `href="/${LINKS[key].replace(/(^|\/)index\.html$/, '').replace(/\.html$/, '')}${hash || ''}"`
     return `href="${rootOf(from)}${LINKS[key]}${hash || ''}"`

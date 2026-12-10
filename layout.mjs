@@ -391,12 +391,19 @@ export function createLayout(SECTORS) {
 export function localLinks(html, files, clean = false) {
   // files: { 'contactos': 'contactos.html', '': 'index.html', … }
   // rel="canonical" fica sempre absoluto (https://www.certoma.pt/…): o Google pede endereços completos
-  return html.replace(/(?<!rel="canonical" )href="https:\/\/www\.certoma\.pt(\/[^"#]*)?(#[^"]*)?"/g, (m, path, hash) => {
-    const key = (path || '').replace(/^\//, '')
+  return html.replace(/href="\/(produtos\/\d+\/[^"#?/]+)\/?"/g, (m, path) => `href="${BASE}/${path}"`) // "/produtos/{id}/{slug}" (ex.: botões do CMS) trata-se como o endereço completo
+    .replace(/(?<!rel="canonical" )href="https:\/\/www\.certoma\.pt(\/[^"#]*)?(#[^"]*)?"/g, (m, path, hash) => {
+    const key = linkKey(path)
     const f = files[key]
     if (!f) return m
     return `href="${clean ? '/' + f.replace(/(^|\/)index\.html$/, '').replace(/\.html$/, '') : f}${hash || ''}"`
   })
+}
+
+/** Caminho do site antigo -> chave do mapa de ligações. Os produtos no site antigo são /produtos/{id}/{slug};
+ *  no novo são /produtos/{slug}, por isso o id cai (menu, destaques do início, textos do CMS com endereços antigos). */
+export function linkKey(path) {
+  return (path || '').replace(/^\//, '').replace(/\/+$/, '').replace(/^produtos\/\d+\/([^/]+)$/, 'produtos/$1')
 }
 
 /** Importa todas as páginas interiores (pages/*.mjs; os ficheiros que começam por "_" são ajudas). */
@@ -417,6 +424,11 @@ export function pageLinks(pages, sectors = []) {
   for (const [sid, , cats = [], , , , shref] of sectors) {
     if (shref) links[shref.replace(BASE + '/', '')] = shref.replace(BASE + '/', '') + '.html'
     for (const [, , chref] of cats) if (chref) links[chref.replace(BASE + '/', '')] = chref.replace(BASE + '/', '') + '.html'
+  }
+  // páginas de produto (build-categories.mjs): /produtos/{slug}; os itens do menu trazem "{id}/{slug}"
+  for (const sec of sectors) for (const [href] of sec[5] || []) {
+    const slug = String(href).split('/').pop()
+    if (slug) links['produtos/' + slug] = 'produtos/' + slug + '.html'
   }
   return links
 }
