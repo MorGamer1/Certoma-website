@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
-import { anyone, isLoggedIn } from '../access'
+import { isLoggedIn } from '../access'
+import { submitForm } from '../endpoints/submit-form'
 
 export const Requests: CollectionConfig = {
   slug: 'requests',
@@ -11,8 +12,9 @@ export const Requests: CollectionConfig = {
     description: 'Tudo o que chega pelos formulários do site (orçamentos, contactos, "liguem-me", candidaturas, catálogos).',
   },
   defaultSort: '-createdAt',
-  // Os formulários públicos criam pedidos; só quem está autenticado os vê.
-  access: { create: anyone, read: isLoggedIn, update: isLoggedIn, delete: isLoggedIn },
+  // Os formulários do site entram só pela rota /api/requests/submit (com o filtro anti-spam); só quem está autenticado vê os pedidos.
+  access: { create: isLoggedIn, read: isLoggedIn, update: isLoggedIn, delete: isLoggedIn },
+  endpoints: [submitForm],
   fields: [
     {
       name: 'status',
@@ -62,6 +64,11 @@ export const Requests: CollectionConfig = {
     { name: 'message', label: 'Mensagem', type: 'textarea' },
     { name: 'consent', label: 'Aceitou a política de privacidade', type: 'checkbox', defaultValue: false },
     { name: 'sourceUrl', label: 'Página de origem', type: 'text' },
+    {
+      // lista (tabela própria): acrescentar uma relação diretamente à tabela dos pedidos obrigava a reconstruí-la
+      name: 'attachments', label: 'Anexos (CV)', type: 'array', labels: { singular: 'Anexo', plural: 'Anexos' },
+      fields: [{ name: 'file', label: 'Ficheiro', type: 'upload', relationTo: 'cvs' }],
+    },
     { name: 'notes', label: 'Notas internas', type: 'textarea', admin: { description: 'Só a equipa vê isto.' } },
   ],
 }

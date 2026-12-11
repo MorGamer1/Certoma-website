@@ -19,6 +19,7 @@ import { Redirects } from './collections/Redirects'
 import { News } from './collections/News'
 import { Catalogs } from './collections/Catalogs'
 import { Jobs } from './collections/Jobs'
+import { Cvs } from './collections/Cvs'
 import { Requests } from './collections/Requests'
 import { Users } from './collections/Users'
 import { Footer } from './globals/Footer'
@@ -49,7 +50,7 @@ export default buildConfig({
     meta: { titleSuffix: ' – Certoma CMS' },
   },
   // withSiteNotify: ao guardar/publicar/apagar, avisa o site para se atualizar logo (ver lib/notify-site.ts)
-  collections: [Pages, Products, Categories, News, Catalogs, Jobs, CodeBlocks, Brands, Requests, NewsletterSubscribers, Media, Users, Redirects].map(withSiteNotify),
+  collections: [Pages, Products, Categories, News, Catalogs, Jobs, CodeBlocks, Brands, Requests, NewsletterSubscribers, Cvs, Media, Users, Redirects].map(withSiteNotify),
   globals: [SiteSettings, Footer, UiStrings, SearchSettings].map(withSiteNotifyGlobal),
   localization: {
     locales: [

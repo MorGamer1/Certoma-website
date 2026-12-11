@@ -6,6 +6,8 @@
   'use strict';
 
   var $ = function (s, r) { return (r || document).querySelector(s); };
+  // raiz do site: este ficheiro está em assets/js/home.js
+  var SITE_ROOT = (document.currentScript && document.currentScript.src) ? new URL('../../', document.currentScript.src).href : '/';
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var header = $('#siteHeader');
   var body = document.body;
@@ -334,12 +336,9 @@
   }
 
   function chatSend() {
-    var n = $('#chatNome').value.trim(), t = $('#chatTel').value.trim(), out = $('#returnResult-2');
-    var msg = !n || !t ? 'Campo Vazio!' : null;
-    out.className = 'alert ' + (msg ? 'alert-danger' : 'alert-success');
-    out.textContent = msg || 'Recriação: o pedido não foi enviado a lado nenhum.';
-    out.style.display = 'block';
-    setTimeout(function () { out.style.display = 'none'; }, 3000);
+    var f = $('#formBuild-2'), n = $('#chatNome').value.trim(), t = $('#chatTel').value.trim(), out = $('#returnResult-2');
+    if (!n || !t) { showResult(out, false, 'Campo Vazio!'); return; }
+    sendForm(f, 'callback', out);
   }
 
   document.addEventListener('click', function (ev) {
@@ -614,10 +613,119 @@
       var email = f.elements.email.value.trim(), ok = f.elements.rgpd.checked;
       var out = $('#returnNewsletter');
       var msg = !email ? 'Campo Vazio!' : !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) ? 'Email Inválido!' : !ok ? 'Campo Vazio! (aceite a política de privacidade)' : null;
-      out.className = 'alert ' + (msg ? 'alert-danger' : 'alert-success');
-      out.textContent = msg || 'Recriação: o email não foi enviado a lado nenhum.';
-      out.style.display = 'block';
-      setTimeout(function () { out.style.display = 'none'; }, 3000);
+      if (msg) { showResult(out, false, msg); return; }
+      sendForm(f, 'newsletter', out, 'Obrigado! Ficou inscrito na nossa newsletter.');
+    });
+  }
+
+  /* ------------------------------------------------------------------
+   * 7) Envio dos formulários (passo 10): POST para /api/requests/submit (CMS › Pedidos / Newsletter).
+   *    Filtro anti-spam invisível: campo "website" escondido + hora a que o formulário ficou pronto (_t).
+   *    Também usado por pages.js (orçamento, contacto, catálogo, candidatura): window.CertomaForms.send().
+   * ------------------------------------------------------------------ */
+  var OK_MSG = 'Obrigado! Recebemos o seu pedido e entraremos em contacto brevemente.';
+  var FAIL_MSG = 'Não foi possível enviar. Tente de novo ou contacte-nos por telefone (231 947 620) ou email (vendas@certoma.pt).';
+  function showResult(out, ok, msg, keep) {
+    if (!out) return;
+    out.className = 'alert ' + (ok ? 'alert-success' : 'alert-danger');
+    out.textContent = msg; out.style.display = 'block';
+    if (!keep) setTimeout(function () { out.style.display = 'none'; }, ok ? 8000 : 5000);
+  }
+  function armForm(f) {
+    if (!f || f.dataset.armed) return;
+    f.dataset.armed = '1';
+    f.dataset.t = String(Date.now());
+    var hp = document.createElement('input');
+    hp.type = 'text'; hp.name = 'website'; hp.tabIndex = -1; hp.autocomplete = 'off'; hp.className = 'hpField'; hp.setAttribute('aria-hidden', 'true');
+    f.appendChild(hp);
+  }
+  function sendForm(f, kind, out, okMsg) {
+    armForm(f);
+    var btn = $('button[type=submit], button[data-action=chat-send]', f);
+    var fd = new FormData(f);
+    fd.append('_kind', kind); fd.append('_t', f.dataset.t); fd.append('_source', location.pathname); fd.append('_lang', document.documentElement.lang === 'en' ? 'en' : 'pt');
+    if (btn) btn.disabled = true;
+    return fetch(SITE_ROOT + 'api/requests/submit', { method: 'POST', body: fd, credentials: 'same-origin' })
+      .then(function (r) { return r.json().catch(function () { return { ok: false }; }).then(function (j) { return { status: r.status, j: j }; }); })
+      .then(function (res) {
+        if (res.j && res.j.ok) {
+          showResult(out, true, okMsg || OK_MSG, true);
+          f.reset(); f.dataset.t = String(Date.now());
+          track(kind === 'newsletter' ? 'sign_up' : 'generate_lead', { form_type: kind, product: (fd.get('_productLabel') || '') });
+          return true;
+        }
+        showResult(out, false, (res.j && res.j.error) || FAIL_MSG);
+        return false;
+      })
+      .catch(function () { showResult(out, false, FAIL_MSG); return false; })
+      .then(function (ok) { if (btn) btn.disabled = false; return ok; });
+  }
+  window.CertomaForms = { send: sendForm, show: showResult, arm: armForm };
+
+  /* ------------------------------------------------------------------
+   * 8) Medição (passo 10): eventos para o Google Analytics 4 / Tag Manager (dataLayer). O GA4 só é carregado
+   *    se houver um ID em CMS › Definições do site e a pessoa aceitar os cookies (aviso abaixo).
+   * ------------------------------------------------------------------ */
+  window.dataLayer = window.dataLayer || [];
+  function track(name, params) {
+    var p = params || {};
+    window.dataLayer.push(Object.assign({ event: name }, p));
+    if (typeof window.gtag === 'function') window.gtag('event', name, p);
+  }
+  window.CertomaTrack = track;
+  function initTracking() {
+    document.addEventListener('click', function (ev) {
+      var a = ev.target.closest && ev.target.closest('a[href]');
+      if (!a) return;
+      var h = a.getAttribute('href') || '';
+      if (/^tel:/i.test(h)) track('click_phone', { phone: h.slice(4) });
+      else if (/^mailto:/i.test(h)) track('click_email', { email: h.slice(7).split('?')[0] });
+      else if (/pedir-orcamento/.test(h)) track('click_quote', { link_text: (a.textContent || '').trim().slice(0, 60), product: (h.split('produto=')[1] || '').split('&')[0] });
+    }, true);
+  }
+
+  /* Aviso de cookies: só aparece se o GA4 estiver configurado. Aceitar → carrega o GA4; Recusar → nada é carregado.
+     A escolha fica guardada neste browser (localStorage) e pode ser mudada em "Preferências de cookies" no rodapé. */
+  var CONSENT_KEY = 'certoma-cookies';
+  function getConsent() { try { return localStorage.getItem(CONSENT_KEY); } catch (e) { return null; } }
+  function setConsent(v) { try { localStorage.setItem(CONSENT_KEY, v); } catch (e) {} }
+  function loadGa(id) {
+    if (window.gtag) return;
+    window.gtag = function () { window.dataLayer.push(arguments); };
+    window.gtag('js', new Date());
+    window.gtag('config', id, { anonymize_ip: true });
+    var sc = document.createElement('script'); sc.async = true; sc.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(id);
+    document.head.appendChild(sc);
+  }
+  function cookieBanner(id) {
+    var old = $('#cookieBanner'); if (old) old.remove();
+    var b = document.createElement('div');
+    b.id = 'cookieBanner'; b.className = 'cookieBanner'; b.setAttribute('role', 'dialog'); b.setAttribute('aria-live', 'polite'); b.setAttribute('aria-label', 'Cookies');
+    b.innerHTML = '<p class="t14 mb-0">Usamos cookies de análise (Google Analytics) para perceber como o site é usado e melhorá-lo. ' +
+      'Só são ativados com a sua autorização. <a class="c-blue text-decoration-underline" href="' + SITE_ROOT + 'politica-de-privacidade">Política de privacidade</a></p>' +
+      '<div class="cookieButtons"><button type="button" class="btnTransparent" data-consent="denied">Recusar</button>' +
+      '<button type="button" class="btnBlue" data-consent="granted">Aceitar</button></div>';
+    b.addEventListener('click', function (ev) {
+      var c = ev.target.closest('[data-consent]'); if (!c) return;
+      setConsent(c.dataset.consent);
+      if (c.dataset.consent === 'granted') loadGa(id);
+      b.remove();
+    });
+    document.body.appendChild(b);
+  }
+  function initAnalytics() {
+    fetch(SITE_ROOT + 'site-config.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }).then(function (cfg) {
+      var id = String((cfg && cfg.ga4Id) || '').trim();
+      if (!/^G-[A-Z0-9]{4,}$/.test(id)) return; // sem GA4 configurado: sem aviso, sem cookies
+      var c = getConsent();
+      if (c === 'granted') loadGa(id); else if (c !== 'denied') cookieBanner(id);
+      // ligação no rodapé para mudar a escolha
+      var spot = $('footer .certificados .col-lg-6');
+      if (spot && !$('#cookiePrefs')) {
+        var a = document.createElement('a'); a.href = '#'; a.id = 'cookiePrefs'; a.className = 'mb-0 text-uppercase t14 medium c-black me-4'; a.textContent = 'Preferências de cookies';
+        a.addEventListener('click', function (ev) { ev.preventDefault(); cookieBanner(id); });
+        spot.appendChild(a);
+      }
     });
   }
 
@@ -649,6 +757,9 @@
     initCatHover();
     initWorld();
     initNewsletter();
+    initTracking();
+    initAnalytics();
+    $$('form.formBuild, #newsletter').forEach(armForm);
     var si = $('#searchInput');
     if (si) {
       si.addEventListener('input', onSearchInput);

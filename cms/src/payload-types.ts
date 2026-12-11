@@ -77,6 +77,7 @@ export interface Config {
     brands: Brand;
     requests: Request;
     'newsletter-subscribers': NewsletterSubscriber;
+    cvs: Cv;
     media: Media;
     users: User;
     redirects: Redirect;
@@ -102,6 +103,7 @@ export interface Config {
     brands: BrandsSelect<false> | BrandsSelect<true>;
     requests: RequestsSelect<false> | RequestsSelect<true>;
     'newsletter-subscribers': NewsletterSubscribersSelect<false> | NewsletterSubscribersSelect<true>;
+    cvs: CvsSelect<false> | CvsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
@@ -1130,12 +1132,38 @@ export interface Request {
   message?: string | null;
   consent?: boolean | null;
   sourceUrl?: string | null;
+  attachments?:
+    | {
+        file?: (number | null) | Cv;
+        id?: string | null;
+      }[]
+    | null;
   /**
    * Só a equipa vê isto.
    */
   notes?: string | null;
   updatedAt: string;
   createdAt: string;
+}
+/**
+ * Anexos das candidaturas. Privado.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "cvs".
+ */
+export interface Cv {
+  id: number;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1266,6 +1294,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'newsletter-subscribers';
         value: number | NewsletterSubscriber;
+      } | null)
+    | ({
+        relationTo: 'cvs';
+        value: number | Cv;
       } | null)
     | ({
         relationTo: 'media';
@@ -1817,6 +1849,12 @@ export interface RequestsSelect<T extends boolean = true> {
   message?: T;
   consent?: T;
   sourceUrl?: T;
+  attachments?:
+    | T
+    | {
+        file?: T;
+        id?: T;
+      };
   notes?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -1833,6 +1871,23 @@ export interface NewsletterSubscribersSelect<T extends boolean = true> {
   consentAt?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "cvs_select".
+ */
+export interface CvsSelect<T extends boolean = true> {
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1976,6 +2031,10 @@ export interface SiteSetting {
   companyName: string;
   freeCall?: string | null;
   whatsapp?: string | null;
+  /**
+   * Ex.: G-ABC123XYZ (Google Analytics › Administrador › Fluxos de dados). Com o ID, o site mostra o aviso de cookies e só mede quem aceitar.
+   */
+  ga4Id?: string | null;
   foundingYear?: number | null;
   /**
    * Também vão para os dados que o Google lê na página inicial (empresa e cada local). Nome, morada, código postal e telefone têm de estar escritos exatamente como no Google Business Profile.
@@ -2105,6 +2164,7 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   companyName?: T;
   freeCall?: T;
   whatsapp?: T;
+  ga4Id?: T;
   foundingYear?: T;
   offices?:
     | T

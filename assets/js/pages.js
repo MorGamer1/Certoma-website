@@ -1,5 +1,5 @@
 /* Certoma – comportamentos das páginas interiores (Contactos, Sobre Nós, …).
- * Sem dependências. Os formulários só validam: NÃO enviam nada a lado nenhum. */
+ * Sem dependências. Os formulários validam e enviam para o CMS (Pedidos) através de home.js (CertomaForms). */
 (function () {
   'use strict';
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -24,12 +24,12 @@
           }
         });
         var out = $('.alert', f);
-        if (out) {
-          out.className = 'alert ' + (ok ? 'alert-success' : 'alert-danger');
-          out.textContent = ok ? 'Recriação: o pedido não foi enviado a lado nenhum.' : 'Preencha os campos obrigatórios.';
-          out.style.display = 'block';
-          setTimeout(function () { out.style.display = 'none'; }, 3000);
-        }
+        var F = window.CertomaForms;
+        if (!ok) { if (F) F.show(out, false, 'Preencha os campos obrigatórios.'); return; }
+        // tipo do pedido: data-form (quote, contact, catalog, application); produto escolhido, para a medição
+        var label = $('.ppInput', f);
+        if (label && label.value) { var h = document.createElement('input'); h.type = 'hidden'; h.name = '_productLabel'; h.value = label.value; f.appendChild(h); }
+        if (F) F.send(f, f.getAttribute('data-form'), out);
       });
     });
   }
