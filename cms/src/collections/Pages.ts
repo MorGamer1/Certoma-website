@@ -1,5 +1,5 @@
 import type { CollectionConfig } from 'payload'
-import { isLoggedIn, publishedOrLoggedIn } from '../access'
+import { collectionAccess, hiddenUnlessRead, publishGate } from '../access'
 import { slugField } from '../lib/slugField'
 import { seoField } from '../lib/seoField'
 import { blocks } from '../blocks'
@@ -8,6 +8,7 @@ export const Pages: CollectionConfig = {
   slug: 'pages',
   labels: { singular: 'Página', plural: 'Páginas' },
   admin: {
+    hidden: hiddenUnlessRead('pages'),
     group: 'Conteúdo',
     useAsTitle: 'title',
     defaultColumns: ['title', 'slug', 'parent', 'showInMenu', '_status'],
@@ -18,7 +19,8 @@ export const Pages: CollectionConfig = {
     },
   },
   versions: { drafts: true, maxPerDoc: 20 },
-  access: { read: publishedOrLoggedIn, create: isLoggedIn, update: isLoggedIn, delete: isLoggedIn },
+  hooks: { beforeValidate: [publishGate('pages')] },
+  access: collectionAccess('pages', 'published'),
   fields: [
     slugField('title'),
     {

@@ -1,5 +1,5 @@
 import type { CollectionConfig } from 'payload'
-import { anyone, isLoggedIn } from '../access'
+import { collectionAccess, hiddenUnlessRead } from '../access'
 import { slugField } from '../lib/slugField'
 import { seoTextField } from '../lib/seoField'
 
@@ -10,9 +10,9 @@ import { seoTextField } from '../lib/seoField'
 export const Jobs: CollectionConfig = {
   slug: 'jobs',
   labels: { singular: 'Oferta de emprego', plural: 'Ofertas de emprego' },
-  admin: { group: 'Conteúdo', useAsTitle: 'title', defaultColumns: ['title', 'location', 'open', 'date'] },
+  admin: { hidden: hiddenUnlessRead('jobs'), group: 'Conteúdo', useAsTitle: 'title', defaultColumns: ['title', 'location', 'open', 'date'] },
   defaultSort: '-date',
-  access: { read: anyone, create: isLoggedIn, update: isLoggedIn, delete: isLoggedIn },
+  access: collectionAccess('jobs', 'all'),
   fields: [
     {
       name: 'open', label: 'Aberta (visível no site)', type: 'checkbox', defaultValue: true, index: true,

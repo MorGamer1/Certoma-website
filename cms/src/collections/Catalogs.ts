@@ -1,5 +1,5 @@
 import type { CollectionConfig } from 'payload'
-import { anyone, isLoggedIn } from '../access'
+import { collectionAccess, hiddenUnlessRead } from '../access'
 import { slugField } from '../lib/slugField'
 import { onlineField } from '../lib/onlineField'
 import { seoTextField } from '../lib/seoField'
@@ -11,9 +11,9 @@ import { seoTextField } from '../lib/seoField'
 export const Catalogs: CollectionConfig = {
   slug: 'catalogs',
   labels: { singular: 'Catálogo', plural: 'Catálogos' },
-  admin: { group: 'Conteúdo', useAsTitle: 'name', defaultColumns: ['name', 'online'], description: 'Aparecem em /catalogos, pela ordem desta lista (arrastar).' },
+  admin: { hidden: hiddenUnlessRead('catalogs'), group: 'Conteúdo', useAsTitle: 'name', defaultColumns: ['name', 'online'], description: 'Aparecem em /catalogos, pela ordem desta lista (arrastar).' },
   orderable: true,
-  access: { read: anyone, create: isLoggedIn, update: isLoggedIn, delete: isLoggedIn },
+  access: collectionAccess('catalogs', 'all'),
   fields: [
     onlineField('este catálogo'),
     { name: 'name', label: 'Nome', type: 'text', required: true, localized: true },

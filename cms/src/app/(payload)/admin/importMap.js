@@ -22,6 +22,8 @@ import { UnderlineFeatureClient as UnderlineFeatureClient_e70f5e05f09f93e00b997e
 import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { CodeBlockData as CodeBlockData_c70d2812cad4d3fecc15617d7f987363 } from '../../../components/CodeBlockData'
+import { PermissionsMatrix as PermissionsMatrix_5482ef38aff6f371dad39bcacd79c522 } from '../../../components/PermissionsMatrix'
+import { AccessKeyHowTo as AccessKeyHowTo_ec3e92184723e09ac658822d03881b89 } from '../../../components/AccessKeyHowTo'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 
 /** @type import('payload').ImportMap */
@@ -50,5 +52,7 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#BoldFeatureClient": BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "/components/CodeBlockData#CodeBlockData": CodeBlockData_c70d2812cad4d3fecc15617d7f987363,
+  "/components/PermissionsMatrix#PermissionsMatrix": PermissionsMatrix_5482ef38aff6f371dad39bcacd79c522,
+  "/components/AccessKeyHowTo#AccessKeyHowTo": AccessKeyHowTo_ec3e92184723e09ac658822d03881b89,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
 }

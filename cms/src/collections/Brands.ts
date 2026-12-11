@@ -1,12 +1,12 @@
 import type { CollectionConfig } from 'payload'
-import { anyone, isLoggedIn } from '../access'
+import { collectionAccess, hiddenUnlessRead } from '../access'
 import { slugField } from '../lib/slugField'
 
 export const Brands: CollectionConfig = {
   slug: 'brands',
   labels: { singular: 'Marca', plural: 'Marcas' },
-  admin: { group: 'Conteúdo', useAsTitle: 'name', defaultColumns: ['name', 'slug'] },
-  access: { read: anyone, create: isLoggedIn, update: isLoggedIn, delete: isLoggedIn },
+  admin: { hidden: hiddenUnlessRead('brands'), group: 'Conteúdo', useAsTitle: 'name', defaultColumns: ['name', 'slug'] },
+  access: collectionAccess('brands', 'all'),
   fields: [
     { name: 'name', label: 'Nome', type: 'text', required: true },
     slugField('name'),

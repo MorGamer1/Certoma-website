@@ -1,5 +1,5 @@
 import type { CollectionConfig } from 'payload'
-import { anyone, isLoggedIn } from '../access'
+import { collectionAccess, hiddenUnlessRead } from '../access'
 import { slugField } from '../lib/slugField'
 import { onlineField } from '../lib/onlineField'
 import { seoTextField } from '../lib/seoField'
@@ -8,6 +8,7 @@ export const Categories: CollectionConfig = {
   slug: 'categories',
   labels: { singular: 'Categoria', plural: 'Categorias' },
   admin: {
+    hidden: hiddenUnlessRead('categories'),
     group: 'Conteúdo',
     useAsTitle: 'name',
     defaultColumns: ['name', 'parent', 'online', 'featured'],
@@ -17,7 +18,7 @@ export const Categories: CollectionConfig = {
   // dentro de cada setor, a lista "Subcategorias" ordena as subcategorias; dentro de cada subcategoria, a lista
   // "Produtos" ordena os produtos. A mesma ordem é usada no menu, nas páginas de categoria e na pesquisa.
   orderable: true,
-  access: { read: anyone, create: isLoggedIn, update: isLoggedIn, delete: isLoggedIn },
+  access: collectionAccess('categories', 'all'),
   fields: [
     onlineField('esta categoria (e as suas subcategorias e produtos)'),
     { name: 'name', label: 'Nome', type: 'text', required: true, localized: true },

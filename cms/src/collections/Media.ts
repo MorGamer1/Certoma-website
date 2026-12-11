@@ -1,15 +1,15 @@
 import type { CollectionConfig } from 'payload'
 import path from 'path'
 import { fileURLToPath } from 'url'
-import { anyone, isLoggedIn } from '../access'
+import { collectionAccess, hiddenUnlessRead } from '../access'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 
 export const Media: CollectionConfig = {
   slug: 'media',
   labels: { singular: 'Ficheiro', plural: 'Ficheiros' },
-  admin: { group: 'Ficheiros', defaultColumns: ['filename', 'alt', 'mimeType', 'updatedAt'] },
-  access: { read: anyone, create: isLoggedIn, update: isLoggedIn, delete: isLoggedIn },
+  admin: { hidden: hiddenUnlessRead('media'), group: 'Ficheiros', defaultColumns: ['filename', 'alt', 'mimeType', 'updatedAt'] },
+  access: collectionAccess('media', 'all'),
   upload: {
     staticDir: path.resolve(dirname, '../../media'),
     mimeTypes: ['image/*', 'video/mp4', 'application/pdf'],

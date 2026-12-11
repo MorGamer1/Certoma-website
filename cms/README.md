@@ -51,12 +51,76 @@ Notas:
 | Pedidos | Caixa de entrada dos formulários. Qualquer pessoa pode **criar** um pedido (`POST /api/requests`), só a equipa os **vê**. Os pedidos de orçamento têm ainda a **categoria** escolhida e o **texto livre** do campo "Produto de interesse" (para quando a pessoa escreve um modelo que não está na lista). |
 | Newsletter | Subscritores com data de consentimento. |
 | Ficheiros | Imagens, mp4 e PDF. O texto alternativo é obrigatório. |
-| Utilizadores | Administrador (tudo) e Editor (conteúdo e pedidos, sem utilizadores nem definições). O primeiro utilizador é sempre administrador. Suporta chave de API para o site. |
+| Utilizadores | **Proprietário** (tudo), **Administrador** (gere Editores, as suas permissões e chaves) e **Editor** (só o que a tabela de permissões da conta deixar). O primeiro utilizador é sempre Proprietário. Ver [Contas, permissões e chaves](#contas-permissões-e-chaves-api-e-mcp). |
+| Acessos › Chaves de acesso | Chaves REST e MCP, uma por pessoa/ferramenta, cada uma com os seus limites. Só administradores. |
 | Redirecionamentos | De/Para/301-302. |
 | Definições do site, Rodapé, Textos da interface | Empresa, emails por departamento, redes sociais, logótipos, ligações do rodapé, textos fixos PT/EN. |
 
 Português é o idioma por defeito, com inglês como segundo idioma (seletor "Local" no topo). Sem tradução, mostra-se o português.
 O admin aparece em português ou inglês conforme o idioma do browser.
+
+## Contas, permissões e chaves (API e MCP)
+
+Pensado para que várias pessoas da empresa editem o site (também por API ou por uma IA via MCP) sem dar a todas acesso a tudo.
+
+### Papéis
+
+| Papel | Pode |
+| --- | --- |
+| **Proprietário** | Tudo. Cria Administradores e Editores, gere todas as chaves. Há sempre pelo menos um (não se apaga nem se despromove o último). |
+| **Administrador** | Todo o conteúdo, mais: criar/apagar **Editores**, definir as permissões deles e criar/gerir as **chaves dos Editores**. Não mexe em Proprietários nem noutros Administradores. |
+| **Editor** | Só o que a tabela de permissões da sua conta indicar. Não vê utilizadores nem chaves. |
+
+Só Proprietário/Administradores veem "Utilizadores", "Chaves de acesso" e "Blocos de código" (que correm no site, por isso são sempre privilegiados).
+
+### Permissões de um Editor
+
+Em **Utilizadores › (conta) › Permissões** há uma tabela: por tipo de conteúdo, **Ver, Criar, Editar, Apagar** e, onde existem rascunhos (Páginas, Produtos), **Publicar**. Há predefinições (Nada, Só ver, Edita rascunhos, Editor, Tudo).
+
+- Qualquer ação implica **Ver**.
+- **Publicar** é independente: quem não pode publicar grava **rascunhos** (o admin e a API recusam "publicado" e "despublicar" com uma mensagem clara) e alguém com permissão publica depois.
+- Contas de Editor **antigas** (sem tabela guardada) mantêm o comportamento de sempre: tudo, exceto Definições do site e Rodapé. A tabela passa a valer quando a guardares.
+- O conteúdo **publicado** continua público (é o que o site lê); as permissões controlam rascunhos, escrita e dados privados (Pedidos, Newsletter, CVs).
+
+### Chaves de acesso (API e MCP)
+
+**Acessos › Chaves de acesso › Criar**: escolhe a conta, o nome, os canais (**REST** e/ou **MCP**), uma validade opcional e os **limites da chave** (a mesma tabela). A chave é mostrada **uma só vez** ao gerar; guarda-a.
+
+- Regra: a chave **nunca pode mais do que a conta** (efetivo = conta ∩ limites). Uma chave pode ser mais restrita, por exemplo só notícias.
+- Desligar a chave (`Ativa`), tirar um canal ou deixá-la expirar corta o acesso logo.
+- A conta de uma chave não se muda depois de criada. Apagar uma conta apaga as suas chaves.
+- Administradores só criam chaves para Editores; as de Administradores/Proprietários são do Proprietário.
+- Chaves pessoais no próprio utilizador só existem para Proprietários (ferramentas do servidor). Para pessoas usa sempre Chaves de acesso.
+
+**REST**
+
+```
+curl -H "Authorization: access-keys API-Key <chave>" "https://<cms>/api/pages?draft=true"
+curl -X PATCH -H "Authorization: access-keys API-Key <chave>" -H "Content-Type: application/json" \
+     -d '{"title":"Novo título"}' "https://<cms>/api/pages/6?draft=true"
+```
+
+Usa sempre `?draft=true` ao gravar, para não publicar por engano.
+
+**MCP** (Claude, Cursor…): endereço `https://<cms>/api/mcp`, cabeçalho `Authorization: Bearer <chave>`. Por exemplo:
+
+```
+claude mcp add --transport http certoma https://<cms>/api/mcp --header "Authorization: Bearer <chave>"
+```
+
+A IA só vê as ferramentas permitidas pela chave (ex.: `findPages`, `updatePages`, `createNews`); sem permissão não existe ferramenta, e a ação "apagar" só aparece se a conta e a chave o permitirem.
+
+### Testar
+
+```
+npm test                              # regras puras (rápido)
+npm run dev                           # noutra janela, com seed feito
+node scripts/test-permissions.mjs     # ~90 verificações REST + MCP; cria e apaga contas "zz-teste"
+```
+
+### Atualizar um CMS que já existe (Docker)
+
+Não é preciso fazer nada à mão: ao arrancar, `docker/cms-entrypoint.sh` sincroniza a estrutura (acrescenta as tabelas novas, sem apagar dados) e o **Administrador mais antigo passa a Proprietário** se ainda não houver nenhum. Instala-se a nova dependência `@payloadcms/plugin-mcp` com `npm ci` (já no `package-lock.json`).
 
 ## Ver os dados pela API
 
@@ -175,6 +239,7 @@ Para produção com Postgres são precisas migrações (`npm run payload migrate
 
 ## O que ainda não existe
 
+- Registo de auditoria (quem fez o quê, por chave); hoje só se guarda quando cada chave foi usada pela última vez.
 - Pré-visualização ao vivo dos blocos de código dentro do admin (hoje vê-se com `npm run site`).
 - Ligar o rodapé e o menu lateral ao CMS (a home, os menus de produtos e cinco páginas interiores já estão ligados), as restantes páginas interiores (Sobre nós, Assistência, Aluguer, Recrutamento x2, Merchandising) e depois passar o `build.mjs` para Astro.
 - Guardar na pasta "Ficheiros" as imagens e vídeos que hoje estão em URLs do site antigo (campos `legacy…Url`).

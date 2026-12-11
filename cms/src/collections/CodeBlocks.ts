@@ -1,5 +1,5 @@
 import type { CollectionConfig } from 'payload'
-import { anyone, isAdmin } from '../access'
+import { privilegedOnly } from '../access'
 import { defaultCss, defaultFields, defaultHtml, defaultJs } from '../lib/codeBlockDefaults'
 import { parseFields, parseTemplate } from '../lib/render-block.mjs'
 import { slugField } from '../lib/slugField'
@@ -15,7 +15,7 @@ export const CodeBlocks: CollectionConfig = {
       'Cria aqui os teus próprios blocos escrevendo o código: HTML (com {{campos}}), CSS, JavaScript e a lista de campos que o editor vai preencher. Depois usa-os nas páginas com o bloco "Bloco de código".',
   },
   // Qualquer pessoa lê (o site precisa do código para desenhar a página); só administradores o alteram.
-  access: { read: anyone, create: isAdmin, update: isAdmin, delete: isAdmin },
+  access: { read: () => true, create: privilegedOnly, update: privilegedOnly, delete: privilegedOnly },
   fields: [
     { name: 'name', label: 'Nome', type: 'text', required: true },
     slugField('name'),

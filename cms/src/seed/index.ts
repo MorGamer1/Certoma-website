@@ -54,7 +54,7 @@ async function main() {
   if (totalDocs === 0) {
     const email = process.env.SEED_ADMIN_EMAIL || 'admin@certoma.local'
     const password = process.env.SEED_ADMIN_PASSWORD || 'certoma-local'
-    await payload.create({ collection: 'users', data: { name: 'Administrador', email, password, role: 'admin' } as never })
+    await payload.create({ collection: 'users', data: { name: 'Proprietário', email, password, role: 'owner' } as never })
     payload.logger.info(`Utilizador criado: ${email} / ${password}  (só para desenvolvimento local)`)
   }
 

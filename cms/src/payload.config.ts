@@ -8,6 +8,7 @@ import { buildConfig } from 'payload'
 import sharp from 'sharp'
 import { fileURLToPath } from 'url'
 
+import { AccessKeys } from './collections/AccessKeys'
 import { Brands } from './collections/Brands'
 import { Categories } from './collections/Categories'
 import { CodeBlocks } from './collections/CodeBlocks'
@@ -26,6 +27,8 @@ import { Footer } from './globals/Footer'
 import { SiteSettings } from './globals/SiteSettings'
 import { UiStrings } from './globals/UiStrings'
 import { SearchSettings } from './globals/SearchSettings'
+import { ensureOwner } from './lib/ensure-owner'
+import { certomaMcp } from './lib/mcp'
 import { withSiteNotify, withSiteNotifyGlobal } from './lib/notify-site'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -50,7 +53,7 @@ export default buildConfig({
     meta: { titleSuffix: ' – Certoma CMS' },
   },
   // withSiteNotify: ao guardar/publicar/apagar, avisa o site para se atualizar logo (ver lib/notify-site.ts)
-  collections: [Pages, Products, Categories, News, Catalogs, Jobs, CodeBlocks, Brands, Requests, NewsletterSubscribers, Cvs, Media, Users, Redirects].map(withSiteNotify),
+  collections: [Pages, Products, Categories, News, Catalogs, Jobs, CodeBlocks, Brands, Requests, NewsletterSubscribers, Cvs, Media, Users, AccessKeys, Redirects].map(withSiteNotify),
   globals: [SiteSettings, Footer, UiStrings, SearchSettings].map(withSiteNotifyGlobal),
   localization: {
     locales: [
@@ -62,6 +65,9 @@ export default buildConfig({
   },
   i18n: { supportedLanguages: { pt, en }, fallbackLanguage: 'pt' },
   editor: lexicalEditor(),
+  // MCP para assistentes de IA (/api/mcp). Chaves e limites: Acessos › Chaves de acesso (ver lib/mcp.ts).
+  plugins: [certomaMcp()],
+  onInit: ensureOwner,
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
   db,

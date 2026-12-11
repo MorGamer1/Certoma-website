@@ -1,11 +1,12 @@
 import type { CollectionConfig } from 'payload'
-import { isLoggedIn } from '../access'
+import { collectionAccess, hiddenUnlessRead } from '../access'
 import { submitForm } from '../endpoints/submit-form'
 
 export const Requests: CollectionConfig = {
   slug: 'requests',
   labels: { singular: 'Pedido', plural: 'Pedidos' },
   admin: {
+    hidden: hiddenUnlessRead('requests'),
     group: 'Pedidos',
     useAsTitle: 'name',
     defaultColumns: ['createdAt', 'type', 'name', 'email', 'product', 'status'],
@@ -13,7 +14,7 @@ export const Requests: CollectionConfig = {
   },
   defaultSort: '-createdAt',
   // Os formulários do site entram só pela rota /api/requests/submit (com o filtro anti-spam); só quem está autenticado vê os pedidos.
-  access: { create: isLoggedIn, read: isLoggedIn, update: isLoggedIn, delete: isLoggedIn },
+  access: collectionAccess('requests', false),
   endpoints: [submitForm],
   fields: [
     {

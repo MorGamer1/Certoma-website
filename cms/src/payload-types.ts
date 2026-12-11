@@ -64,6 +64,8 @@ export type SupportedTimezones =
 export interface Config {
   auth: {
     users: UserAuthOperations;
+    'access-keys': AccessKeyAuthOperations;
+    'payload-mcp-api-keys': PayloadMcpApiKeyAuthOperations;
   };
   blocks: {};
   collections: {
@@ -80,7 +82,9 @@ export interface Config {
     cvs: Cv;
     media: Media;
     users: User;
+    'access-keys': AccessKey;
     redirects: Redirect;
+    'payload-mcp-api-keys': PayloadMcpApiKey;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -106,7 +110,9 @@ export interface Config {
     cvs: CvsSelect<false> | CvsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
+    'access-keys': AccessKeysSelect<false> | AccessKeysSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
+    'payload-mcp-api-keys': PayloadMcpApiKeysSelect<false> | PayloadMcpApiKeysSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -132,13 +138,49 @@ export interface Config {
   widgets: {
     collections: CollectionsWidget;
   };
-  user: User;
+  user: User | AccessKey | PayloadMcpApiKey;
   jobs: {
     tasks: unknown;
     workflows: unknown;
   };
 }
 export interface UserAuthOperations {
+  forgotPassword: {
+    email: string;
+    password: string;
+  };
+  login: {
+    email: string;
+    password: string;
+  };
+  registerFirstUser: {
+    email: string;
+    password: string;
+  };
+  unlock: {
+    email: string;
+    password: string;
+  };
+}
+export interface AccessKeyAuthOperations {
+  forgotPassword: {
+    email: string;
+    password: string;
+  };
+  login: {
+    email: string;
+    password: string;
+  };
+  registerFirstUser: {
+    email: string;
+    password: string;
+  };
+  unlock: {
+    email: string;
+    password: string;
+  };
+}
+export interface PayloadMcpApiKeyAuthOperations {
   forgotPassword: {
     email: string;
     password: string;
@@ -1187,9 +1229,21 @@ export interface User {
   id: number;
   name: string;
   /**
-   * Editores não gerem utilizadores nem as definições do site.
+   * Só um Proprietário cria ou altera Proprietários e Administradores.
    */
-  role: 'admin' | 'editor';
+  role: 'owner' | 'admin' | 'editor';
+  /**
+   * Por tipo de conteúdo. Sem "Publicar", a pessoa só grava rascunhos (Páginas e Produtos).
+   */
+  permissions?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   updatedAt: string;
   createdAt: string;
   enableAPIKey?: boolean | null;
@@ -1215,6 +1269,63 @@ export interface User {
   collection: 'users';
 }
 /**
+ * Chaves para outros sistemas e assistentes (API REST e MCP) editarem o site em nome de uma conta, só dentro dos limites que escolheres aqui.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "access-keys".
+ */
+export interface AccessKey {
+  id: number;
+  /**
+   * Para saberes de quem é e para que serve. Ex.: "Maria – assistente de notícias".
+   */
+  label: string;
+  /**
+   * A chave age em nome desta conta e nunca pode mais do que ela.
+   */
+  account: number | User;
+  /**
+   * Permite usar a chave na API REST.
+   */
+  allowRest?: boolean | null;
+  /**
+   * Permite usar a chave como servidor MCP.
+   */
+  allowMcp?: boolean | null;
+  /**
+   * Desliga para parar a chave já, sem a apagar.
+   */
+  active?: boolean | null;
+  /**
+   * Opcional. Depois desta data a chave deixa de funcionar.
+   */
+  expiresAt?: string | null;
+  /**
+   * Começa sem nada: liga só o necessário. A chave nunca faz mais do que a conta.
+   */
+  limits?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * Opcional: para quê, quem pediu, quando rever.
+   */
+  description?: string | null;
+  lastUsedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  enableAPIKey?: boolean | null;
+  apiKey?: string | null;
+  apiKeyIndex?: string | null;
+  hasAPIKey?: boolean | null;
+  collection: 'access-keys';
+}
+/**
  * Endereços antigos que passam a apontar para endereços novos (protege o Google).
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1230,6 +1341,244 @@ export interface Redirect {
   code?: ('301' | '302') | null;
   updatedAt: string;
   createdAt: string;
+}
+/**
+ * API keys control which collections, resources, tools, and prompts MCP clients can access
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-mcp-api-keys".
+ */
+export interface PayloadMcpApiKey {
+  id: number;
+  /**
+   * The user that the API key is associated with.
+   */
+  user: number | User;
+  /**
+   * A useful label for the API key.
+   */
+  label?: string | null;
+  /**
+   * The purpose of the API key.
+   */
+  description?: string | null;
+  pages?: {
+    /**
+     * Allow clients to find pages.
+     */
+    find?: boolean | null;
+    /**
+     * Allow clients to create pages.
+     */
+    create?: boolean | null;
+    /**
+     * Allow clients to update pages.
+     */
+    update?: boolean | null;
+    /**
+     * Allow clients to delete pages.
+     */
+    delete?: boolean | null;
+  };
+  products?: {
+    /**
+     * Allow clients to find products.
+     */
+    find?: boolean | null;
+    /**
+     * Allow clients to create products.
+     */
+    create?: boolean | null;
+    /**
+     * Allow clients to update products.
+     */
+    update?: boolean | null;
+    /**
+     * Allow clients to delete products.
+     */
+    delete?: boolean | null;
+  };
+  categories?: {
+    /**
+     * Allow clients to find categories.
+     */
+    find?: boolean | null;
+    /**
+     * Allow clients to create categories.
+     */
+    create?: boolean | null;
+    /**
+     * Allow clients to update categories.
+     */
+    update?: boolean | null;
+    /**
+     * Allow clients to delete categories.
+     */
+    delete?: boolean | null;
+  };
+  news?: {
+    /**
+     * Allow clients to find news.
+     */
+    find?: boolean | null;
+    /**
+     * Allow clients to create news.
+     */
+    create?: boolean | null;
+    /**
+     * Allow clients to update news.
+     */
+    update?: boolean | null;
+    /**
+     * Allow clients to delete news.
+     */
+    delete?: boolean | null;
+  };
+  catalogs?: {
+    /**
+     * Allow clients to find catalogs.
+     */
+    find?: boolean | null;
+    /**
+     * Allow clients to create catalogs.
+     */
+    create?: boolean | null;
+    /**
+     * Allow clients to update catalogs.
+     */
+    update?: boolean | null;
+    /**
+     * Allow clients to delete catalogs.
+     */
+    delete?: boolean | null;
+  };
+  jobs?: {
+    /**
+     * Allow clients to find jobs.
+     */
+    find?: boolean | null;
+    /**
+     * Allow clients to create jobs.
+     */
+    create?: boolean | null;
+    /**
+     * Allow clients to update jobs.
+     */
+    update?: boolean | null;
+    /**
+     * Allow clients to delete jobs.
+     */
+    delete?: boolean | null;
+  };
+  brands?: {
+    /**
+     * Allow clients to find brands.
+     */
+    find?: boolean | null;
+    /**
+     * Allow clients to create brands.
+     */
+    create?: boolean | null;
+    /**
+     * Allow clients to update brands.
+     */
+    update?: boolean | null;
+    /**
+     * Allow clients to delete brands.
+     */
+    delete?: boolean | null;
+  };
+  media?: {
+    /**
+     * Allow clients to find media.
+     */
+    find?: boolean | null;
+    /**
+     * Allow clients to update media.
+     */
+    update?: boolean | null;
+  };
+  redirects?: {
+    /**
+     * Allow clients to find redirects.
+     */
+    find?: boolean | null;
+    /**
+     * Allow clients to create redirects.
+     */
+    create?: boolean | null;
+    /**
+     * Allow clients to update redirects.
+     */
+    update?: boolean | null;
+    /**
+     * Allow clients to delete redirects.
+     */
+    delete?: boolean | null;
+  };
+  requests?: {
+    /**
+     * Allow clients to find requests.
+     */
+    find?: boolean | null;
+    /**
+     * Allow clients to update requests.
+     */
+    update?: boolean | null;
+  };
+  newsletterSubscribers?: {
+    /**
+     * Allow clients to find newsletter-subscribers.
+     */
+    find?: boolean | null;
+  };
+  siteSettings?: {
+    /**
+     * Allow clients to find site-settings global.
+     */
+    find?: boolean | null;
+    /**
+     * Allow clients to update site-settings global.
+     */
+    update?: boolean | null;
+  };
+  footer?: {
+    /**
+     * Allow clients to find footer global.
+     */
+    find?: boolean | null;
+    /**
+     * Allow clients to update footer global.
+     */
+    update?: boolean | null;
+  };
+  searchSettings?: {
+    /**
+     * Allow clients to find search-settings global.
+     */
+    find?: boolean | null;
+    /**
+     * Allow clients to update search-settings global.
+     */
+    update?: boolean | null;
+  };
+  uiStrings?: {
+    /**
+     * Allow clients to find ui-strings global.
+     */
+    find?: boolean | null;
+    /**
+     * Allow clients to update ui-strings global.
+     */
+    update?: boolean | null;
+  };
+  updatedAt: string;
+  createdAt: string;
+  enableAPIKey?: boolean | null;
+  apiKey?: string | null;
+  apiKeyIndex?: string | null;
+  hasAPIKey?: boolean | null;
+  collection: 'payload-mcp-api-keys';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1308,14 +1657,31 @@ export interface PayloadLockedDocument {
         value: number | User;
       } | null)
     | ({
+        relationTo: 'access-keys';
+        value: number | AccessKey;
+      } | null)
+    | ({
         relationTo: 'redirects';
         value: number | Redirect;
+      } | null)
+    | ({
+        relationTo: 'payload-mcp-api-keys';
+        value: number | PayloadMcpApiKey;
       } | null);
   globalSlug?: string | null;
-  user: {
-    relationTo: 'users';
-    value: number | User;
-  };
+  user:
+    | {
+        relationTo: 'users';
+        value: number | User;
+      }
+    | {
+        relationTo: 'access-keys';
+        value: number | AccessKey;
+      }
+    | {
+        relationTo: 'payload-mcp-api-keys';
+        value: number | PayloadMcpApiKey;
+      };
   updatedAt: string;
   createdAt: string;
 }
@@ -1325,10 +1691,19 @@ export interface PayloadLockedDocument {
  */
 export interface PayloadPreference {
   id: number;
-  user: {
-    relationTo: 'users';
-    value: number | User;
-  };
+  user:
+    | {
+        relationTo: 'users';
+        value: number | User;
+      }
+    | {
+        relationTo: 'access-keys';
+        value: number | AccessKey;
+      }
+    | {
+        relationTo: 'payload-mcp-api-keys';
+        value: number | PayloadMcpApiKey;
+      };
   key?: string | null;
   value?:
     | {
@@ -1949,6 +2324,7 @@ export interface MediaSelect<T extends boolean = true> {
 export interface UsersSelect<T extends boolean = true> {
   name?: T;
   role?: T;
+  permissions?: T;
   updatedAt?: T;
   createdAt?: T;
   enableAPIKey?: T;
@@ -1973,6 +2349,27 @@ export interface UsersSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "access-keys_select".
+ */
+export interface AccessKeysSelect<T extends boolean = true> {
+  label?: T;
+  account?: T;
+  allowRest?: T;
+  allowMcp?: T;
+  active?: T;
+  expiresAt?: T;
+  limits?: T;
+  description?: T;
+  lastUsedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  enableAPIKey?: T;
+  apiKey?: T;
+  apiKeyIndex?: T;
+  hasAPIKey?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "redirects_select".
  */
 export interface RedirectsSelect<T extends boolean = true> {
@@ -1981,6 +2378,126 @@ export interface RedirectsSelect<T extends boolean = true> {
   code?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-mcp-api-keys_select".
+ */
+export interface PayloadMcpApiKeysSelect<T extends boolean = true> {
+  user?: T;
+  label?: T;
+  description?: T;
+  pages?:
+    | T
+    | {
+        find?: T;
+        create?: T;
+        update?: T;
+        delete?: T;
+      };
+  products?:
+    | T
+    | {
+        find?: T;
+        create?: T;
+        update?: T;
+        delete?: T;
+      };
+  categories?:
+    | T
+    | {
+        find?: T;
+        create?: T;
+        update?: T;
+        delete?: T;
+      };
+  news?:
+    | T
+    | {
+        find?: T;
+        create?: T;
+        update?: T;
+        delete?: T;
+      };
+  catalogs?:
+    | T
+    | {
+        find?: T;
+        create?: T;
+        update?: T;
+        delete?: T;
+      };
+  jobs?:
+    | T
+    | {
+        find?: T;
+        create?: T;
+        update?: T;
+        delete?: T;
+      };
+  brands?:
+    | T
+    | {
+        find?: T;
+        create?: T;
+        update?: T;
+        delete?: T;
+      };
+  media?:
+    | T
+    | {
+        find?: T;
+        update?: T;
+      };
+  redirects?:
+    | T
+    | {
+        find?: T;
+        create?: T;
+        update?: T;
+        delete?: T;
+      };
+  requests?:
+    | T
+    | {
+        find?: T;
+        update?: T;
+      };
+  newsletterSubscribers?:
+    | T
+    | {
+        find?: T;
+      };
+  siteSettings?:
+    | T
+    | {
+        find?: T;
+        update?: T;
+      };
+  footer?:
+    | T
+    | {
+        find?: T;
+        update?: T;
+      };
+  searchSettings?:
+    | T
+    | {
+        find?: T;
+        update?: T;
+      };
+  uiStrings?:
+    | T
+    | {
+        find?: T;
+        update?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  enableAPIKey?: T;
+  apiKey?: T;
+  apiKeyIndex?: T;
+  hasAPIKey?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

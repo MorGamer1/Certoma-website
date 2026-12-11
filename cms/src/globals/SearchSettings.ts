@@ -1,15 +1,16 @@
 import type { GlobalConfig } from 'payload'
-import { anyone, isLoggedIn } from '../access'
+import { globalAccess, hiddenUnlessRead } from '../access'
 
 /** O que aparece na pesquisa do cabeçalho (lupa) antes de se escrever: carrossel de produtos em destaque. */
 export const SearchSettings: GlobalConfig = {
   slug: 'search-settings',
   label: 'Pesquisa',
   admin: {
+    hidden: hiddenUnlessRead('search-settings'),
     group: 'Definições',
     description: 'Ao abrir a pesquisa do site (lupa), aparecem estes produtos num carrossel por baixo da barra. Ao escrever, aparecem os resultados. Demora uns segundos a aplicar no site.',
   },
-  access: { read: anyone, update: isLoggedIn },
+  access: globalAccess('search-settings'),
   fields: [
     {
       name: 'featuredProducts',

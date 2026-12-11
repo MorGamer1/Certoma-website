@@ -1,12 +1,12 @@
 import type { CollectionConfig } from 'payload'
-import { isLoggedIn } from '../access'
+import { collectionAccess, hiddenUnlessRead } from '../access'
 
 export const NewsletterSubscribers: CollectionConfig = {
   slug: 'newsletter-subscribers',
   labels: { singular: 'Subscritor', plural: 'Newsletter' },
-  admin: { group: 'Pedidos', useAsTitle: 'email', defaultColumns: ['email', 'name', 'area', 'status', 'consentAt'] },
+  admin: { hidden: hiddenUnlessRead('newsletter-subscribers'), group: 'Pedidos', useAsTitle: 'email', defaultColumns: ['email', 'name', 'area', 'status', 'consentAt'] },
   // inscrições só pela rota /api/requests/submit (com o filtro anti-spam)
-  access: { create: isLoggedIn, read: isLoggedIn, update: isLoggedIn, delete: isLoggedIn },
+  access: collectionAccess('newsletter-subscribers', false),
   fields: [
     { name: 'email', label: 'Email', type: 'email', required: true, unique: true },
     { name: 'name', label: 'Nome', type: 'text' },

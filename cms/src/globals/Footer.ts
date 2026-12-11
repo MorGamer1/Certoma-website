@@ -1,11 +1,11 @@
 import type { GlobalConfig } from 'payload'
-import { anyone, isAdmin } from '../access'
+import { globalAccess, hiddenUnlessRead } from '../access'
 
 export const Footer: GlobalConfig = {
   slug: 'footer',
   label: 'Rodapé',
-  admin: { group: 'Definições' },
-  access: { read: anyone, update: isAdmin },
+  admin: { hidden: hiddenUnlessRead('footer'), group: 'Definições' },
+  access: globalAccess('footer'),
   fields: [
     {
       name: 'linkGroups',

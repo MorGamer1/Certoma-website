@@ -1,11 +1,11 @@
 import type { GlobalConfig } from 'payload'
-import { anyone, isAdmin } from '../access'
+import { globalAccess, hiddenUnlessRead } from '../access'
 
 export const SiteSettings: GlobalConfig = {
   slug: 'site-settings',
   label: 'Definições do site',
-  admin: { group: 'Definições' },
-  access: { read: anyone, update: isAdmin },
+  admin: { hidden: hiddenUnlessRead('site-settings'), group: 'Definições' },
+  access: globalAccess('site-settings'),
   fields: [
     { name: 'companyName', label: 'Nome da empresa', type: 'text', required: true, defaultValue: 'Certoma - Comércio Técnico De Máquinas Lda' },
     { name: 'freeCall', label: 'Texto de "Liguem-me grátis"', type: 'text', localized: true },

@@ -1,11 +1,11 @@
 import type { GlobalConfig } from 'payload'
-import { anyone, isLoggedIn } from '../access'
+import { globalAccess, hiddenUnlessRead } from '../access'
 
 export const UiStrings: GlobalConfig = {
   slug: 'ui-strings',
   label: 'Textos da interface',
-  admin: { group: 'Definições', description: 'Pequenos textos fixos do site (botões, mensagens), em português e inglês. Substitui o módulo "System Translation".' },
-  access: { read: anyone, update: isLoggedIn },
+  admin: { hidden: hiddenUnlessRead('ui-strings'), group: 'Definições', description: 'Pequenos textos fixos do site (botões, mensagens), em português e inglês. Substitui o módulo "System Translation".' },
+  access: globalAccess('ui-strings'),
   fields: [
     {
       name: 'strings',

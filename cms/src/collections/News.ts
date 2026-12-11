@@ -1,5 +1,5 @@
 import type { CollectionConfig, Field } from 'payload'
-import { anyone, isLoggedIn } from '../access'
+import { collectionAccess, hiddenUnlessRead } from '../access'
 import { slugField } from '../lib/slugField'
 import { onlineField } from '../lib/onlineField'
 import { seoTextField } from '../lib/seoField'
@@ -23,13 +23,14 @@ export const News: CollectionConfig = {
   slug: 'news',
   labels: { singular: 'Notícia', plural: 'Notícias' },
   admin: {
+    hidden: hiddenUnlessRead('news'),
     group: 'Conteúdo',
     useAsTitle: 'title',
     defaultColumns: ['title', 'date', 'online'],
     description: 'Aparecem em /noticias, as mais recentes primeiro.',
   },
   defaultSort: '-date',
-  access: { read: anyone, create: isLoggedIn, update: isLoggedIn, delete: isLoggedIn },
+  access: collectionAccess('news', 'all'),
   fields: [
     onlineField('esta notícia'),
     { name: 'title', label: 'Título', type: 'text', required: true, localized: true },

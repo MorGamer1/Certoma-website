@@ -1,6 +1,6 @@
 import type { CollectionConfig, Field } from 'payload'
 import { onlineField } from '../lib/onlineField'
-import { anyone, isLoggedIn, publishedOrLoggedIn } from '../access'
+import { collectionAccess, hiddenUnlessRead, publishGate } from '../access'
 import { slugField } from '../lib/slugField'
 import { seoField } from '../lib/seoField'
 import { syncImageAlts } from '../lib/product-alts'
@@ -9,6 +9,7 @@ export const Products: CollectionConfig = {
   slug: 'products',
   labels: { singular: 'Produto', plural: 'Produtos' },
   admin: {
+    hidden: hiddenUnlessRead('products'),
     group: 'Conteúdo',
     useAsTitle: 'name',
     defaultColumns: ['name', 'brand', 'categories', 'online', 'featured', '_status'],
@@ -20,8 +21,8 @@ export const Products: CollectionConfig = {
   },
   versions: { drafts: true, maxPerDoc: 20 },
   // a lista de textos alternativos acompanha as imagens da página (ver lib/product-alts.ts)
-  hooks: { beforeChange: [syncImageAlts] },
-  access: { read: publishedOrLoggedIn, create: isLoggedIn, update: isLoggedIn, delete: isLoggedIn },
+  hooks: { beforeValidate: [publishGate('products')], beforeChange: [syncImageAlts] },
+  access: collectionAccess('products', 'published'),
   fields: [
     onlineField('este produto'),
     // ---- barra lateral
