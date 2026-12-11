@@ -772,7 +772,34 @@
       var q = new URLSearchParams(location.search).get('pesquisa');
       if (q) { si.value = q; openSearch(); submitSearch(q); }
     }
-    $$('video').forEach(function (v) { var p = v.play && v.play(); if (p && p.catch) p.catch(function () {}); });
+    initVideos();
   }
+  /* Passo 11: vídeos dos banners. O 1.º toca logo; os outros só descarregam quando chegam perto do ecrã.
+     Com "poupança de dados" (Save-Data) nenhum vídeo é descarregado: fica o fundo do banner. */
+  function initVideos() {
+    var save = navigator.connection && navigator.connection.saveData;
+    var vids = $$('video[data-banner-video]');
+    if (save) {
+      vids.forEach(function (v) { v.removeAttribute('autoplay'); v.pause && v.pause(); $$('source', v).forEach(function (s) { s.removeAttribute('src'); }); v.load && v.load(); });
+      return;
+    }
+    function start(v) {
+      var changed = false;
+      $$('source[data-src]', v).forEach(function (s) { s.setAttribute('src', s.getAttribute('data-src')); s.removeAttribute('data-src'); changed = true; });
+      v.removeAttribute('data-lazy-video');
+      if (changed) v.load();
+      var p = v.play && v.play(); if (p && p.catch) p.catch(function () {});
+    }
+    var lazy = vids.filter(function (v) { return v.hasAttribute('data-lazy-video'); });
+    vids.filter(function (v) { return !v.hasAttribute('data-lazy-video'); }).forEach(start);
+    $$('video:not([data-banner-video])').forEach(function (v) { var p = v.play && v.play(); if (p && p.catch) p.catch(function () {}); });
+    if (!lazy.length) return;
+    if (!('IntersectionObserver' in window)) { lazy.forEach(start); return; }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { if (en.isIntersecting) { io.unobserve(en.target); start(en.target); } });
+    }, { threshold: 0.15 }); // só quando ~15% do banner já está à vista (os banners estão colados)
+    lazy.forEach(function (v) { io.observe(v); });
+  }
+
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

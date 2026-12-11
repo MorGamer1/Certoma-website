@@ -378,9 +378,12 @@
     var gp = $('.slideGalProduct');
     if (gp && C) make(gp, { show: 1, infinite: false, autoplay: true, autoplaySpeed: 2000, speed: 300, pauseOnHover: false }, '.leftGalProd', '.rightGalProd', '.galProdCount');
 
-    // galeria em ecrã inteiro: montada a partir das imagens da página (não repete o HTML)
-    var modal = $('.modalGallery'), big = null;
-    if (modal && C) {
+    // galeria em ecrã inteiro: montada a partir das imagens da página (não repete o HTML), só quando se abre
+    // (passo 11: montada à entrada, as cópias das imagens eram descarregadas mesmo sem ninguém abrir a galeria)
+    var modal = $('.modalGallery'), big = null, built = false;
+    function buildGallery() {
+      if (built || !modal || !C) return;
+      built = true;
       var srcs = $$('.slideGalProduct img').map(function (i) { return { src: i.getAttribute('src'), alt: ($('#galeria [data-gallery="' + $$('.slideGalProduct img').indexOf(i) + '"] img') || {}).alt || '' }; });
       modal.innerHTML = '<div class="closeBtn" data-action="close-gallery" role="button" aria-label="Fechar">' + icon('times') + '</div>' +
         '<div class="galleryContent"><div class="slideGallery">' + srcs.map(function (x) { return '<div><img src="' + x.src + '" alt="' + (x.alt || '').replace(/"/g, '&quot;') + '" loading="lazy"></div>'; }).join('') + '</div>' +
@@ -389,6 +392,7 @@
     }
     function openGallery(i) {
       if (!modal) return;
+      buildGallery();
       modal.classList.add('active'); lockScroll(true);
       if (!big) big = make($('.slideGallery', modal), { show: 1, infinite: false, speed: 300 }, '.galleryLeft', '.galleryRight', '.posCurrent');
       else big.layout();
@@ -405,13 +409,19 @@
             '<div class="t25 poppins light text-center text-uppercase my-2">' + it.title + '</div><div class="t18 customList">' + it.html + '</div></div>';
         }).join('');
     }
-    mobilePanel('.mobileInterior', $$('#interior .pointsInterior .contentItem').map(function (c) {
-      return { title: ($('h3', c) || {}).innerHTML || '', html: ($('.t18', c) || {}).innerHTML || '' };
-    }), 'close-mobile-interior');
-    mobilePanel('.mobileExterior', $$('#exterior .exteriorArea').map(function (a) {
-      var h = $('h3', a), t = h ? h.cloneNode(true) : null; if (t) { var dot = $('.blueDot', t); if (dot) dot.remove(); }
-      return { title: t ? t.innerHTML : '', html: ($('.t18', a) || {}).innerHTML || '' };
-    }), 'close-mobile-exterior');
+    // montados só quando se abrem (passo 11: copiam as imagens dos pontos, que assim não se descarregam à entrada)
+    var panelsBuilt = {};
+    function buildPanel(which) {
+      if (panelsBuilt[which]) return;
+      panelsBuilt[which] = true;
+      if (which === 'interior') mobilePanel('.mobileInterior', $$('#interior .pointsInterior .contentItem').map(function (c) {
+        return { title: ($('h3', c) || {}).innerHTML || '', html: ($('.t18', c) || {}).innerHTML || '' };
+      }), 'close-mobile-interior');
+      else mobilePanel('.mobileExterior', $$('#exterior .exteriorArea').map(function (a) {
+        var h = $('h3', a), t = h ? h.cloneNode(true) : null; if (t) { var dot = $('.blueDot', t); if (dot) dot.remove(); }
+        return { title: t ? t.innerHTML : '', html: ($('.t18', a) || {}).innerHTML || '' };
+      }), 'close-mobile-exterior');
+    }
 
     // exterior no computador: um ponto abre o seu painel à esquerda da imagem
     function closeExterior() {
@@ -444,6 +454,7 @@
       else if (act === 'close-exterior') closeExterior();
       else if (act === 'open-mobile-interior' || act === 'open-mobile-exterior') {
         ev.preventDefault();
+        buildPanel(act === 'open-mobile-interior' ? 'interior' : 'exterior');
         var pn = $(act === 'open-mobile-interior' ? '.mobileInterior' : '.mobileExterior');
         if (pn) { pn.classList.add('active'); lockScroll(true); }
       } else if (act === 'close-mobile-interior' || act === 'close-mobile-exterior') {

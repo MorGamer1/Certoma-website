@@ -144,6 +144,11 @@ function link(u) {
   return u.startsWith('/') ? BASE + u : u || '#'
 }
 
+/** Passo 11: imagens sem loading="lazy" passam a tê-lo (a página inicial abre com o banner de vídeo; as imagens estão todas abaixo). */
+function lazyImages(html) {
+  return html.replace(/<img\b(?![^>]*\sloading=)/g, '<img loading="lazy" decoding="async"')
+}
+
 /** Banner com vídeo (título em <h2>: o H1 da página é o título principal, ver HOME_H1); "emphasis" vai numa linha própria, a negrito. */
 function banner(b, first) {
   const lines = (b.heading || '').split(/\r\n|\r|\n/).map((l) => l.trim()).filter(Boolean).map(e)
@@ -154,8 +159,12 @@ function banner(b, first) {
     hStyle += ';font-weight:100;'
   }
   const hTag = 'h2'
-  return '<section><div class="position-relative"><div class="videoBanner"><video width="100%" height="100vh" autobuffer autoplay loop muted playsinline>' +
-    `<source src="${e(b.video || '')}" type="video/mp4"></video></div>` +
+  // passo 11: o 1.º banner toca logo; os outros só descarregam o vídeo quando chegam perto do ecrã (home.js, data-lazy-video).
+  // Com "poupança de dados" ligada no telemóvel, home.js não carrega nenhum vídeo (fica o fundo do banner).
+  const video = first
+    ? `<video width="100%" height="100vh" autoplay loop muted playsinline preload="auto" data-banner-video><source data-src="${e(b.video || '')}" type="video/mp4"></video><noscript><video width="100%" height="100vh" autoplay loop muted playsinline><source src="${e(b.video || '')}" type="video/mp4"></video></noscript>`
+    : `<video width="100%" height="100vh" loop muted playsinline preload="none" data-banner-video data-lazy-video><source data-src="${e(b.video || '')}" type="video/mp4"></video>`
+  return `<section><div class="position-relative"><div class="videoBanner">${video}</div>` +
     '<div class="container-fluid videoBannerContent"><div class="row justify-content-center"><div class="col-12 col-xxl-10">' +
     `<div class="bold c-white" data-aos="fade-up">${e(b.eyebrow || '')}</div><div class="spacer15 xs-spacer0"></div>` +
     `<div class="c-white" data-aos="fade-up" data-aos-delay="100"><${hTag} style="${hStyle}">${hHtml}</${hTag}></div>` +
@@ -266,7 +275,7 @@ ${SPRITE}
 ${header()}
 <main>
 <h1 class="visually-hidden">${e(HOME_H1)}</h1>
-${semanticHeadings(BODY_BLOCKS, { hasH1: true })}
+${lazyImages(semanticHeadings(BODY_BLOCKS, { hasH1: true }))}
 </main>
 ${footer()}
 ${chatWidget()}

@@ -327,7 +327,7 @@ export function createLayout(SECTORS) {
     f.push('<footer class="bg-lightGray"><div class="container-fluid"><div class="row justify-content-center"><div class="col-12 col-xxl-10">' +
       '<div class="spacer90 xs-spacer60"></div><div class="row">')
     f.push('<div class="col-md-6 col-lg-3">' +
-      `<img src="${BASE}/storage/company/certoma-footer_2023-02-08-11-06-37.svg" class="logo d-block mx-auto mx-md-0" alt="Certoma - Comércio Técnico De Máquinas Lda Logo Footer" data-aos="fade-right">` +
+      `<img loading="lazy" decoding="async" src="${BASE}/storage/company/certoma-footer_2023-02-08-11-06-37.svg" class="logo d-block mx-auto mx-md-0" alt="Certoma - Comércio Técnico De Máquinas Lda Logo Footer" data-aos="fade-right">` +
       '<div class="spacer60 xs-spacer30"></div>' + socials() + '<div class="xs-spacer30"></div></div>')
     const col = (title, body, first = false) =>
       '<div class="col-md-6 col-lg mobileCollapseFooter' + (first ? ' firstCollapse' : '') + '"><div class="md-spacer30 xs-spacer0"></div>' +
@@ -349,11 +349,11 @@ export function createLayout(SECTORS) {
       '<div id="returnNewsletter" class="alert" style="display:none" role="status"></div></form></div></div>')
     f.push('<div class="spacer60 md-spacer30"></div><div class="row certificados align-items-center gx-0 gx-xxl-5">')
     f.push('<div class="col-lg-2 order-3 order-sm-1"><div class="md-spacer30 xs-spacer0"></div>' +
-      `<img src="${BASE}/images/Logo-Empresas-Familiares-Preto.png" width="260" class="mt-3 mt-sm-0 d-block mx-auto mx-lg-0" alt="Logo Empresas Familiares" data-aos="fade-up"></div>`)
+      `<img loading="lazy" decoding="async" src="${BASE}/images/Logo-Empresas-Familiares-Preto.png" width="260" class="mt-3 mt-sm-0 d-block mx-auto mx-lg-0" alt="Logo Empresas Familiares" data-aos="fade-up"></div>`)
     f.push('<div class="col-lg-2 order-4 order-sm-2" style="padding-right:20px"><div class="md-spacer30 xs-spacer0"></div>' +
-      `<img src="${BASE}/images/SGS-PME.svg" class="mt-3 mt-sm-0 d-block mx-auto mx-lg-0" alt="SGS PME" data-aos="fade-up"></div>`)
+      `<img loading="lazy" decoding="async" src="${BASE}/images/SGS-PME.svg" class="mt-3 mt-sm-0 d-block mx-auto mx-lg-0" alt="SGS PME" data-aos="fade-up"></div>`)
     f.push('<div class="col-lg-2 order-2 order-sm-3"><div class="md-spacer30 xs-spacer0"></div><a href="https://www.livroreclamacoes.pt/INICIO/" target="_blank" rel="noopener">' +
-      `<img src="${BASE}/images/Livro-Reclamacoes.svg" class="mt-3 mt-sm-0 d-block mx-auto mx-lg-0" alt="Livro de Reclamações" data-aos="fade-up"></a><div class="md-spacer30 xs-spacer0"></div></div>`)
+      `<img loading="lazy" decoding="async" src="${BASE}/images/Livro-Reclamacoes.svg" class="mt-3 mt-sm-0 d-block mx-auto mx-lg-0" alt="Livro de Reclamações" data-aos="fade-up"></a><div class="md-spacer30 xs-spacer0"></div></div>`)
     f.push('<div class="col-lg-6 order-1 order-sm-4 text-center text-xxl-start">' +
       `<a href="${BASE}/politica-de-privacidade" class="mb-0 text-uppercase t14 medium c-black me-4" data-aos="fade-up">Política de Privacidade</a> ` +
       `<a href="${BASE}/cookies" class="mb-0 text-uppercase t14 medium c-black me-4" data-aos="fade-up">Política de qualidade</a></div></div>`)
