@@ -28,6 +28,7 @@ export const newsListPath = (page) => (page <= 1 ? 'noticias' : `noticias/pagina
 
 const PUBLISHER = {
   '@type': 'Organization',
+  '@id': canonicalUrl('/') + '#organizacao', // a mesma empresa descrita na página inicial (org-data.mjs, passo 9)
   name: 'Certoma - Comércio Técnico de Máquinas, Lda.',
   url: canonicalUrl('/'),
   // logótipo ainda no site antigo (entra na tarefa "imagens do site antigo → CMS" antes do lançamento)

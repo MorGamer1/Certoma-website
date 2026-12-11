@@ -101,6 +101,11 @@ for (const file of htmlFiles(DIR).sort()) {
     try { ld = JSON.parse(m[1]) } catch { warnings.push(`${page}: JSON-LD inválido`); continue }
     const relative = JSON.stringify(ld).match(/"(?:url|item|image|@id)":"(?!https?:\/\/)[^"]*"|"image":\["(?!https?:\/\/)[^"]*"/)
     if (relative) warnings.push(`${page}: JSON-LD com endereço incompleto (${relative[0].slice(0, 80)})`)
+    if (ld['@type'] === 'LocalBusiness') { // passo 9: cada instalação precisa de morada completa e coordenadas
+      const a = ld.address || {}
+      const miss = [!a.streetAddress && 'morada', !a.postalCode && 'código postal', !a.addressLocality && 'localidade', !ld.geo && 'coordenadas', !ld.telephone && 'telefone'].filter(Boolean)
+      if (miss.length) warnings.push(`${page}: ${ld.name || 'LocalBusiness'} sem ${miss.join(', ')} (CMS › Definições do site › Instalações)`)
+    }
     if (ld['@type'] === 'Product') {
       if (!ld.name) warnings.push(`${page}: Product sem name`)
       if (!ld.image || !ld.image.length) warnings.push(`${page}: Product sem imagem`)

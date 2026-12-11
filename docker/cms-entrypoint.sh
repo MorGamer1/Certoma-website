@@ -70,6 +70,16 @@ if [ "$(cat data/.content-passo8-hash 2>/dev/null)" != "$C8_HASH" ]; then
   fi
 fi
 
+# 3e. Passo 9: Definições do site › Instalações e Redes sociais, a partir da página Contactos e do rodapé (só o que está vazio).
+S9_HASH="$(sha1sum scripts/import-site-settings.ts src/lib/org-data.mjs | sha1sum | cut -d' ' -f1)"
+if [ "$(cat data/.site-settings-hash 2>/dev/null)" != "$S9_HASH" ]; then
+  if PAYLOAD_SKIP_PUSH=1 NODE_ENV=development npx payload run scripts/import-site-settings.ts < /dev/null; then
+    echo "$S9_HASH" > data/.site-settings-hash
+  else
+    echo "[certoma-cms] AVISO: o preenchimento das Definições do site falhou (ver acima). A continuar."
+  fi
+fi
+
 # 4. Servidor de produção, a escutar em todas as interfaces do container (o teu PC continua com 127.0.0.1).
 echo "[certoma-cms] Pronto em http://0.0.0.0:3000/admin"
 exec npx next start -H 0.0.0.0 -p 3000

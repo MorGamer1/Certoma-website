@@ -10,11 +10,18 @@ export const SiteSettings: GlobalConfig = {
     { name: 'companyName', label: 'Nome da empresa', type: 'text', required: true, defaultValue: 'Certoma - Comércio Técnico De Máquinas Lda' },
     { name: 'freeCall', label: 'Texto de "Liguem-me grátis"', type: 'text', localized: true },
     { name: 'whatsapp', label: 'WhatsApp', type: 'text' },
+    // passo 9: vai para os dados da empresa que o Google lê na página inicial (org-data.mjs)
+    { name: 'foundingYear', label: 'Ano de fundação', type: 'number', defaultValue: 1986 },
     {
       name: 'offices',
       label: 'Instalações',
       type: 'array',
       labels: { singular: 'Instalação', plural: 'Instalações' },
+      admin: {
+        description:
+          'Também vão para os dados que o Google lê na página inicial (empresa e cada local). ' +
+          'Nome, morada, código postal e telefone têm de estar escritos exatamente como no Google Business Profile.',
+      },
       fields: [
         { name: 'name', label: 'Nome', type: 'text', required: true },
         { name: 'kind', label: 'Tipo', type: 'select', defaultValue: 'branch', options: [{ label: 'Sede', value: 'headquarters' }, { label: 'Delegação', value: 'branch' }, { label: 'Showroom', value: 'showroom' }] },
@@ -27,6 +34,10 @@ export const SiteSettings: GlobalConfig = {
         { name: 'mapUrl', label: 'Ligação do mapa', type: 'text' },
         { name: 'lat', label: 'Latitude', type: 'number' },
         { name: 'lng', label: 'Longitude', type: 'number' },
+        {
+          name: 'hours', label: 'Horário', type: 'text',
+          admin: { description: 'Como na página Contactos, ex.: "2ª a 6ª feira 09h00 - 12h30 | 14h00 - 18h30". Vai para o Google se seguir este formato.' },
+        },
       ],
     },
     {

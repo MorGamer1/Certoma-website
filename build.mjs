@@ -21,7 +21,8 @@ import { parseArgs } from 'node:util'
 import { renderBlockHtml, scopedCss, scopedJs } from './cms/src/lib/render-block.mjs'
 import { ASSET_V, BASE, SPRITE, ico, e, createLayout, loadFixedData, loadCmsCatalog, cmsGet, refId, localLinks, pageLinks } from './layout.mjs'
 import { loadAllPages } from './page-blocks.mjs'
-import { resolveSeo, seoHead } from './seo.mjs'
+import { absoluteImage, resolveSeo, seoHead } from './seo.mjs'
+import { organizationJsonLd } from './org-data.mjs'
 import { semanticHeadings } from './headings.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
@@ -125,6 +126,16 @@ const { values: ARGS } = parseArgs({
 })
 const { sectors: SECTORS, blocks: BLOCKS, seo: HOME_SEO = {} } = ARGS.cms ? await loadCms(ARGS.cms, ARGS.locale, ARGS['media-base'] || ARGS.cms) : loadFixed()
 const { header, footer, chatWidget } = createLayout(SECTORS)
+
+// passo 9: dados da empresa e das instalações para o Google (Organization + LocalBusiness), de Definições do site
+const SETTINGS = ARGS.cms
+  ? await cmsGet(ARGS.cms, '/api/globals/site-settings', { locale: ARGS.locale, depth: '1' }).catch(() => ({}))
+  : {}
+const settingsMedia = (m) => {
+  if (!m || typeof m !== 'object' || !m.url) return ''
+  return /^https?:/.test(m.url) ? m.url : absoluteImage((ARGS['media-base'] || '').replace(/\/+$/, '') + m.url)
+}
+const ORG_JSONLD = organizationJsonLd(SETTINGS, settingsMedia)
 
 // ---------------------------------------------------------------- secções
 /** Ligações do CMS começam por "/" (relativas ao site); as completas ficam como estão. */
@@ -247,7 +258,7 @@ const HOME_H1 = (HOME_SEO.h1 || '').trim() || 'Certoma: equipamentos de limpeza 
 const PAGE = `<!DOCTYPE html>
 <html lang="pt-PT">
 <head>
-${seoHead({ ...HOME, path: '', indexable: ARGS.indexable })}
+${seoHead({ ...HOME, path: '', indexable: ARGS.indexable, jsonLd: ORG_JSONLD })}
 <link rel="stylesheet" href="assets/css/home.css?v=${ASSET_V}">
 ${CB_STYLE}</head>
 <body>

@@ -1976,6 +1976,10 @@ export interface SiteSetting {
   companyName: string;
   freeCall?: string | null;
   whatsapp?: string | null;
+  foundingYear?: number | null;
+  /**
+   * Também vão para os dados que o Google lê na página inicial (empresa e cada local). Nome, morada, código postal e telefone têm de estar escritos exatamente como no Google Business Profile.
+   */
   offices?:
     | {
         name: string;
@@ -1989,6 +1993,10 @@ export interface SiteSetting {
         mapUrl?: string | null;
         lat?: number | null;
         lng?: number | null;
+        /**
+         * Como na página Contactos, ex.: "2ª a 6ª feira 09h00 - 12h30 | 14h00 - 18h30". Vai para o Google se seguir este formato.
+         */
+        hours?: string | null;
         id?: string | null;
       }[]
     | null;
@@ -2097,6 +2105,7 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   companyName?: T;
   freeCall?: T;
   whatsapp?: T;
+  foundingYear?: T;
   offices?:
     | T
     | {
@@ -2111,6 +2120,7 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         mapUrl?: T;
         lat?: T;
         lng?: T;
+        hours?: T;
         id?: T;
       };
   emails?:
