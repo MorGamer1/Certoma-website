@@ -773,3 +773,14 @@ html[data-theme='light'] { --c-arc: rgba(28, 61, 118, 0.13); }
 .template-minimal { position: relative; isolation: isolate; }
 @media (max-width: 700px) { .template-default::before { width: 320px; height: 320px; } }
 .template-default__wrap { background: transparent !important; }
+
+/* Separadores do documento (Conteúdo / SEO / Versões): uma barra centrada, à medida do conteúdo (Penpot) */
+.tabs-field .tabs-field__tabs-wrap { display: flex !important; justify-content: center; }
+.tabs-field .tabs-field__tabs-wrap .tabs-field__tabs { display: inline-flex !important; width: fit-content !important; min-width: 0 !important; max-width: 100%; margin-left: auto; margin-right: auto; flex: 0 1 auto; }
+.c-merged-tabs { display: contents; }
+.c-merged-tab { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; }
+.c-merged-tab .pill-version-count { min-width: 20px; padding: 2px 6px; border-radius: 10px; background: var(--c-card2); color: var(--c-muted); font: 600 11px/1.3 var(--font-head); text-align: center; }
+html[data-theme='light'] .c-merged-tab .pill-version-count { background: var(--c-line); }
+.c-merged-tab:hover { color: var(--c-text); }
+/* com a barra junta, o topo (Editar / Versões / API) esconde-se */
+html[data-merged-tabs] .doc-header .doc-tabs, html[data-merged-tabs] .doc-tabs { display: none !important; }

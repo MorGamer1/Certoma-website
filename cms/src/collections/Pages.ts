@@ -57,6 +57,8 @@ export const Pages: CollectionConfig = {
       options: [...PAGE_TEMPLATES, CUSTOM_TEMPLATE].map((t) => ({ label: t.name, value: t.key })),
       admin: { position: 'sidebar', readOnly: true, description: 'Preenchido ao criar a partir de um modelo.' },
     },
+    // "Versões" na barra Conteúdo/SEO (como no Penpot): components/admin/MergedTabs.tsx
+    { name: 'mergedTabs', type: 'ui', admin: { components: { Field: '/components/admin/MergedTabs#MergedTabs' } } },
     {
       type: 'tabs',
       tabs: [

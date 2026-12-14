@@ -64,6 +64,8 @@ export const Products: CollectionConfig = {
       admin: { position: 'sidebar', description: 'Separadas por vírgulas: sinónimos e termos que os clientes usam (ex.: elétrica, bateria, compacta). O nome, a marca e as categorias já contam.' },
     },
     // ---- conteúdo principal
+    // "Versões" na barra Conteúdo/SEO (como no Penpot): components/admin/MergedTabs.tsx
+    { name: 'mergedTabs', type: 'ui', admin: { components: { Field: '/components/admin/MergedTabs#MergedTabs' } } },
     {
       type: 'tabs',
       tabs: [
