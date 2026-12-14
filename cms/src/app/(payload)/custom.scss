@@ -737,3 +737,39 @@ html[data-theme='light'] .c-template__thumb { background: var(--c-app); }
   .template-default__nav-toggler-wrapper { display: none !important; }
   .app-header__mobile-nav-toggler { display: flex !important; align-items: center; }
 }
+
+/* Listas no telemóvel: cada linha passa a cartão (sem cortar colunas). A 1.ª coluna fica em título; as outras seguem
+   por baixo, lado a lado. A ordenação fica em "Colunas"/"Filtros" (e no computador). */
+@media (max-width: 700px) {
+  .collection-list .table { margin: 0 !important; left: 0 !important; width: 100% !important; overflow: visible !important; padding: 0 !important; background: transparent !important; border-radius: 0; display: block !important; }
+  .collection-list .table table { display: block; width: 100% !important; min-width: 0 !important; }
+  .collection-list .table thead { display: none; }
+  .collection-list .table tbody { display: flex; flex-direction: column; gap: 10px; }
+  .collection-list .table tbody tr { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px;
+    padding: 14px 16px 14px 52px; border-radius: 16px; background: var(--c-card) !important; }
+  .collection-list .table tbody tr:hover td { background: transparent; }
+  .collection-list .table tbody td { display: block; padding: 0 !important; border: 0 !important; min-width: 0 !important; max-width: 100% !important; width: auto !important;
+    font-size: 13px; color: var(--c-muted); background: transparent !important; }
+  .collection-list .table tbody td:empty, .collection-list .table tbody td:has(> .c-no) { display: none; }
+  /* seleção (e arrastar, nas listas ordenáveis) à esquerda */
+  .collection-list .table tbody td.cell-_select { position: absolute; left: 16px; top: 16px; }
+  .collection-list .table tbody td.cell-_dragHandle { position: absolute; left: 14px; top: 48px; }
+  /* 1.ª coluna de dados = título do cartão, linha inteira */
+  .collection-list .table tbody td.cell-_select + td { flex: 0 0 100%; font-size: 15px; font-weight: 600; color: var(--c-text); white-space: normal; }
+  .collection-list .table tbody td a { word-break: break-word; }
+  .collection-list .table tbody .relationship-cell { white-space: normal; }
+  .collection-list .table-wrap, .collection-list__tables { overflow: visible; }
+}
+
+/* Fundo: arcos finos no canto superior direito (o mesmo desenho do cartão "rascunhos"), atrás do conteúdo */
+.template-default::before, .template-minimal::before {
+  content: ''; position: fixed; top: 0; right: 0; width: min(640px, 70vw); height: min(640px, 70vw); z-index: -1; pointer-events: none;
+  background: repeating-radial-gradient(circle at 100% 0, transparent 0 11px, var(--c-arc) 11px 12px);
+  -webkit-mask-image: radial-gradient(circle at 100% 0, #000 0, #000 35%, transparent 72%);
+  mask-image: radial-gradient(circle at 100% 0, #000 0, #000 35%, transparent 72%);
+}
+:root, html[data-theme='dark'] { --c-arc: rgba(111, 143, 245, 0.16); }
+html[data-theme='light'] { --c-arc: rgba(28, 61, 118, 0.13); }
+.template-minimal { position: relative; isolation: isolate; }
+@media (max-width: 700px) { .template-default::before { width: 320px; height: 320px; } }
+.template-default__wrap { background: transparent !important; }

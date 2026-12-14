@@ -2,7 +2,6 @@ import { withAudit } from './lib/audit'
 import { postgresAdapter } from '@payloadcms/db-postgres'
 import { sqliteAdapter } from '@payloadcms/db-sqlite'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
-import { en } from '@payloadcms/translations/languages/en'
 import { pt } from '@payloadcms/translations/languages/pt'
 import path from 'path'
 import { buildConfig } from 'payload'
@@ -80,7 +79,8 @@ export default buildConfig({
     fallback: true, // sem tradução, mostra o português
   },
   i18n: {
-    supportedLanguages: { pt, en },
+    // só português: o redesign está todo em PT-PT (com o telemóvel em inglês o admin aparecia em inglês)
+    supportedLanguages: { pt },
     fallbackLanguage: 'pt',
     // O Payload traz português do Brasil; estes textos ficam em português de Portugal (como no redesign).
     translations: {
