@@ -120,7 +120,7 @@ export const Categories: CollectionConfig = {
       fields: [{ name: 'label', label: 'Texto', type: 'text', required: true, localized: true }],
     },
     { name: 'legacyImageUrl', label: 'Imagem no site antigo (URL)', type: 'text', admin: { description: 'Temporário, para importar o ficheiro depois.', position: 'sidebar' } },
-    { name: 'featured', label: 'Em destaque', type: 'checkbox', defaultValue: false, admin: { position: 'sidebar' } },
+    { name: 'featured', label: 'Em destaque', type: 'checkbox', defaultValue: false, admin: { position: 'sidebar', components: { Cell: '/components/admin/Cells#BoolCell' } } },
     { name: 'legacyId', label: 'ID no site antigo', type: 'number', index: true, admin: { position: 'sidebar', description: 'Para redirecionamentos e auditoria.' } },
   ],
 }

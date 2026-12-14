@@ -51,6 +51,21 @@ export default buildConfig({
     avatar: 'default', // não pede avatares ao Gravatar (evita chamadas externas)
     importMap: { baseDir: path.resolve(dirname) },
     meta: { titleSuffix: ' – Certoma CMS' },
+    // Redesign (Penpot "CMS CERTOMA WEBSITE DESIGN"): versões escura, clara e preto e branco (botões no topo).
+    theme: 'all', // Escuro (por defeito) ou Claro, no botão do topo
+    dateFormat: 'dd.MM.yyyy, HH:mm',
+    components: {
+      Nav: '/components/admin/Nav#CertomaNav',
+      actions: ['/components/admin/HeaderActions#HeaderActions'],
+      graphics: { Logo: '/components/admin/Login#Logo', Icon: '/components/admin/Login#LogoIcon' },
+      beforeLogin: ['/components/admin/Login#BeforeLogin'],
+      afterLogin: ['/components/admin/Login#AfterLogin'],
+      views: {
+        dashboard: { Component: '/components/admin/Dashboard#Dashboard' },
+        // Ainda sem coleção: ecrã desenhado com aviso
+        perguntasFrequentes: { Component: '/components/admin/FaqView#FaqView', path: '/perguntas-frequentes' },
+      },
+    },
   },
   // withSiteNotify: ao guardar/publicar/apagar, avisa o site para se atualizar logo (ver lib/notify-site.ts)
   collections: [Pages, Products, Categories, News, Catalogs, Jobs, CodeBlocks, Brands, Requests, NewsletterSubscribers, Cvs, Media, Users, AccessKeys, Redirects].map(withSiteNotify),
@@ -63,7 +78,39 @@ export default buildConfig({
     defaultLocale: 'pt',
     fallback: true, // sem tradução, mostra o português
   },
-  i18n: { supportedLanguages: { pt, en }, fallbackLanguage: 'pt' },
+  i18n: {
+    supportedLanguages: { pt, en },
+    fallbackLanguage: 'pt',
+    // O Payload traz português do Brasil; estes textos ficam em português de Portugal (como no redesign).
+    translations: {
+      pt: {
+        authentication: {
+          login: 'Entrar',
+          forgotPassword: 'Esqueci-me da palavra-passe',
+          forgotPasswordQuestion: 'Esqueci-me da palavra-passe',
+          changePassword: 'Mudar a palavra-passe',
+          confirmPassword: 'Confirmar a palavra-passe',
+          newPassword: 'Nova palavra-passe',
+          resetPassword: 'Repor a palavra-passe',
+          resetYourPassword: 'Repor a sua palavra-passe',
+          emailOrPasswordIncorrect: 'O email ou a palavra-passe estão errados.',
+        },
+        general: {
+          password: 'Palavra-passe',
+          newPassword: 'Nova palavra-passe',
+          createNew: 'Criar novo',
+          save: 'Guardar',
+          saveChanges: 'Guardar alterações',
+          searchBy: 'Procurar por {{label}}',
+          selectValue: 'Escolher…',
+          leaveWithoutSaving: 'Sair sem guardar',
+          duplicateWithoutSaving: 'Duplicar sem guardar as alterações',
+        },
+        fields: { saveChanges: 'Guardar alterações' },
+        version: { saveDraft: 'Guardar rascunho' },
+      },
+    },
+  },
   editor: lexicalEditor(),
   // MCP para assistentes de IA (/api/mcp). Chaves e limites: Acessos › Chaves de acesso (ver lib/mcp.ts).
   plugins: [certomaMcp()],

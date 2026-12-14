@@ -32,6 +32,7 @@ export const AccessKeys: CollectionConfig = {
     useAsTitle: 'label',
     defaultColumns: ['label', 'account', 'active', 'allowRest', 'allowMcp', 'lastUsedAt'],
     hidden: hiddenUnlessPrivileged,
+    components: { Description: '/components/admin/AccessHeads#AccessKeysHead' },
     description:
       'Chaves para outros sistemas e assistentes (API REST e MCP) editarem o site em nome de uma conta, só dentro dos limites que escolheres aqui.',
   },

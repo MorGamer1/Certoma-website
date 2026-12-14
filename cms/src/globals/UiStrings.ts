@@ -4,7 +4,7 @@ import { globalAccess, hiddenUnlessRead } from '../access'
 export const UiStrings: GlobalConfig = {
   slug: 'ui-strings',
   label: 'Textos da interface',
-  admin: { hidden: hiddenUnlessRead('ui-strings'), group: 'Definições', description: 'Pequenos textos fixos do site (botões, mensagens), em português e inglês. Substitui o módulo "System Translation".' },
+  admin: { hidden: hiddenUnlessRead('ui-strings'), group: 'Definições', description: 'Pequenos textos fixos do site (botões, mensagens), em português e inglês. Substitui o módulo "System Translation".', components: { elements: { Description: { path: '/components/admin/SettingsTabs#SettingsTabs', clientProps: { description: 'Pequenos textos fixos do site (botões, mensagens), em português e inglês.' } } } } },
   access: globalAccess('ui-strings'),
   fields: [
     {
