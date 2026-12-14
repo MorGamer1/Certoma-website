@@ -157,7 +157,6 @@ html[data-theme='light'] .c-kpi__go { color: var(--c-text); }
 html[data-theme='light'] .table thead th { background: var(--c-card2); }
 html[data-theme='light'] .c-connector { color: var(--c-hl-ink); }
 html[data-theme='light'] .c-login-brand, html[data-theme='light'] .c-share__img { color: #fff; }
-html[data-theme='light'] .c-mini i { background: var(--c-line2); }
 html[data-theme='light'] .c-big--deco::after { background: repeating-radial-gradient(circle at 100% 0, transparent 0 6px, rgba(28, 61, 118, 0.12) 6px 7px); }
 html[data-theme='light'] .c-switch.is-on i { background: #fff; }
 html[data-theme='light'] .c-aviso--banner span { color: var(--c-text2); }
@@ -639,3 +638,4 @@ html[data-theme='light'] .c-notif__panel { box-shadow: 0 18px 50px rgba(13, 13, 
 
 /* texto rico (Lexical): mesma letra do resto do admin */
 .rich-text-lexical .ContentEditable__root { font-family: var(--font-body); font-size: 15px; line-height: 1.55; color: var(--c-text); }
+html[data-theme='light'] .c-template__thumb { background: var(--c-app); }
