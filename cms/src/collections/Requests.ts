@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { collectionAccess, hiddenUnlessRead } from '../access'
+import { exportRequests } from '../endpoints/export-requests'
 import { submitForm } from '../endpoints/submit-form'
 
 export const Requests: CollectionConfig = {
@@ -16,7 +17,7 @@ export const Requests: CollectionConfig = {
   defaultSort: '-createdAt',
   // Os formulários do site entram só pela rota /api/requests/submit (com o filtro anti-spam); só quem está autenticado vê os pedidos.
   access: collectionAccess('requests', false),
-  endpoints: [submitForm],
+  endpoints: [submitForm, exportRequests],
   fields: [
     {
       name: 'status',

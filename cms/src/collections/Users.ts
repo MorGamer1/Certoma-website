@@ -1,6 +1,7 @@
 import type { Access, CollectionConfig, Where } from 'payload'
 import { APIError } from 'payload'
 import { actorRole, hiddenUnlessPrivileged, isPrivileged, privilegedField } from '../access'
+import { notificationsEndpoints } from '../endpoints/notifications'
 import { canManageAccountRole, presetMatrix, sanitizeMatrix } from '../lib/permissions'
 
 const fail = (msg: string, status = 403) => new APIError(msg, status, undefined, true)
@@ -19,6 +20,8 @@ export const Users: CollectionConfig = {
   // useAPIKey: chave de API pessoal, só para Proprietários (para scripts). Para qualquer outra conta, as chaves criam-se
   // em Acessos › Chaves de acesso, com limites próprios. O hook abaixo recusa chaves pessoais a Administradores e Editores.
   auth: { useAPIKey: true, tokenExpiration: 60 * 60 * 24 * 7 },
+  // sino no topo do admin: GET /api/users/notifications e POST /api/users/notifications/seen
+  endpoints: notificationsEndpoints,
   access: {
     create: ({ req }) => isPrivileged(req),
     // Cada pessoa vê a própria conta; Proprietário e Administradores veem todas.
@@ -107,6 +110,14 @@ export const Users: CollectionConfig = {
   },
   fields: [
     { name: 'name', label: 'Nome', type: 'text', required: true },
+    {
+      // quando a pessoa carregou em "Marcar tudo como visto" no sino (só muda pela rota das notificações)
+      name: 'notificationsSeenAt',
+      label: 'Notificações vistas em',
+      type: 'date',
+      access: { create: () => false, update: () => false },
+      admin: { hidden: true },
+    },
     {
       name: 'role',
       label: 'Papel',

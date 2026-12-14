@@ -523,6 +523,7 @@ export interface Media {
 export interface User {
   id: number;
   name: string;
+  notificationsSeenAt?: string | null;
   /**
    * Só um Proprietário cria ou altera Proprietários e Administradores.
    */
@@ -2431,6 +2432,7 @@ export interface MediaSelect<T extends boolean = true> {
  */
 export interface UsersSelect<T extends boolean = true> {
   name?: T;
+  notificationsSeenAt?: T;
   role?: T;
   permissions?: T;
   updatedAt?: T;

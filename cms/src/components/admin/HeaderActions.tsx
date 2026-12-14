@@ -1,11 +1,12 @@
 /**
- * Ações do topo (Penpot: "Topbar"): ver o site, alternar Cor / Preto e branco, notificações (por implementar), conta.
+ * Ações do topo (Penpot: "Topbar"): Escuro / Claro, PT/EN, ver o site, definições, notificações, conta.
  * A escolha de PT/EN é o seletor de idioma do próprio Payload (fica à esquerda destas ações).
  */
 import type { ServerProps } from 'payload'
 import React from 'react'
 import { Icon } from './Icon'
 import { LocaleSwitch } from './LocaleSwitch'
+import { NotificationsBell } from './NotificationsBell'
 import { ToneToggle } from './ToneToggle'
 
 const siteUrl = () => process.env.SITE_URL || process.env.PREVIEW_URL || 'https://certoma.navegamoreira.casa'
@@ -26,10 +27,7 @@ export function HeaderActions(props: ServerProps) {
       <a aria-label="Definições" className="c-icon-btn" href={`${admin}/globals/site-settings`}>
         <Icon name="gear" />
       </a>
-      <span aria-label="Notificações (por implementar)" className="c-icon-btn c-icon-btn--soon" role="img" title="Notificações: desenhado, ainda não funciona no CMS">
-        <Icon name="bell" />
-        <i className="c-dot" />
-      </span>
+      <NotificationsBell />
       {initials ? (
         <a aria-label="A minha conta" className="c-avatar c-avatar--lg" href={`${admin}/account`}>
           {initials}

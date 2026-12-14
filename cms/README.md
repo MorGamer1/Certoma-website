@@ -130,6 +130,11 @@ e no tema `src/app/(payload)/custom.scss` (fontes Poppins e Hind Madurai em `pub
 - **Duas versões**, com o botão no topo: **Escuro** (por defeito) e **Claro** (cores exatas da página "WHITE VERSION" do Penpot).
 - Menu lateral próprio (só mostra o que a conta pode ver; o botão "<" passa-o a uma barra de ícones), PT/EN no topo,
   Painel com números reais, cartões por tipo em Pedidos, setores em Produtos, verificação e pré-visualização no separador SEO das páginas.
+- **Exportar CSV** (Pedidos): descarrega os pedidos que a lista está a mostrar (filtros e pesquisa), em CSV para o
+  Excel em português (";", UTF-8) — `src/endpoints/export-requests.ts`, `GET /api/requests/export`.
+- **Notificações** (sino no topo): pedidos novos, subscrições da newsletter e alterações feitas por outras pessoas ou por
+  chaves (REST/MCP), dos últimos 14 dias e só do que a conta pode ver. "Marcar tudo como visto" fica guardado na conta
+  — `src/endpoints/notifications.ts`, `GET /api/users/notifications`, `POST /api/users/notifications/seen`.
 - O que está desenhado mas **ainda não funciona** aparece com o aviso laranja **"Por implementar"** (perguntas frequentes,
   modelos de página, exportar CSV, período do painel, notificações, autor das alterações, pré-visualização ao lado dos blocos,
   negrito/itálico nos títulos). Lista completa no vault: `Hidromaster Certoma/Website Rebuild/17 Certoma CMS Redesign`.

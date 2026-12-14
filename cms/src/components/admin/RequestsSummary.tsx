@@ -1,12 +1,11 @@
 /**
  * Topo da lista de Pedidos (Penpot: "Pedidos — Lista"): um cartão por tipo com os pedidos desta semana.
- * "Exportar CSV" está desenhado mas ainda não funciona (aviso).
+ * "Exportar CSV" descarrega os pedidos que a lista está a mostrar (endpoints/export-requests.ts).
  */
 import type { ServerProps } from 'payload'
 import React from 'react'
 import { OnlyList } from './OnlyList'
-import { Aviso } from './Aviso'
-import { Icon } from './Icon'
+import { ExportCsvButton } from './ExportCsvButton'
 import { REQUEST_TYPES } from './requestMeta'
 
 export async function RequestsSummary(props: ServerProps) {
@@ -55,10 +54,7 @@ export async function RequestsSummary(props: ServerProps) {
       <div className="c-req-tools">
         <span className="c-muted">Para marcar vários como tratados: selecione-os na lista e use <strong>Editar</strong> › Estado.</span>
         <span className="c-req-tools__right">
-          <span className="c-pill-btn c-pill-btn--white is-disabled" title="Exportar CSV: por implementar">
-            <Icon name="export" /> Exportar CSV
-          </span>
-          <Aviso inline title="Exportar os pedidos para CSV ainda não existe no CMS." />
+          <ExportCsvButton />
         </span>
       </div>
     </div>
