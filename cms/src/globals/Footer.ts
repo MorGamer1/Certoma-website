@@ -4,7 +4,7 @@ import { globalAccess, hiddenUnlessRead } from '../access'
 export const Footer: GlobalConfig = {
   slug: 'footer',
   label: 'Rodapé',
-  admin: { hidden: hiddenUnlessRead('footer'), group: 'Definições' },
+  admin: { hidden: hiddenUnlessRead('footer'), group: 'Definições', components: { elements: { Description: { path: '/components/admin/SettingsTabs#SettingsTabs', clientProps: { description: 'Ligações, newsletter e direitos de autor no fundo de todas as páginas.' } } } } },
   access: globalAccess('footer'),
   fields: [
     {

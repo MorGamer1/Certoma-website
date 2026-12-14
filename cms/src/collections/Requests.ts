@@ -11,6 +11,7 @@ export const Requests: CollectionConfig = {
     useAsTitle: 'name',
     defaultColumns: ['createdAt', 'type', 'name', 'email', 'product', 'status'],
     description: 'Tudo o que chega pelos formulários do site (orçamentos, contactos, "liguem-me", candidaturas, catálogos).',
+    components: { Description: '/components/admin/RequestsSummary#RequestsSummary' },
   },
   defaultSort: '-createdAt',
   // Os formulários do site entram só pela rota /api/requests/submit (com o filtro anti-spam); só quem está autenticado vê os pedidos.
@@ -27,7 +28,7 @@ export const Requests: CollectionConfig = {
         { label: 'Novo', value: 'new' },
         { label: 'Tratado', value: 'handled' },
       ],
-      admin: { position: 'sidebar' },
+      admin: { position: 'sidebar', components: { Cell: '/components/admin/Cells#RequestStatusCell' } },
     },
     {
       name: 'type',
@@ -41,7 +42,7 @@ export const Requests: CollectionConfig = {
         { label: 'Recrutamento', value: 'recruitment' },
         { label: 'Pedido de catálogo', value: 'catalogue' },
       ],
-      admin: { position: 'sidebar' },
+      admin: { position: 'sidebar', components: { Cell: '/components/admin/Cells#RequestTypeCell' } },
     },
     { name: 'language', label: 'Idioma', type: 'select', defaultValue: 'pt', options: [{ label: 'Português', value: 'pt' }, { label: 'Inglês', value: 'en' }], admin: { position: 'sidebar' } },
     { name: 'name', label: 'Nome', type: 'text', required: true },

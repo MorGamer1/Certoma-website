@@ -122,6 +122,18 @@ node scripts/test-permissions.mjs     # ~90 verificações REST + MCP; cria e ap
 
 Não é preciso fazer nada à mão: ao arrancar, `docker/cms-entrypoint.sh` sincroniza a estrutura (acrescenta as tabelas novas, sem apagar dados) e o **Administrador mais antigo passa a Proprietário** se ainda não houver nenhum. Instala-se a nova dependência `@payloadcms/plugin-mcp` com `npm ci` (já no `package-lock.json`).
 
+## Aspeto do admin (redesign do Penpot)
+
+O admin segue o desenho do Penpot "CMS CERTOMA WEBSITE DESIGN" (página "CMS — Ecrãs"). Está tudo em `src/components/admin/`
+e no tema `src/app/(payload)/custom.scss` (fontes Poppins e Hind Madurai em `public/fonts/`).
+
+- **Três versões**, com botões no topo: **Escuro** (por defeito), **Claro** e **P&B** (só cinzentos, por cima de qualquer uma).
+- Menu lateral próprio (só mostra o que a conta pode ver; o botão "<" passa-o a uma barra de ícones), PT/EN no topo,
+  Painel com números reais, cartões por tipo em Pedidos, setores em Produtos, verificação e pré-visualização no separador SEO das páginas.
+- O que está desenhado mas **ainda não funciona** aparece com o aviso laranja **"Por implementar"** (perguntas frequentes,
+  modelos de página, exportar CSV, período do painel, notificações, autor das alterações, pré-visualização ao lado dos blocos,
+  negrito/itálico nos títulos). Lista completa no vault: `Hidromaster Certoma/Website Rebuild/17 Certoma CMS Redesign`.
+
 ## Ver os dados pela API
 
 Com o servidor a correr (conteúdo publicado é público; rascunhos precisam de sessão ou chave de API):

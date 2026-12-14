@@ -15,7 +15,7 @@ const fail = (msg: string, status = 403) => new APIError(msg, status, undefined,
 export const Users: CollectionConfig = {
   slug: 'users',
   labels: { singular: 'Utilizador', plural: 'Utilizadores' },
-  admin: { useAsTitle: 'name', defaultColumns: ['name', 'email', 'role'], group: 'Sistema', hidden: hiddenUnlessPrivileged },
+  admin: { useAsTitle: 'name', defaultColumns: ['name', 'email', 'role'], group: 'Sistema', hidden: hiddenUnlessPrivileged, components: { Description: '/components/admin/AccessHeads#UsersHead' } },
   // useAPIKey: chave de API pessoal, só para Proprietários (para scripts). Para qualquer outra conta, as chaves criam-se
   // em Acessos › Chaves de acesso, com limites próprios. O hook abaixo recusa chaves pessoais a Administradores e Editores.
   auth: { useAPIKey: true, tokenExpiration: 60 * 60 * 24 * 7 },
@@ -120,7 +120,7 @@ export const Users: CollectionConfig = {
         { label: 'Administrador (todo o conteúdo; gere Editores e as chaves deles)', value: 'admin' },
         { label: 'Editor (só o que a tabela abaixo permitir)', value: 'editor' },
       ],
-      admin: { description: 'Só um Proprietário cria ou altera Proprietários e Administradores.' },
+      admin: { description: 'Só um Proprietário cria ou altera Proprietários e Administradores.', components: { Cell: '/components/admin/Cells#RoleCell' } },
     },
     {
       name: 'permissions',

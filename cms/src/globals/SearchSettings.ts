@@ -9,6 +9,7 @@ export const SearchSettings: GlobalConfig = {
     hidden: hiddenUnlessRead('search-settings'),
     group: 'Definições',
     description: 'Ao abrir a pesquisa do site (lupa), aparecem estes produtos num carrossel por baixo da barra. Ao escrever, aparecem os resultados. Demora uns segundos a aplicar no site.',
+    components: { elements: { Description: { path: '/components/admin/SettingsTabs#SettingsTabs', clientProps: { description: 'Ao abrir a pesquisa do site (lupa), aparecem estes produtos num carrossel por baixo da barra. Demora uns segundos a aplicar no site.' } } } },
   },
   access: globalAccess('search-settings'),
   fields: [

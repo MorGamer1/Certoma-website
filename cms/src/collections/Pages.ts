@@ -17,6 +17,7 @@ export const Pages: CollectionConfig = {
       const base = process.env.PREVIEW_URL
       return base ? `${base}/${doc.slug === 'inicio' ? '' : doc.slug}` : null
     },
+    components: { Description: '/components/admin/PageTemplates#PageTemplates' },
   },
   versions: { drafts: true, maxPerDoc: 20 },
   hooks: { beforeValidate: [publishGate('pages')] },
@@ -31,7 +32,7 @@ export const Pages: CollectionConfig = {
       filterOptions: ({ id }) => (id ? { id: { not_equals: id } } : true),
       admin: { position: 'sidebar', description: 'Para páginas dentro de outra no menu.' },
     },
-    { name: 'showInMenu', label: 'Mostrar no menu', type: 'checkbox', defaultValue: false, admin: { position: 'sidebar' } },
+    { name: 'showInMenu', label: 'Mostrar no menu', type: 'checkbox', defaultValue: false, admin: { position: 'sidebar', components: { Cell: '/components/admin/Cells#BoolCell' } } },
     { name: 'menuLabel', label: 'Texto no menu', type: 'text', localized: true, admin: { position: 'sidebar', description: 'Se vazio, usa o título.' } },
     { name: 'order', label: 'Ordem no menu', type: 'number', defaultValue: 0, admin: { position: 'sidebar' } },
     {
@@ -40,6 +41,7 @@ export const Pages: CollectionConfig = {
         {
           label: 'Conteúdo',
           fields: [
+            { name: 'editorNotice', type: 'ui', admin: { components: { Field: '/components/admin/EditorNotice#EditorNotice' } } },
             { name: 'title', label: 'Título', type: 'text', required: true, localized: true },
             {
               name: 'blocks',
@@ -53,6 +55,7 @@ export const Pages: CollectionConfig = {
         {
           label: 'SEO',
           fields: [
+            { name: 'seoPreview', type: 'ui', admin: { components: { Field: '/components/admin/SeoPreview#SeoPreview' } } },
             seoField,
             {
               // fora do grupo "seo" (que tem imagem): coluna de texto simples, não reconstrói a tabela

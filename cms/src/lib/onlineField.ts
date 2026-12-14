@@ -13,6 +13,7 @@ export const onlineField = (what: string): Field => ({
   index: true,
   admin: {
     position: 'sidebar',
+    components: { Cell: '/components/admin/Cells#OnlineCell' },
     description: `Desliga para esconder ${what} do site sem apagar. Podes mudar vários de uma vez: seleciona-os na lista e usa "Editar".`,
   },
 })

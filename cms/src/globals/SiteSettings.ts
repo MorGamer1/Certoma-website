@@ -4,7 +4,7 @@ import { globalAccess, hiddenUnlessRead } from '../access'
 export const SiteSettings: GlobalConfig = {
   slug: 'site-settings',
   label: 'Definições do site',
-  admin: { hidden: hiddenUnlessRead('site-settings'), group: 'Definições' },
+  admin: { hidden: hiddenUnlessRead('site-settings'), group: 'Definições', components: { elements: { Description: { path: '/components/admin/SettingsTabs#SettingsTabs', clientProps: { description: 'Dados da empresa que aparecem no rodapé, nos contactos e no Google.' } } } } },
   access: globalAccess('site-settings'),
   fields: [
     { name: 'companyName', label: 'Nome da empresa', type: 'text', required: true, defaultValue: 'Certoma - Comércio Técnico De Máquinas Lda' },
