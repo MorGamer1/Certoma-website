@@ -93,7 +93,9 @@ export async function Dashboard(props: ServerProps) {
   ])
   const author = (d: Doc) => {
     const u = d.updatedBy && typeof d.updatedBy === 'object' ? (d.updatedBy as { name?: string; email?: string }) : null
-    return { name: u?.name || u?.email || '', via: String(d.updatedVia ?? '') }
+    const via = String(d.updatedVia ?? '')
+    // sem conta: importação/seed ("sistema") ou dados antigos sem autor
+    return { name: u?.name || u?.email || (via === 'sistema' ? 'Sistema' : ''), via: via === 'sistema' ? '' : via }
   }
   const activity = [
     ...aPages.map((d) => ({ kind: 'Página', title: String(d.title ?? ''), at: String(d.updatedAt), href: `${admin}/collections/pages/${d.id}`, status: d._status, ...author(d) })),
@@ -341,7 +343,7 @@ export async function Dashboard(props: ServerProps) {
               <span className="c-two">
                 <small>
                   {a.name ? `${a.name.split(' ')[0]} ` : ''}
-                  {a.status === 'draft' ? 'guardou em rascunho' : 'alterou'} {a.kind === 'Produto' ? 'o produto' : a.kind === 'Página' ? 'a página' : 'a notícia'}
+                  {a.name ? (a.status === 'draft' ? 'guardou em rascunho' : 'alterou') : a.status === 'draft' ? 'Guardado em rascunho:' : 'Alterado:'} {a.name ? (a.kind === 'Produto' ? 'o produto' : a.kind === 'Página' ? 'a página' : 'a notícia') : a.kind.toLowerCase()}
                   {a.via && a.via !== 'admin' ? ` · ${a.via}` : ''}
                 </small>
                 <strong>{a.title}</strong>

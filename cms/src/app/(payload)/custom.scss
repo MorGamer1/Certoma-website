@@ -1,6 +1,6 @@
 /*
  * Redesign do backoffice Certoma — Penpot "CMS CERTOMA WEBSITE DESIGN".
- * Versões escura e clara (html[data-theme]), com o botão Escuro / Claro no topo. A clara segue o Penpot "WHITE VERSION".
+ * Versões escura e clara (html[data-theme]), com o botão Escuro / Claro no topo.
  * As cores do desenho vivem em --c-*; as do Payload (--theme-*) são apontadas para elas.
  */
 
@@ -93,96 +93,73 @@ html[data-theme='light'] {
 
 
 
-/* Versão clara: cores exatas da página "WHITE VERSION" do Penpot (Painel — Dashboard, refeito pelo André).
-   Fundo e menu #CFD9E0, cartões #FAFCFF, texto azul-escuro #0D0D7A, menu a preto #000002, linhas #2A2A33.
-   As etiquetas, contagens e estados mantêm o desenho escuro (fundo #22222A, texto claro), como no Penpot. */
+/* Versão clara (branca): html[data-theme="light"], botão "Escuro / Claro" no topo.
+   Os elementos realçados a branco no escuro (menu ativo, cartão em destaque, botões brancos) ficam a preto. */
 html[data-theme='light'] {
-  --c-app: #cfd9e0;
-  --c-card: #fafcff;
-  --c-card2: #22222a;
-  --c-input: #fafcff;
-  --c-line: #2a2a33;
-  --c-line2: #2a2a33;
-  --c-text: #0d0d7a;
-  --c-text2: #0d0d7a;
-  --c-text3: #000002;
-  --c-muted: #6e6e7a;
-  --c-dim: #6a6a75;
-  --c-white: #ffffff;
-  --c-ink: #0d0d7a;
-  --c-hover: #fafcff;
-  --c-bar-bg: #fafcff;
-  --c-hi-sub: #6a6a75;
-  --c-sel: #ffffff;
-  --c-on-dark: #e0e0ea; /* texto sobre #22222A (PT ativo, etiquetas, contagens) */
-  --c-icon: #0d0d7a;
-  --c-icon-head: #010157; /* ícones dos botões do topo (globo, definições) */
-  --c-activity: #6565c4;
+  --c-app: #f4f4f6;
+  --c-card: #ffffff;
+  --c-card2: #eeeef2;
+  --c-input: #ffffff;
+  --c-line: #e4e4ea;
+  --c-line2: #d2d2da;
+  --c-text: #0a0a0d;
+  --c-text2: #2a2a33;
+  --c-text3: #3a3a44;
+  --c-muted: #5e5e69;
+  --c-dim: #6a6a76;
+  --c-white: #0a0a0d;
+  --c-ink: #ffffff;
+  --c-hover: #f7f7f9;
+  --c-bar-bg: #f7f7f9;
+  --c-hi-sub: #b5b5c0;
+  --c-accent-soft: #e3eafe;
+  --c-accent-text: #2450c8;
+  --c-sel: #eef2fe;
+  --c-green-soft: #ddf5e6;
+  --c-orange-soft: #fdeee3;
+  --c-red-soft: #fde4e4;
+  --c-green-t: #1e7a45;
+  --c-orange-t: #a24f12;
+  --c-red-t: #b3261e;
+  --c-orange-line: #f3cfb3;
 
   --theme-bg: var(--c-app);
   --theme-bg-color: var(--c-app);
   --theme-text: var(--c-text);
-  --theme-input-bg: var(--c-input);
+  --theme-input-bg: #ffffff;
   --theme-border-color: var(--c-line);
-  --theme-elevation-0: #fafcff;
-  --theme-elevation-50: #f2f6fa;
-  --theme-elevation-100: #e6edf2;
-  --theme-elevation-150: #dbe3ea;
-  --theme-elevation-200: #cfd9e0;
-  --theme-elevation-250: #b9c4cc;
-  --theme-elevation-300: #9fa9b2;
-  --theme-elevation-350: #858d97;
-  --theme-elevation-400: #6e6e7a;
-  --theme-elevation-450: #6a6a75;
-  --theme-elevation-500: #5a5a66;
+  --theme-elevation-0: #ffffff;
+  --theme-elevation-50: #f7f7f9;
+  --theme-elevation-100: #f0f0f3;
+  --theme-elevation-150: #e8e8ed;
+  --theme-elevation-200: #e0e0e6;
+  --theme-elevation-250: #d6d6de;
+  --theme-elevation-300: #c9c9d2;
+  --theme-elevation-350: #b5b5c0;
+  --theme-elevation-400: #6a6a76;
+  --theme-elevation-450: #5e5e69;
+  --theme-elevation-500: #55555f;
   --theme-elevation-550: #4a4a54;
   --theme-elevation-600: #3a3a44;
   --theme-elevation-650: #33333d;
   --theme-elevation-700: #2a2a33;
   --theme-elevation-750: #22222a;
-  --theme-elevation-800: #1c1c5c;
-  --theme-elevation-850: #141468;
-  --theme-elevation-900: #0d0d7a;
-  --theme-elevation-950: #0d0d7a;
-  --theme-elevation-1000: #000002;
+  --theme-elevation-800: #1a1a20;
+  --theme-elevation-850: #141419;
+  --theme-elevation-900: #0f0f12;
+  --theme-elevation-950: #0a0a0d;
+  --theme-elevation-1000: #000000;
 }
-/* menu: texto a preto, ícones azul-escuro; ativo branco com texto azul-escuro e ícone #CFD9E0 */
-html[data-theme='light'] .c-nav__link svg { color: var(--c-icon); }
-html[data-theme='light'] .c-nav__link--active svg { color: #cfd9e0; }
-html[data-theme='light'] .c-nav__badge { color: #ffffff; }
-html[data-theme='light'] .c-nav__badge--accent { background: #3b6ef5; color: #ffffff; }
-/* topo */
-html[data-theme='light'] .c-icon-btn { color: var(--c-icon-head); }
-html[data-theme='light'] .c-seg { background: #fafcff; }
-html[data-theme='light'] .c-seg button { color: #6e6e7a; }
-html[data-theme='light'] .c-seg button.is-on { background: #22222a; color: var(--c-on-dark); }
-html[data-theme='light'] .c-pill-btn { background: transparent; border-color: #2a2a33; color: #0d0d7a; }
-html[data-theme='light'] .c-pill-btn--white { background: #ffffff; border-color: #ffffff; }
-/* cartões do painel: setas #22222A com ícone #0A0A0D; o cartão em destaque é branco com a seta azul */
-html[data-theme='light'] .c-kpi__go { background: #22222a; color: #0a0a0d; }
-html[data-theme='light'] .c-kpi--hi { background: #ffffff; color: #0d0d7a; }
-html[data-theme='light'] .c-kpi--hi .c-kpi__go { background: #3b6ef5; color: #ffffff; }
-html[data-theme='light'] .c-connector { background: #cfd9e0; color: #ffffff; }
-html[data-theme='light'] .c-connector::before { background: #0d0d7a; }
-html[data-theme='light'] .c-tip { background: #cfd9e0; color: #0d0d7a; border-color: #2a2a33; }
-html[data-theme='light'] .c-activity__row .c-two small { color: var(--c-activity); }
-/* etiquetas e contagens sobre #22222A */
-html[data-theme='light'] .c-chip { color: #dadae2; }
-html[data-theme='light'] .c-tab.is-on,
-html[data-theme='light'] .c-mini-chip,
-html[data-theme='light'] .c-avatar--soft,
-html[data-theme='light'] .paginator__page--is-current { color: var(--c-on-dark); }
-html[data-theme='light'] .c-icon-btn--soft { color: var(--c-on-dark); }
-/* superfícies do Payload que no escuro usam #22222A: no claro ficam cartões */
-html[data-theme='light'] .table thead th { background: var(--c-app); }
-html[data-theme='light'] .rs__menu, html[data-theme='light'] .rs__multi-value { background: var(--c-card) !important; }
-html[data-theme='light'] .btn--style-pill { --bg-color: var(--c-card); --hover-bg: #ffffff; }
+html[data-theme='light'] .c-kpi__go { color: var(--c-text); }
+html[data-theme='light'] .c-kpi--hi .c-kpi__go { color: #fff; }
+html[data-theme='light'] .table thead th { background: var(--c-card2); }
+html[data-theme='light'] .c-connector { color: #fff; }
 html[data-theme='light'] .c-login-brand, html[data-theme='light'] .c-share__img { color: #fff; }
-html[data-theme='light'] .c-mini i { background: var(--c-app); }
-html[data-theme='light'] .c-big--deco::after { background: repeating-radial-gradient(circle at 100% 0, transparent 0 6px, rgba(91, 110, 168, 0.8) 6px 7px); opacity: 0.35; }
-html[data-theme='light'] .c-switch { background: #9fa9b2; }
+html[data-theme='light'] .c-mini i { background: var(--c-line2); }
+html[data-theme='light'] .c-big--deco::after { background: repeating-radial-gradient(circle at 100% 0, transparent 0 6px, rgba(28, 61, 118, 0.12) 6px 7px); }
 html[data-theme='light'] .c-switch.is-on i { background: #fff; }
 html[data-theme='light'] .c-aviso--banner span { color: var(--c-text2); }
+html[data-theme='light'] .c-tip { background: #0a0a0d; color: #fff; border-color: #0a0a0d; }
 /* ---------- Base ---------- */
 html, body { background: var(--c-app); }
 body { font-family: var(--font-body); color: var(--c-text); }
@@ -627,7 +604,6 @@ button.c-template:disabled { cursor: not-allowed; opacity: 0.6; }
 .c-template-form .c-label { margin: 0; }
 .c-template-form__row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .c-template-form__row .c-input { flex: 1; min-width: 240px; height: 44px; border-radius: 22px; padding: 0 18px; border: 1px solid var(--c-line); background: var(--c-input); color: var(--c-text); font: inherit; }
-html[data-theme='light'] .c-big__text { color: var(--c-muted); }
 button.c-template strong, .c-section-head h2, .c-list-title { color: var(--c-text); }
 
 /* ---------- Notificações (sino no topo) ---------- */
