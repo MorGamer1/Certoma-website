@@ -113,6 +113,7 @@ export async function CertomaNav(props: Props) {
       accountHref={`${adminRoute}/account`}
       groups={groups}
       logoutHref={`${adminRoute}${payload.config.admin.routes.logout}`}
+      siteHref={process.env.SITE_URL || process.env.PREVIEW_URL || 'https://certoma.navegamoreira.casa'}
       user={{ name, initials, role: ROLE[u?.role ?? ''] ?? '' }}
     />
   )

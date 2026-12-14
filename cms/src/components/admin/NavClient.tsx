@@ -25,7 +25,8 @@ export const NavClient: React.FC<{
   user: { name: string; initials: string; role: string }
   logoutHref: string
   accountHref: string
-}> = ({ groups, user, logoutHref, accountHref }) => {
+  siteHref?: string
+}> = ({ groups, user, logoutHref, accountHref, siteHref }) => {
   const pathname = usePathname() ?? ''
   const { navOpen, navRef, hydrated, shouldAnimate } = useNav()
   // Em ecrãs largos o menu está sempre visível; "recolher" passa-o a uma barra só de ícones (guardado neste browser).
@@ -122,6 +123,12 @@ export const NavClient: React.FC<{
               <small>{user.role}</small>
             </span>
           </Link>
+          {siteHref ? (
+            // no telemóvel o "Ver site" sai do topo e fica aqui
+            <a aria-label="Ver site" className="c-icon-btn c-icon-btn--sm c-nav__site" href={siteHref} rel="noreferrer" target="_blank">
+              <Icon name="globe" size={18} />
+            </a>
+          ) : null}
           <Link aria-label="Sair" className="c-icon-btn c-icon-btn--sm" href={logoutHref} prefetch={false}>
             <Icon name="logout" size={18} />
           </Link>

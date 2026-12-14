@@ -20,11 +20,11 @@ export function HeaderActions(props: ServerProps) {
     <div className="c-actions">
       <ToneToggle />
       <LocaleSwitch />
-      <a className="c-pill-btn" href={siteUrl()} rel="noreferrer" target="_blank">
+      <a aria-label="Ver site" className="c-pill-btn c-actions__site" href={siteUrl()} rel="noreferrer" target="_blank">
         <Icon name="globe" />
         <span>Ver site</span>
       </a>
-      <a aria-label="Definições" className="c-icon-btn" href={`${admin}/globals/site-settings`}>
+      <a aria-label="Definições" className="c-icon-btn c-actions__settings" href={`${admin}/globals/site-settings`}>
         <Icon name="gear" />
       </a>
       <NotificationsBell />

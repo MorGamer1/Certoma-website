@@ -514,7 +514,6 @@ label.field-label:not(.unstyled) { font-weight: 600; font-size: 12.5px; color: v
   .c-latest__row > :nth-child(3), .c-latest__row > :nth-child(4) { display: none; }
   .c-page-head { flex-direction: column; }
   .c-page-head__actions { margin-left: 0; flex-wrap: wrap; }
-  .c-actions .c-seg, .c-actions .c-pill-btn span { display: none; }
 }
 
 /* ---------- Grelha da página: menu sempre visível em ecrãs largos; modo barra (72px) ---------- */
@@ -639,3 +638,102 @@ html[data-theme='light'] .c-notif__panel { box-shadow: 0 18px 50px rgba(13, 13, 
 /* texto rico (Lexical): mesma letra do resto do admin */
 .rich-text-lexical .ContentEditable__root { font-family: var(--font-body); font-size: 15px; line-height: 1.55; color: var(--c-text); }
 html[data-theme='light'] .c-template__thumb { background: var(--c-app); }
+
+/* ---------- Tablet e telemóvel ---------- */
+.c-theme-btn, .c-nav__site { display: none !important; }
+@media (max-width: 1024px) {
+  /* topo: só o essencial (tema num botão, PT/EN, notificações, conta); "Ver site" e Definições estão no menu */
+  .c-theme-seg, .c-actions__site, .c-actions__settings { display: none !important; }
+  .c-theme-btn, .c-nav__site { display: inline-grid !important; }
+  .c-nav__user { gap: 8px; }
+}
+/* ---------- Telemóvel (até 700px) ---------- */
+@media (max-width: 700px) {
+  :root { --gutter-h: 16px; --app-header-height: 64px; }
+  .c-actions { gap: 6px; }
+  .c-actions .c-icon-btn, .c-actions .c-avatar--lg { width: 38px; height: 38px; }
+  .c-actions .c-icon-btn .c-dot { top: 7px; right: 7px; }
+  .c-actions .c-seg { height: 38px; padding: 3px; }
+  .c-actions .c-seg button { padding: 0 9px; font-size: 12px; }
+  .app-header__step-nav-wrapper { display: none !important; }
+  .app-header__controls-wrapper { justify-content: flex-end; min-width: 0; }
+  .app-header__actions-wrapper, .app-header__actions { margin-left: auto; width: auto !important; max-width: none !important; overflow: visible; }
+  .app-header__wrapper, .app-header__content { gap: 8px; }
+  .c-notif__panel { position: fixed; left: 8px; right: 8px; top: 60px; width: auto; }
+
+  /* títulos */
+  .list-header__title, .doc-header__title, .c-h1 { font-size: 26px !important; }
+  .list-header__title-and-actions { flex-wrap: wrap; gap: 10px; }
+  .c-sub { font-size: 14px; }
+
+  /* Painel */
+  .c-kpi { min-height: 0; }
+  .c-big { min-height: 0; gap: 10px; }
+  .c-big__num { font-size: 44px; margin-top: 18px; }
+  .c-card__head { flex-wrap: wrap; row-gap: 4px; }
+  .c-chart { padding: 18px; }
+  .c-latest, .c-activity { padding: 18px; }
+  .c-latest__row { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'who status' 'type type'; row-gap: 6px; }
+  .c-latest__row > :nth-child(1) { grid-area: type; }
+  .c-latest__row > :nth-child(2) { grid-area: who; min-width: 0; }
+  .c-latest__row > :nth-child(5) { grid-area: status; justify-self: end; }
+  .c-activity__row { gap: 10px; }
+
+  /* Pedidos: cartões por tipo numa fila que desliza */
+  .c-typecards { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 16px; gap: 10px; margin: 0 -16px; padding: 0 16px 4px; scrollbar-width: none; }
+  .c-typecards::-webkit-scrollbar { display: none; }
+  .c-typecard { flex: 0 0 168px; scroll-snap-align: start; }
+  .c-typecard__head { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .c-req-tools { flex-wrap: wrap; }
+  .c-req-tools__right { width: 100%; }
+  .c-req-tools__right .c-pill-btn { width: 100%; justify-content: center; }
+
+  /* Modelos de página: duas colunas, miniaturas mais baixas */
+  .c-templates__grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px; }
+  .c-template__thumb { height: 92px; }
+  .c-template strong { font-size: 14px; margin-top: 8px; }
+  .c-section-head { flex-wrap: wrap; }
+  .c-template-form__row .c-input { min-width: 0; width: 100%; flex-basis: 100%; }
+
+  /* separadores (setores, categorias, definições) numa fila que desliza */
+  .c-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; scroll-padding: 0 16px; margin-left: -16px; margin-right: -16px; padding: 0 16px; }
+  .c-tabs::-webkit-scrollbar { display: none; }
+  .c-tab { flex: none; height: 36px; }
+
+  /* listas: pesquisa e botões por baixo uns dos outros, tabela desliza dentro do cartão */
+  .list-controls__wrap { flex-wrap: wrap; }
+  .collection-list .table { margin-left: 0; margin-right: 0; }
+
+  /* documento: barra de estado e botões cabem na largura */
+  .doc-controls__meta { flex-wrap: wrap; row-gap: 2px; min-width: 0; }
+  .doc-controls__meta > li:nth-child(n + 3) { display: none; }
+  .doc-controls__wrapper { flex-wrap: wrap; gap: 8px; }
+  .doc-controls__controls { gap: 6px; }
+  .doc-header__title { word-break: break-word; }
+
+  /* Utilizadores e chaves */
+  .c-info-cards { gap: 10px; }
+}
+
+/* Menu no telemóvel: painel por cima da página, por baixo da barra do topo (que fica no sítio, com o botão para fechar).
+   O modo barra (só ícones) só existe no computador. */
+@media (max-width: 1024px) {
+  :root, html[data-theme], html[data-nav='rail'] { --nav-width: 100vw; }
+  .template-default, .template-default--nav-open, .template-default--nav-hydrated.template-default--nav-open { grid-template-columns: minmax(0, 1fr) !important; }
+  .template-default__wrap { min-width: 100% !important; grid-column: 1; }
+  .app-header { position: sticky; top: 0; background: var(--c-app); }
+  .template-default .nav.c-nav { position: fixed !important; top: var(--app-header-height); left: 0; right: 0; bottom: 0; width: 100% !important; height: auto !important;
+    z-index: 90; border: 0 !important; display: none !important; opacity: 1 !important; }
+  .template-default .nav.c-nav.nav--nav-open { display: block !important; }
+  .c-nav__scroll { padding-top: 8px !important; }
+  .c-nav__brand { display: none; }
+  html[data-nav='rail'] .c-nav__brand-text, html[data-nav='rail'] .c-nav__label, html[data-nav='rail'] .c-nav__group-label,
+  html[data-nav='rail'] .c-nav__badge, html[data-nav='rail'] .c-nav__user-text, html[data-nav='rail'] .c-nav__account { display: revert; }
+  html[data-nav='rail'] .c-nav__link { width: auto; height: auto; min-height: 44px; padding: 0 14px; justify-content: flex-start; }
+  html[data-nav='rail'] .c-nav__group { align-items: stretch; }
+  .c-nav__link { min-height: 44px; font-size: 15px; }
+  .template-default__nav-overlay { display: none !important; }
+  /* um só botão do menu, na barra do topo (o do Payload no tablet ficava colado à margem) */
+  .template-default__nav-toggler-wrapper { display: none !important; }
+  .app-header__mobile-nav-toggler { display: flex !important; align-items: center; }
+}
