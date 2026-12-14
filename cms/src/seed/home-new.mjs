@@ -75,6 +75,23 @@ const HEAD_FIELDS = (eyebrow, titulo, texto = '', nivel = 'h2') => [
 
 const json = (x) => JSON.stringify(x, null, 2)
 
+/**
+ * Movimento ao estilo da Porsche (valores do Porsche Design System, tokens de motion):
+ * durações 0.25s (hover rápido), 0.4s (cartões, carrosséis), 0.6s (movimento longo e controlado);
+ * curvas: ease-in-out para mudanças de estado, "in" para o que aparece (entra depressa e abranda),
+ * "out" para o que sai (mais rápido do que a entrada).
+ */
+const MOTION = `--ease: cubic-bezier(.25, .1, .25, 1);
+--ease-in: cubic-bezier(0, 0, .2, 1);
+--ease-out: cubic-bezier(.4, 0, .5, 1);
+--dur-sm: .25s;
+--dur-md: .4s;
+--dur-lg: .6s;
+`
+
+/** Seta fina (SVG) usada nos botões e ligações. */
+const ARROW = '<svg class="hn-arrow" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M4 12h15m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>'
+
 // ------------------------------------------------------------------ 1. hero com vídeo e dois botões
 const hero = {
   name: 'Início novo · Hero com vídeo',
@@ -93,13 +110,14 @@ const hero = {
         <p class="hn-hero-title">{{titulo}}{{#destaque}}<br><strong>{{destaque}}</strong>{{/destaque}}</p>
         <div class="hn-hero-actions">
           {{#botao1}}<a class="btnBlue" href="{{link1}}">{{botao1}}</a>{{/botao1}}
-          {{#botao2}}<a class="hn-hero-link" href="{{link2}}">{{botao2}}</a>{{/botao2}}
+          {{#botao2}}<a class="hn-hero-link" href="{{link2}}"><span>{{botao2}}</span>${ARROW}</a>{{/botao2}}
         </div>
       </div></div>
     </div>
   </div>
 </section>`,
-  css: `.videoBanner::after {
+  css: `${MOTION}
+.videoBanner::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -132,15 +150,31 @@ const hero = {
   gap: 16px 32px;
   margin-top: 28px;
 }
+/* ligação: sublinhado que se recolhe para a direita e volta da esquerda, seta que avança */
 .hn-hero-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
   color: #fff;
   font-size: 13px;
   text-transform: uppercase;
   letter-spacing: .04em;
-  text-decoration: underline;
-  text-underline-offset: 6px;
 }
-.hn-hero-link:hover { color: #fff; text-decoration-thickness: 2px; }`,
+.hn-hero-link > span {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
+  padding-bottom: 6px;
+  transition: background-size var(--dur-md) var(--ease);
+}
+.hn-hero-link:hover { color: #fff; }
+.hn-hero-link:hover > span { background-position: 100% 100%; background-size: 0 1px; transition-duration: var(--dur-sm); }
+.hn-hero-link .hn-arrow { transition: transform var(--dur-sm) var(--ease); }
+.hn-hero-link:hover .hn-arrow { transform: translateX(4px); }
+.hn-hero-link:focus-visible { outline: 2px solid #fff; outline-offset: 6px; }
+/* botão azul: só cor, rápido */
+.btnBlue { transition: background-color var(--dur-sm) var(--ease), border-color var(--dur-sm) var(--ease); }
+@media (prefers-reduced-motion: reduce) {
+  .hn-hero-link > span, .hn-arrow { transition: none; }
+}`,
   js: '',
   fields: json([
     { name: 'video', label: 'Vídeo (MP4)', type: 'image', help: 'Endereço do vídeo ou ficheiro enviado.' },
@@ -170,8 +204,10 @@ const grid = {
           <img src="{{imagem}}" alt="{{alt}}">
           <span class="hn-card-body">
             <h3 class="hn-card-title">{{titulo}}</h3>
-            {{#texto}}<span class="hn-card-text">{{texto}}</span>{{/texto}}
-            {{#botao}}<span class="hn-card-btn">{{botao}}</span>{{/botao}}
+            <span class="hn-card-more"><span class="hn-card-more-inner">
+              {{#texto}}<span class="hn-card-text">{{texto}}</span>{{/texto}}
+              {{#botao}}<span class="hn-card-btn">{{botao}}${ARROW}</span>{{/botao}}
+            </span></span>
           </span>
         </a>
       </div>
@@ -180,7 +216,7 @@ const grid = {
   </div>
 </section>`,
   css: `padding: 90px 0;
-
+${MOTION}
 ${HEAD_CSS}
 .hn-grid {
   list-style: none;
@@ -196,7 +232,7 @@ ${HEAD_CSS}
 .hn-row > .hn-item {
   flex: 1 1 0;
   min-width: 0;
-  transition: flex-grow .6s cubic-bezier(.2, .7, .2, 1);
+  transition: flex-grow var(--dur-lg) var(--ease);
 }
 .hn-row > .hn-item:hover,
 .hn-row > .hn-item:focus-within { flex-grow: 1.35; }
@@ -209,18 +245,28 @@ ${HEAD_CSS}
   background: #e9e9e9;
   color: #fff;
 }
+.hn-card:focus-visible { outline: 2px solid rgb(28, 61, 118); outline-offset: 4px; }
+/* imagem: aproximação lenta e contínua (movimento longo) */
 .hn-card img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform .8s cubic-bezier(.2, .7, .2, 1);
+  transform: scale(1.001);
+  transition: transform var(--dur-lg) var(--ease);
 }
+/* escurecimento: gradiente em baixo sempre; ao passar o rato escurece tudo */
+.hn-card::before,
 .hn-card::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(0deg, rgba(0,0,0,.45) 0%, rgba(0,0,0,0) 40%);
-  transition: background-color .4s ease;
+  pointer-events: none;
+}
+.hn-card::before { background: linear-gradient(0deg, rgba(0,0,0,.5) 0%, rgba(0,0,0,0) 45%); }
+.hn-card::after {
+  background: rgba(0,0,0,.45);
+  opacity: 0;
+  transition: opacity var(--dur-sm) var(--ease-out);
 }
 .hn-card-body {
   position: absolute;
@@ -228,10 +274,6 @@ ${HEAD_CSS}
   right: 32px;
   bottom: 28px;
   z-index: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 10px;
 }
 .hn-card-title {
   font-family: poppins, sans-serif;
@@ -242,34 +284,69 @@ ${HEAD_CSS}
   color: #fff;
   margin: 0;
 }
+/* texto e botão: a caixa abre de 0 até à altura certa e empurra o título para cima */
+.hn-card-more {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--dur-sm) var(--ease-out);
+}
+.hn-card-more-inner {
+  overflow: hidden;
+  min-height: 0;
+}
 .hn-card-text,
 .hn-card-btn {
   opacity: 0;
-  transform: translateY(8px);
-  transition: opacity .35s ease, transform .35s ease;
+  transform: translateY(16px);
+  transition: opacity var(--dur-sm) var(--ease-out), transform var(--dur-sm) var(--ease-out);
 }
-.hn-card-text { font-size: 15px; line-height: 1.45; max-width: 42ch; }
+.hn-card-text {
+  display: block;
+  font-size: 15px;
+  line-height: 1.45;
+  max-width: 42ch;
+  padding-top: 10px;
+}
 .hn-card-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
   background: rgb(28, 61, 118);
   font-size: 12px;
   letter-spacing: .04em;
   text-transform: uppercase;
-  padding: 8px 28px;
+  padding: 9px 22px 9px 26px;
   border-radius: 3px;
 }
-.hn-card:hover::after,
-.hn-card:focus-visible::after { background-color: rgba(0,0,0,.45); }
+.hn-arrow { transition: transform var(--dur-sm) var(--ease); }
+
+/* entrada (ao passar o rato): curva "in", a aparecer por camadas */
 .hn-card:hover img,
-.hn-card:focus-visible img { transform: scale(1.04); }
+.hn-card:focus-visible img { transform: scale(1.06); }
+.hn-card:hover::after,
+.hn-card:focus-visible::after { opacity: 1; transition: opacity var(--dur-md) var(--ease-in); }
+.hn-card:hover .hn-card-more,
+.hn-card:focus-visible .hn-card-more { grid-template-rows: 1fr; transition: grid-template-rows var(--dur-md) var(--ease-in); }
 .hn-card:hover .hn-card-text,
 .hn-card:hover .hn-card-btn,
 .hn-card:focus-visible .hn-card-text,
-.hn-card:focus-visible .hn-card-btn { opacity: 1; transform: none; }
-.hn-card-btn { transition-delay: .05s; }
+.hn-card:focus-visible .hn-card-btn {
+  opacity: 1;
+  transform: none;
+  transition: opacity var(--dur-md) var(--ease-in), transform var(--dur-md) var(--ease-in);
+}
+.hn-card:hover .hn-card-text,
+.hn-card:focus-visible .hn-card-text { transition-delay: .08s; }
+.hn-card:hover .hn-card-btn,
+.hn-card:focus-visible .hn-card-btn { transition-delay: .16s; }
+.hn-card:hover .hn-arrow,
+.hn-card:focus-visible .hn-arrow { transform: translateX(4px); transition-delay: .3s; }
 
 /* ecrãs tácteis (sem rato): texto e botão sempre à vista */
 @media (hover: none) {
-  .hn-card::after { background-color: rgba(0,0,0,.3); }
+  .hn-card::after { opacity: .5; }
+  .hn-card-more { grid-template-rows: 1fr; }
   .hn-card-text, .hn-card-btn { opacity: 1; transform: none; }
 }
 @media (max-width: 767px) {
@@ -280,7 +357,8 @@ ${HEAD_CSS}
   .hn-card-body { left: 20px; right: 20px; bottom: 20px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hn-row > .hn-item, .hn-card img, .hn-card-text, .hn-card-btn { transition: none; }
+  .hn-row > .hn-item, .hn-card img, .hn-card::after, .hn-card-more, .hn-card-text, .hn-card-btn, .hn-arrow { transition: none !important; }
+  .hn-card:hover img { transform: none; }
 }`,
   js: `// junta os cartões em linhas (2 ou 3), para o cartão por baixo do rato alargar dentro da sua linha
 var grid = root.querySelector('.hn-grid');
@@ -329,7 +407,7 @@ const brands = {
   </div>
 </section>`,
   css: `padding: 90px 0;
-
+${MOTION}
 ${HEAD_CSS}
 .hn-marquee {
   overflow: hidden;
@@ -362,9 +440,11 @@ ${HEAD_CSS}
   mix-blend-mode: multiply;
   filter: grayscale(1);
   opacity: .75;
-  transition: filter .3s ease, opacity .3s ease;
+  transition: filter var(--dur-md) var(--ease), opacity var(--dur-md) var(--ease), transform var(--dur-md) var(--ease);
 }
-.hn-logo:hover img { filter: none; opacity: 1; }
+.hn-logo { transition: background-color var(--dur-sm) var(--ease); }
+.hn-logo:hover { background: #ececec; }
+.hn-logo:hover img { filter: none; opacity: 1; transform: scale(1.04); }
 @media (max-width: 767px) {
   padding: 60px 0;
   .hn-logo { width: 140px; height: 90px; margin-right: 12px; }
@@ -387,11 +467,25 @@ function start() {
   anim = track.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-' + half + 'px)' }],
     { duration: (half / SPEED) * 1000, iterations: Infinity, easing: 'linear' });
   anim.currentTime = (t % 1) * anim.effect.getTiming().duration;
+  anim.playbackRate = Math.max(rate, 0.0001);
 }
-root.addEventListener('mouseenter', function () { if (anim) anim.pause(); });
-root.addEventListener('mouseleave', function () { if (anim) anim.play(); });
-root.addEventListener('focusin', function () { if (anim) anim.pause(); });
-root.addEventListener('focusout', function () { if (anim) anim.play(); });
+// ao passar o rato a faixa abranda até parar (0.6s) e volta a ganhar velocidade ao sair, sem paragens bruscas
+var rate = 1, target = 1, from = 1, t0 = 0, raf = 0;
+function ease(x) { return 1 - Math.pow(1 - x, 3); }
+function tween(now) {
+  var k = Math.min(1, (now - t0) / 600);
+  rate = from + (target - from) * ease(k);
+  if (anim) anim.playbackRate = Math.max(rate, 0.0001);
+  raf = k < 1 ? requestAnimationFrame(tween) : 0;
+}
+function slowTo(v) {
+  from = rate; target = v; t0 = performance.now();
+  if (!raf) raf = requestAnimationFrame(tween);
+}
+root.addEventListener('mouseenter', function () { slowTo(0); });
+root.addEventListener('mouseleave', function () { slowTo(1); });
+root.addEventListener('focusin', function () { slowTo(0); });
+root.addEventListener('focusout', function () { slowTo(1); });
 window.addEventListener('load', start);
 window.addEventListener('resize', function () { clearTimeout(root._hnT); root._hnT = setTimeout(start, 200); });
 start();`,
@@ -429,7 +523,7 @@ const products = {
               <h3 class="hn-product-name">{{nome}}</h3>
               {{#texto}}<span class="hn-product-text">{{texto}}</span>{{/texto}}
             </span>
-            <span class="hn-product-arrow" aria-hidden="true">→</span>
+            <span class="hn-product-arrow">${ARROW}</span>
           </span>
         </a>
       </li>
@@ -438,7 +532,7 @@ const products = {
   </div>
 </section>`,
   css: `padding: 90px 0;
-
+${MOTION}
 ${HEAD_CSS}
 .hn-products {
   list-style: none;
@@ -448,7 +542,15 @@ ${HEAD_CSS}
   grid-template-columns: repeat(3, 1fr);
   gap: 16px;
 }
-.hn-product { display: block; background: #f4f4f4; color: #1a1a1a; height: 100%; }
+.hn-product {
+  display: block;
+  height: 100%;
+  background: #f4f4f4;
+  color: #1a1a1a;
+  transition: background-color var(--dur-sm) var(--ease);
+}
+.hn-product:hover { background: #ececec; color: #1a1a1a; }
+.hn-product:focus-visible { outline: 2px solid rgb(28, 61, 118); outline-offset: 4px; }
 .hn-product-img { position: relative; display: block; aspect-ratio: 1; overflow: hidden; }
 .hn-product-img img {
   position: absolute;
@@ -456,11 +558,12 @@ ${HEAD_CSS}
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: opacity .5s ease, transform .8s cubic-bezier(.2, .7, .2, 1);
+  transform: scale(1.001);
+  transition: opacity var(--dur-md) var(--ease), transform var(--dur-lg) var(--ease);
 }
 .hn-product-hover { opacity: 0; }
 .hn-product:hover .hn-product-hover { opacity: 1; }
-.hn-product:hover .hn-product-img img { transform: scale(1.03); }
+.hn-product:hover .hn-product-img img { transform: scale(1.05); }
 .hn-product-info {
   display: flex;
   justify-content: space-between;
@@ -468,20 +571,31 @@ ${HEAD_CSS}
   gap: 16px;
   padding: 24px 28px;
 }
+/* nome: linha fina que se desenha da esquerda para a direita */
 .hn-product-name {
+  display: inline;
   font-family: poppins, sans-serif;
   font-size: 18px;
   font-weight: 600;
   text-transform: uppercase;
   margin: 0;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  padding-bottom: 3px;
+  transition: background-size var(--dur-sm) var(--ease-out);
 }
-.hn-product-text { display: block; font-size: 14px; color: #666; margin-top: 4px; }
-.hn-product-arrow { font-size: 22px; color: rgb(28, 61, 118); transition: transform .3s ease; }
-.hn-product:hover .hn-product-arrow { transform: translateX(6px); }
+.hn-product:hover .hn-product-name { background-size: 100% 1px; transition: background-size var(--dur-md) var(--ease-in); }
+.hn-product-text { display: block; font-size: 14px; color: #666; margin-top: 6px; }
+.hn-product-arrow { display: flex; color: rgb(28, 61, 118); }
+.hn-product-arrow .hn-arrow { width: 22px; height: 22px; transition: transform var(--dur-sm) var(--ease); }
+.hn-product:hover .hn-product-arrow .hn-arrow { transform: translateX(6px); }
 @media (max-width: 991px) { .hn-products { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 575px) {
   padding: 60px 0;
   .hn-products { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hn-product, .hn-product-img img, .hn-product-name, .hn-arrow { transition: none; }
+  .hn-product:hover .hn-product-img img { transform: none; }
 }`,
   js: '',
   fields: json([
@@ -509,10 +623,11 @@ const banner = {
   {{^video}}{{#imagem}}<img class="hn-banner-media" src="{{imagem}}" alt="">{{/imagem}}{{/video}}
   <div class="hn-banner-content">
     ${HEAD_HTML}
-    {{#botao}}<a class="btnBlue" href="{{link}}">{{botao}}</a>{{/botao}}
+    {{#botao}}<a class="btnBlue hn-banner-btn" href="{{link}}">{{botao}}${ARROW}</a>{{/botao}}
   </div>
 </section>`,
-  css: `position: relative;
+  css: `${MOTION}
+position: relative;
 min-height: max(520px, 80vh);
 display: flex;
 align-items: center;
@@ -559,7 +674,17 @@ color: #fff;
   text-wrap: balance;
   margin: 0;
 }
-.hn-intro { font-size: 18px; line-height: 1.6; max-width: 56ch; margin: 20px auto 0; }`,
+.hn-intro { font-size: 18px; line-height: 1.6; max-width: 56ch; margin: 20px auto 0; }
+.hn-banner-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  transition: background-color var(--dur-sm) var(--ease), border-color var(--dur-sm) var(--ease);
+}
+.hn-banner-btn .hn-arrow { transition: transform var(--dur-sm) var(--ease); }
+.hn-banner-btn:hover .hn-arrow { transform: translateX(4px); }
+.hn-banner-btn:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+@media (prefers-reduced-motion: reduce) { .hn-banner-btn, .hn-arrow { transition: none; } }`,
   js: '',
   fields: json([
     ...HEAD_FIELDS('Sobre a Certoma', 'O nosso percurso'),
