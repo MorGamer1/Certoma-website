@@ -1,4 +1,5 @@
 import type { Block } from 'payload'
+import { blockCodeField } from '../lib/blockCodeField'
 import { ContactForm } from './ContactForm'
 import { ContactsOverview } from './ContactsOverview'
 import { Cta } from './Cta'
@@ -12,7 +13,7 @@ import { TextImage } from './TextImage'
 import { VideoBanner } from './VideoBanner'
 
 /** Blocos disponíveis nas páginas. Os restantes (ver README) entram à medida que as páginas forem migradas. */
-export const blocks: Block[] = [
+const baseBlocks: Block[] = [
   VideoBanner,
   CategorySlider,
   FeaturedProducts,
@@ -25,3 +26,6 @@ export const blocks: Block[] = [
   ContactForm,
   FaqList,
 ]
+
+/** Todos os blocos levam o separador "Código" (HTML/CSS/JS só daquele bloco naquela página). */
+export const blocks: Block[] = baseBlocks.map((b) => ({ ...b, fields: [...b.fields, blockCodeField] }))

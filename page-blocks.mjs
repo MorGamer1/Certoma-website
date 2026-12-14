@@ -9,6 +9,7 @@
  */
 import { readFileSync } from 'node:fs'
 import { lexicalToHtml, lexicalToPlain } from './cms/src/lib/rich-text.mjs'
+import { withBlockCode } from './cms/src/lib/block-code.mjs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { loadPages } from './layout.mjs'
@@ -290,7 +291,8 @@ export const supportsBlocks = (blocks) => (blocks || []).length > 0 && blocks.ev
 
 export function renderPageBlock(block, ctx) {
   const fn = BLOCK_RENDERERS[block.blockType]
-  return fn ? fn(block, ctx) : `<!-- bloco não suportado: ${esc(block.blockType)} -->`
+  // HTML/CSS/JS escritos no separador "Código" do bloco (cms/src/lib/block-code.mjs)
+  return withBlockCode(block, fn ? fn(block, ctx) : `<!-- bloco não suportado: ${esc(block.blockType)} -->`)
 }
 
 // ---------------------------------------------------------------- páginas

@@ -273,6 +273,18 @@ export interface Page {
              * Endereço do site, ex.: /sobre-nos
              */
             buttonLink?: string | null;
+            /**
+             * Se escrever aqui, este HTML aparece no site em vez do bloco. Os campos acima deixam de contar.
+             */
+            customHtml?: string | null;
+            /**
+             * Aplica-se só dentro deste bloco. Ex.: h2 { color: #1c3d76; }  ·  & { padding: 40px 0; } para a caixa do bloco.
+             */
+            customCss?: string | null;
+            /**
+             * Corre depois de a página abrir, com root = a caixa deste bloco. Ex.: root.querySelector("h2").textContent
+             */
+            customJs?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'videoBanner';
@@ -282,6 +294,18 @@ export interface Page {
              * A ordem escolhida é a ordem no slider.
              */
             categories: (number | Category)[];
+            /**
+             * Se escrever aqui, este HTML aparece no site em vez do bloco. Os campos acima deixam de contar.
+             */
+            customHtml?: string | null;
+            /**
+             * Aplica-se só dentro deste bloco. Ex.: h2 { color: #1c3d76; }  ·  & { padding: 40px 0; } para a caixa do bloco.
+             */
+            customCss?: string | null;
+            /**
+             * Corre depois de a página abrir, com root = a caixa deste bloco. Ex.: root.querySelector("h2").textContent
+             */
+            customJs?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'categorySlider';
@@ -292,6 +316,18 @@ export interface Page {
              * Se ficar vazio, usa todos os produtos marcados "Em destaque".
              */
             products?: (number | Product)[] | null;
+            /**
+             * Se escrever aqui, este HTML aparece no site em vez do bloco. Os campos acima deixam de contar.
+             */
+            customHtml?: string | null;
+            /**
+             * Aplica-se só dentro deste bloco. Ex.: h2 { color: #1c3d76; }  ·  & { padding: 40px 0; } para a caixa do bloco.
+             */
+            customCss?: string | null;
+            /**
+             * Corre depois de a página abrir, com root = a caixa deste bloco. Ex.: root.querySelector("h2").textContent
+             */
+            customJs?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'featuredProducts';
@@ -305,6 +341,18 @@ export interface Page {
              * Temporário.
              */
             legacyImageUrl?: string | null;
+            /**
+             * Se escrever aqui, este HTML aparece no site em vez do bloco. Os campos acima deixam de contar.
+             */
+            customHtml?: string | null;
+            /**
+             * Aplica-se só dentro deste bloco. Ex.: h2 { color: #1c3d76; }  ·  & { padding: 40px 0; } para a caixa do bloco.
+             */
+            customCss?: string | null;
+            /**
+             * Corre depois de a página abrir, com root = a caixa deste bloco. Ex.: root.querySelector("h2").textContent
+             */
+            customJs?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'discover';
@@ -314,6 +362,18 @@ export interface Page {
             text?: string | null;
             buttonLabel?: string | null;
             buttonLink?: string | null;
+            /**
+             * Se escrever aqui, este HTML aparece no site em vez do bloco. Os campos acima deixam de contar.
+             */
+            customHtml?: string | null;
+            /**
+             * Aplica-se só dentro deste bloco. Ex.: h2 { color: #1c3d76; }  ·  & { padding: 40px 0; } para a caixa do bloco.
+             */
+            customCss?: string | null;
+            /**
+             * Corre depois de a página abrir, com root = a caixa deste bloco. Ex.: root.querySelector("h2").textContent
+             */
+            customJs?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'cta';
@@ -337,6 +397,18 @@ export interface Page {
             } | null;
             image?: (number | null) | Media;
             side?: ('right' | 'left') | null;
+            /**
+             * Se escrever aqui, este HTML aparece no site em vez do bloco. Os campos acima deixam de contar.
+             */
+            customHtml?: string | null;
+            /**
+             * Aplica-se só dentro deste bloco. Ex.: h2 { color: #1c3d76; }  ·  & { padding: 40px 0; } para a caixa do bloco.
+             */
+            customCss?: string | null;
+            /**
+             * Corre depois de a página abrir, com root = a caixa deste bloco. Ex.: root.querySelector("h2").textContent
+             */
+            customJs?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'textImage';
@@ -352,6 +424,18 @@ export interface Page {
               | number
               | boolean
               | null;
+            /**
+             * Se escrever aqui, este HTML aparece no site em vez do bloco. Os campos acima deixam de contar.
+             */
+            customHtml?: string | null;
+            /**
+             * Aplica-se só dentro deste bloco. Ex.: h2 { color: #1c3d76; }  ·  & { padding: 40px 0; } para a caixa do bloco.
+             */
+            customCss?: string | null;
+            /**
+             * Corre depois de a página abrir, com root = a caixa deste bloco. Ex.: root.querySelector("h2").textContent
+             */
+            customJs?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'codeBlock';
@@ -362,6 +446,18 @@ export interface Page {
              * Usa <p>, <h3>, <ul>, <a>… Scripts e atributos onclick/onload etc. são retirados automaticamente.
              */
             html?: string | null;
+            /**
+             * Se escrever aqui, este HTML aparece no site em vez do bloco. Os campos acima deixam de contar.
+             */
+            customHtml?: string | null;
+            /**
+             * Aplica-se só dentro deste bloco. Ex.: h2 { color: #1c3d76; }  ·  & { padding: 40px 0; } para a caixa do bloco.
+             */
+            customCss?: string | null;
+            /**
+             * Corre depois de a página abrir, com root = a caixa deste bloco. Ex.: root.querySelector("h2").textContent
+             */
+            customJs?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'pageText';
@@ -397,6 +493,18 @@ export interface Page {
                   id?: string | null;
                 }[]
               | null;
+            /**
+             * Se escrever aqui, este HTML aparece no site em vez do bloco. Os campos acima deixam de contar.
+             */
+            customHtml?: string | null;
+            /**
+             * Aplica-se só dentro deste bloco. Ex.: h2 { color: #1c3d76; }  ·  & { padding: 40px 0; } para a caixa do bloco.
+             */
+            customCss?: string | null;
+            /**
+             * Corre depois de a página abrir, com root = a caixa deste bloco. Ex.: root.querySelector("h2").textContent
+             */
+            customJs?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'contactsOverview';
@@ -431,6 +539,18 @@ export interface Page {
             consentLinkUrl?: string | null;
             consentEnd?: string | null;
             submitLabel: string;
+            /**
+             * Se escrever aqui, este HTML aparece no site em vez do bloco. Os campos acima deixam de contar.
+             */
+            customHtml?: string | null;
+            /**
+             * Aplica-se só dentro deste bloco. Ex.: h2 { color: #1c3d76; }  ·  & { padding: 40px 0; } para a caixa do bloco.
+             */
+            customCss?: string | null;
+            /**
+             * Corre depois de a página abrir, com root = a caixa deste bloco. Ex.: root.querySelector("h2").textContent
+             */
+            customJs?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'contactForm';
@@ -443,6 +563,18 @@ export interface Page {
              */
             categories?: ('geral' | 'orcamentos' | 'aluguer' | 'assistencia' | 'recrutamento')[] | null;
             grouped?: boolean | null;
+            /**
+             * Se escrever aqui, este HTML aparece no site em vez do bloco. Os campos acima deixam de contar.
+             */
+            customHtml?: string | null;
+            /**
+             * Aplica-se só dentro deste bloco. Ex.: h2 { color: #1c3d76; }  ·  & { padding: 40px 0; } para a caixa do bloco.
+             */
+            customCss?: string | null;
+            /**
+             * Corre depois de a página abrir, com root = a caixa deste bloco. Ex.: root.querySelector("h2").textContent
+             */
+            customJs?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'faqList';
@@ -1956,6 +2088,9 @@ export interface PagesSelect<T extends boolean = true> {
               emphasis?: T;
               buttonLabel?: T;
               buttonLink?: T;
+              customHtml?: T;
+              customCss?: T;
+              customJs?: T;
               id?: T;
               blockName?: T;
             };
@@ -1963,6 +2098,9 @@ export interface PagesSelect<T extends boolean = true> {
           | T
           | {
               categories?: T;
+              customHtml?: T;
+              customCss?: T;
+              customJs?: T;
               id?: T;
               blockName?: T;
             };
@@ -1971,6 +2109,9 @@ export interface PagesSelect<T extends boolean = true> {
           | {
               title?: T;
               products?: T;
+              customHtml?: T;
+              customCss?: T;
+              customJs?: T;
               id?: T;
               blockName?: T;
             };
@@ -1982,6 +2123,9 @@ export interface PagesSelect<T extends boolean = true> {
               buttonLink?: T;
               image?: T;
               legacyImageUrl?: T;
+              customHtml?: T;
+              customCss?: T;
+              customJs?: T;
               id?: T;
               blockName?: T;
             };
@@ -1992,6 +2136,9 @@ export interface PagesSelect<T extends boolean = true> {
               text?: T;
               buttonLabel?: T;
               buttonLink?: T;
+              customHtml?: T;
+              customCss?: T;
+              customJs?: T;
               id?: T;
               blockName?: T;
             };
@@ -2002,6 +2149,9 @@ export interface PagesSelect<T extends boolean = true> {
               text?: T;
               image?: T;
               side?: T;
+              customHtml?: T;
+              customCss?: T;
+              customJs?: T;
               id?: T;
               blockName?: T;
             };
@@ -2010,6 +2160,9 @@ export interface PagesSelect<T extends boolean = true> {
           | {
               block?: T;
               data?: T;
+              customHtml?: T;
+              customCss?: T;
+              customJs?: T;
               id?: T;
               blockName?: T;
             };
@@ -2018,6 +2171,9 @@ export interface PagesSelect<T extends boolean = true> {
           | {
               title?: T;
               html?: T;
+              customHtml?: T;
+              customCss?: T;
+              customJs?: T;
               id?: T;
               blockName?: T;
             };
@@ -2051,6 +2207,9 @@ export interface PagesSelect<T extends boolean = true> {
                     icon?: T;
                     id?: T;
                   };
+              customHtml?: T;
+              customCss?: T;
+              customJs?: T;
               id?: T;
               blockName?: T;
             };
@@ -2080,6 +2239,9 @@ export interface PagesSelect<T extends boolean = true> {
               consentLinkUrl?: T;
               consentEnd?: T;
               submitLabel?: T;
+              customHtml?: T;
+              customCss?: T;
+              customJs?: T;
               id?: T;
               blockName?: T;
             };
@@ -2090,6 +2252,9 @@ export interface PagesSelect<T extends boolean = true> {
               intro?: T;
               categories?: T;
               grouped?: T;
+              customHtml?: T;
+              customCss?: T;
+              customJs?: T;
               id?: T;
               blockName?: T;
             };

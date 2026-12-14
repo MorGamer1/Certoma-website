@@ -21,6 +21,7 @@
  * Os ícones vêm do Font Awesome Free (CC BY 4.0), guardados em assets/icons-cache.json.
  */
 import { lexicalToInline } from './cms/src/lib/rich-text.mjs'
+import { withBlockCode } from './cms/src/lib/block-code.mjs'
 import './cms-preview.mjs' // pré-visualização do admin (só com CMS_PREVIEW_TOKEN)
 import { readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
@@ -141,6 +142,9 @@ async function loadCms(cms, locale, mediaBase, slug = 'inicio', optional = false
     } else {
       blocks.push({ type: t })
     }
+    // código próprio do bloco (separador "Código"): os blocos interiores tratam-no em page-blocks.mjs
+    const last = blocks[blocks.length - 1]
+    if (last && last.type !== 'inner') last.code = { id: b.id, customHtml: b.customHtml, customCss: b.customCss, customJs: b.customJs }
   }
   return { sectors, blocks, seo: { ...(pages[0].seo || {}), h1: pages[0].h1 || '' }, title: pages[0].title || '', id: pages[0].id }
 }
@@ -287,6 +291,7 @@ function renderBlocks(blocks) {
   const out = []
   let firstBanner = true
   for (const b of blocks) {
+    const before = out.length
     if (b.type === 'videoBanner') {
       out.push(banner(b, firstBanner))
       firstBanner = false
@@ -301,6 +306,8 @@ function renderBlocks(blocks) {
       console.error(`aviso: o bloco '${b.type}' ainda não tem desenho no front-end; foi ignorado`)
       out.push(`<!-- bloco '${b.type}' sem desenho no front-end -->`)
     }
+    // HTML/CSS/JS do separador "Código" do bloco (os blocos interiores já o trazem de page-blocks.mjs)
+    if (b.code && out.length > before) out[out.length - 1] = withBlockCode(b.code, out[out.length - 1])
   }
   return out.join('\n')
 }
