@@ -392,11 +392,12 @@ export function localLinks(html, files, clean = false) {
   // files: { 'contactos': 'contactos.html', '': 'index.html', … }
   // rel="canonical" fica sempre absoluto (https://www.certoma.pt/…): o Google pede endereços completos
   return html.replace(/href="\/(produtos\/\d+\/[^"#?/]+)\/?"/g, (m, path) => `href="${BASE}/${path}"`) // "/produtos/{id}/{slug}" (ex.: botões do CMS) trata-se como o endereço completo
-    .replace(/(?<!rel="canonical" )href="https:\/\/www\.certoma\.pt(\/[^"#]*)?(#[^"]*)?"/g, (m, path, hash) => {
+    // ?query fica (ex.: /pedir-orcamento?produto=riley-robot escolhe o produto no formulário)
+    .replace(/(?<!rel="canonical" )href="https:\/\/www\.certoma\.pt(\/[^"#?]*)?(\?[^"#]*)?(#[^"]*)?"/g, (m, path, query, hash) => {
     const key = linkKey(path)
     const f = files[key]
     if (!f) return m
-    return `href="${clean ? '/' + f.replace(/(^|\/)index\.html$/, '').replace(/\.html$/, '') : f}${hash || ''}"`
+    return `href="${clean ? '/' + f.replace(/(^|\/)index\.html$/, '').replace(/\.html$/, '') : f}${query || ''}${hash || ''}"`
   })
 }
 

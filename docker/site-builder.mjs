@@ -217,6 +217,10 @@ async function build(reason, force = false) {
     // --indexable só no lançamento (INDEXABLE=1 no stack): sem ele, todas as páginas levam "noindex,nofollow"
     const IDX = process.env.INDEXABLE === '1' ? ['--indexable'] : []
     let out = await run(['build.mjs', '--cms', CMS, '--media-base', '/', '--out', join(TMP, 'index.html'), '--clean-urls', ...IDX])
+    // proposta de nova página inicial (/inicio-new), se estiver publicada no CMS; sempre noindex e fora do sitemap
+    // (página em teste: se falhar, regista o erro e o resto do site publica-se na mesma)
+    out += await run(['build.mjs', '--cms', CMS, '--media-base', '/', '--slug', 'inicio-new', '--optional', '--out', join(TMP, 'inicio-new.html'), '--clean-urls'])
+      .catch((ex) => `AVISO: /inicio-new não foi gerada: ${ex.message}\n`)
     out += await run(['build-pages.mjs', '--cms', CMS, '--media-base', '/', '--out', TMP, '--clean-urls', ...IDX])
     out += await run(['build-maintenance.mjs', '--cms', CMS, '--media-base', '/', '--out', TMP])
     // páginas de categoria, índice da pesquisa e páginas provisórias de produto (endereços limpos: /categorias/x)

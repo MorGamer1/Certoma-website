@@ -9,7 +9,7 @@ COPY org-data.mjs content-pages.mjs headings.mjs build.mjs build-pages.mjs build
 COPY pages/ ./pages/
 COPY assets/ ./assets/
 COPY cms/src/lib/org-data.mjs cms/src/lib/render-block.mjs cms/src/lib/product-images.mjs cms/src/lib/product-page-data.mjs cms/src/lib/rich-text.mjs ./cms/src/lib/
-COPY cms/src/seed/home-data.json cms/src/seed/inner-pages.json cms/src/seed/catalog.json cms/src/seed/product-pages.json cms/src/seed/content-passo8.json ./cms/src/seed/
+COPY cms/src/seed/home-data.json cms/src/seed/inner-pages.json cms/src/seed/catalog.json cms/src/seed/product-pages.json cms/src/seed/content-passo8.json cms/src/seed/home-new.mjs ./cms/src/seed/
 COPY docker/site-builder.mjs ./docker/site-builder.mjs
 COPY docker/site-nginx.conf /etc/nginx/http.d/site.conf
 

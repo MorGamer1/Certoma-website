@@ -199,9 +199,9 @@ export function loadFixedPages() {
   return d.pages.map(dataPage)
 }
 
-/** Páginas publicadas no CMS (menos a inicial, que é gerada por build.mjs). Só as que só têm blocos conhecidos. */
+/** Páginas publicadas no CMS (menos a inicial e a inicio-new, que são geradas por build.mjs). Só as que só têm blocos conhecidos. */
 export async function loadCmsPages(cms, locale = 'pt') {
-  const url = cms.replace(/\/+$/, '') + '/api/pages?' + new URLSearchParams({ locale, limit: '1000', depth: '1', 'where[slug][not_equals]': 'inicio' })
+  const url = cms.replace(/\/+$/, '') + '/api/pages?' + new URLSearchParams({ locale, limit: '1000', depth: '1', 'where[slug][not_in]': 'inicio,inicio-new' })
   let docs
   try {
     const r = await fetch(url, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(30000) })

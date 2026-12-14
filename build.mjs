@@ -7,6 +7,10 @@
  *   node build.mjs --cms http://127.0.0.1:3000  # dados vindos do CMS local (cms/)
  * Opções: --out ficheiro.html   --locale pt   --media-base URL   --clean-urls
  *         --indexable  meta robots "index,follow" (só no lançamento); por omissão "noindex,nofollow" (site de testes)
+ *         --slug inicio-new  desenha outra página feita de blocos com o mesmo cabeçalho transparente da inicial
+ *                    (ex.: a proposta de nova página inicial). Fica sempre "noindex" e fora do sitemap.
+ *                    Sem --cms usa cms/src/seed/home-new.mjs.
+ *         --optional  com --slug: se a página não existir no CMS, termina sem erro (o gerador do Docker corre sempre)
  * Título e descrição: campos SEO da página "inicio" no CMS; se estiverem vazios, as propostas de seo.mjs.
  *
  * Com --cms, a página lê do CMS: os blocos da página "inicio" (pela ordem do CMS), os setores, as
@@ -24,6 +28,7 @@ import { loadAllPages } from './page-blocks.mjs'
 import { absoluteImage, resolveSeo, seoHead } from './seo.mjs'
 import { organizationJsonLd } from './org-data.mjs'
 import { semanticHeadings } from './headings.mjs'
+import { homeNewCodeBlocks, homeNewPage } from './cms/src/seed/home-new.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 
@@ -51,15 +56,35 @@ function loadFixed() {
   return { sectors, blocks }
 }
 
+/** Sem CMS, para --slug: a página de cms/src/seed/home-new.mjs, com os blocos de código do mesmo ficheiro. */
+function loadFixedPage(slug) {
+  if (slug !== homeNewPage.slug) {
+    console.error(`Sem CMS só conheço a página "${homeNewPage.slug}" (cms/src/seed/home-new.mjs); use --cms para "${slug}".`)
+    process.exit(1)
+  }
+  const { sectors } = loadFixedData()
+  const bySlug = new Map(homeNewCodeBlocks.map((cb) => [cb.slug, cb]))
+  const blocks = homeNewPage.blocks.map((b) => {
+    const cb = bySlug.get(b.block)
+    if (!cb) return { type: 'codeBlockMissing' }
+    return { type: 'codeBlock', slug: cb.slug, name: cb.name, html: cb.html, css: cb.css, js: cb.js, fields: cb.fields, data: b.data, ctx: { siteBase: BASE, mediaBase: '' } }
+  })
+  return { sectors, blocks, seo: homeNewPage.seo, title: homeNewPage.title }
+}
+
 // ---------------------------------------------------------------- dados do CMS
 // (a leitura de categorias e produtos está em layout.mjs: também serve as páginas interiores)
 
 /** Lê categorias, produtos e a página "inicio" do CMS e devolve { sectors, blocks } na forma que o resto do script usa. */
-async function loadCms(cms, locale, mediaBase) {
+async function loadCms(cms, locale, mediaBase, slug = 'inicio', optional = false) {
   const { sectors, prods, media, domId, byId } = await loadCmsCatalog(cms, locale, mediaBase)
-  const pages = (await cmsGet(cms, '/api/pages', { 'where[slug][equals]': 'inicio', locale, limit: '1000', depth: '1' })).docs
+  const pages = (await cmsGet(cms, '/api/pages', { 'where[slug][equals]': slug, locale, limit: '1000', depth: '1' })).docs
   if (!pages.length) {
-    console.error("O CMS não tem a página 'inicio' publicada (corre 'npm run seed' na pasta cms/).")
+    if (optional) {
+      console.log(`(a página '${slug}' não está publicada no CMS: nada a gerar)`)
+      process.exit(0)
+    }
+    console.error(`O CMS não tem a página '${slug}' publicada (corre 'npm run seed' na pasta cms/).`)
     process.exit(1)
   }
 
@@ -110,7 +135,7 @@ async function loadCms(cms, locale, mediaBase) {
       blocks.push({ type: t })
     }
   }
-  return { sectors, blocks, seo: { ...(pages[0].seo || {}), h1: pages[0].h1 || '' } }
+  return { sectors, blocks, seo: { ...(pages[0].seo || {}), h1: pages[0].h1 || '' }, title: pages[0].title || '' }
 }
 
 // ---------------------------------------------------------------- argumentos e dados
@@ -119,12 +144,20 @@ const { values: ARGS } = parseArgs({
     cms: { type: 'string' },
     locale: { type: 'string', default: 'pt' },
     'media-base': { type: 'string' },
-    out: { type: 'string', default: join(HERE, 'index.html') },
+    out: { type: 'string' },
+    slug: { type: 'string', default: 'inicio' },
+    optional: { type: 'boolean', default: false },
     'clean-urls': { type: 'boolean', default: false },
     indexable: { type: 'boolean', default: false },
   },
 })
-const { sectors: SECTORS, blocks: BLOCKS, seo: HOME_SEO = {} } = ARGS.cms ? await loadCms(ARGS.cms, ARGS.locale, ARGS['media-base'] || ARGS.cms) : loadFixed()
+const SLUG = ARGS.slug
+const IS_HOME = SLUG === 'inicio'
+const { sectors: SECTORS, blocks: BLOCKS, seo: HOME_SEO = {}, title: PAGE_TITLE = '' } = ARGS.cms
+  ? await loadCms(ARGS.cms, ARGS.locale, ARGS['media-base'] || ARGS.cms, SLUG, ARGS.optional)
+  : IS_HOME ? loadFixed() : loadFixedPage(SLUG)
+// páginas que não são a inicial (ex.: inicio-new, proposta em teste): nunca indexáveis, fora do sitemap
+const INDEXABLE = IS_HOME && ARGS.indexable
 const { header, footer, chatWidget } = createLayout(SECTORS)
 
 // passo 9: dados da empresa e das instalações para o Google (Organization + LocalBusiness), de Definições do site
@@ -260,22 +293,24 @@ const BODY_BLOCKS = renderBlocks(BLOCKS)
 const cbJoin = (m) => [...m.values()].filter(Boolean).join('\n\n')
 const CB_STYLE = cbJoin(CB_CSS) ? `<style data-code-blocks>\n${cbJoin(CB_CSS).replace(/<\/style/gi, '<\\/style')}\n</style>\n` : ''
 const CB_SCRIPT = cbJoin(CB_JS) ? `<script data-code-blocks>\n${cbJoin(CB_JS).replace(/<\/script/gi, '<\\/script')}\n</script>\n` : ''
-const HOME = resolveSeo({ slug: 'inicio', name: 'Início', seo: HOME_SEO })
+const HOME = resolveSeo({ slug: SLUG, name: PAGE_TITLE || 'Início', seo: HOME_SEO })
 // H1 da página inicial (passo 7): o que a Certoma faz, não o produto do primeiro banner. Fica escondido (só para o Google
 // e leitores de ecrã) para não mudar o aspeto; o texto vem de Páginas › Início › SEO › "Título principal (H1)".
 const HOME_H1 = (HOME_SEO.h1 || '').trim() || 'Certoma: equipamentos de limpeza urbana, industrial e de saneamento' // [A VALIDAR]
+// se um bloco já traz o seu H1 visível (ex.: "Grelha com hover" com o texto pequeno em h1), não se junta o escondido
+const BODY_HAS_H1 = /<h1[\s>]/i.test(BODY_BLOCKS)
+const H1_LINE = BODY_HAS_H1 ? '' : `<h1 class="visually-hidden">${e(HOME_H1)}</h1>\n`
 const PAGE = `<!DOCTYPE html>
 <html lang="pt-PT">
 <head>
-${seoHead({ ...HOME, path: '', indexable: ARGS.indexable, jsonLd: ORG_JSONLD })}
+${seoHead({ ...HOME, path: IS_HOME ? '' : SLUG, indexable: INDEXABLE, jsonLd: IS_HOME ? ORG_JSONLD : [] })}${IS_HOME ? '' : '\n<!-- certoma:draft-page -->'}
 <link rel="stylesheet" href="assets/css/home.css?v=${ASSET_V}">
 ${CB_STYLE}</head>
 <body>
 ${SPRITE}
 ${header()}
 <main>
-<h1 class="visually-hidden">${e(HOME_H1)}</h1>
-${lazyImages(semanticHeadings(BODY_BLOCKS, { hasH1: true }))}
+${H1_LINE}${lazyImages(semanticHeadings(BODY_BLOCKS, { hasH1: true }))}
 </main>
 ${footer()}
 ${chatWidget()}
@@ -285,10 +320,10 @@ ${CB_SCRIPT}</body>
 </html>
 `
 
-const out = resolve(ARGS.out)
+const out = resolve(ARGS.out || join(HERE, IS_HOME ? 'index.html' : `${SLUG}.html`))
 // as páginas interiores já recriadas (pages/*.mjs) navegam localmente; o resto continua a apontar para o site real
 const HTML = localLinks(PAGE, pageLinks(await loadAllPages({ cms: ARGS.cms, locale: ARGS.locale }), SECTORS), ARGS['clean-urls'])
 writeFileSync(out, HTML, 'utf8')
 // passo 10: o que o browser precisa de saber do CMS (home.js lê-o): ID do Google Analytics 4. Vazio = sem GA4 e sem aviso de cookies.
-writeFileSync(resolve(dirname(out), 'site-config.json'), JSON.stringify({ ga4Id: String(SETTINGS.ga4Id || '').trim() }) + '\n', 'utf8')
+if (IS_HOME) writeFileSync(resolve(dirname(out), 'site-config.json'), JSON.stringify({ ga4Id: String(SETTINGS.ga4Id || '').trim() }) + '\n', 'utf8')
 console.log(out, 'escrito:', [...HTML].length, 'caracteres', ARGS.cms ? `(CMS: ${ARGS.cms})` : '(dados fixos)')

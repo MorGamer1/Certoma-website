@@ -50,6 +50,7 @@ for (const file of htmlFiles(OUT)) {
   if (SKIP_FILES.has(page)) continue
   const html = readFileSync(file, 'utf8')
   if (html.includes('<!-- certoma:product-stub -->')) continue
+  if (html.includes('<!-- certoma:draft-page -->')) continue // páginas em teste (ex.: /inicio-new): fora do sitemap
   const robots = (html.match(/<meta[^>]+name="robots"[^>]+content="([^"]*)"/i) || [])[1] || ''
   if (ARGS.indexable && /noindex/i.test(robots)) continue
   const canon = (html.match(/<link[^>]+rel="canonical"[^>]+href="([^"]+)"/i) || [])[1]

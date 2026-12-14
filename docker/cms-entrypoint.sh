@@ -80,6 +80,17 @@ if [ "$(cat data/.site-settings-hash 2>/dev/null)" != "$S9_HASH" ]; then
   fi
 fi
 
+# 3f. Proposta de nova página inicial (/inicio-new): blocos de código e página, de src/seed/home-new.mjs.
+#     Blocos mudados no CMS não são substituídos; a página só é criada se não existir.
+HN_HASH="$(sha1sum src/seed/home-new.mjs scripts/import-home-new.ts | sha1sum | cut -d' ' -f1)"
+if [ "$(cat data/.home-new-hash 2>/dev/null)" != "$HN_HASH" ]; then
+  if PAYLOAD_SKIP_PUSH=1 NODE_ENV=development npx payload run scripts/import-home-new.ts < /dev/null; then
+    echo "$HN_HASH" > data/.home-new-hash
+  else
+    echo "[certoma-cms] AVISO: a criação da página inicio-new falhou (ver acima). A continuar."
+  fi
+fi
+
 # 4. Servidor de produção, a escutar em todas as interfaces do container (o teu PC continua com 127.0.0.1).
 echo "[certoma-cms] Pronto em http://0.0.0.0:3000/admin"
 exec npx next start -H 0.0.0.0 -p 3000
