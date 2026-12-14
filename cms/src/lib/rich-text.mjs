@@ -64,6 +64,30 @@ export function lexicalToHtml(rt) {
   return html.replace(/^(<p><\/p>)+|(<p><\/p>)+$/g, '')
 }
 
+/**
+ * Título curto em texto rico (só negrito e itálico) -> HTML numa linha: cada parágrafo fica uma linha do título (<br>).
+ * Usado no título do banner com vídeo. Devolve também se há negrito, para o resto do título ficar fino (como no site).
+ */
+export function lexicalToInline(rt) {
+  const root = rt && typeof rt === 'object' ? rt.root || rt : null
+  if (!root || !Array.isArray(root.children)) return { html: '', bold: false }
+  let bold = false
+  const inline = (n) => {
+    if (!n || typeof n !== 'object') return ''
+    if (n.type === 'text') {
+      const f = Number(n.format) || 0
+      let t = esc(n.text || '')
+      if (f & ITALIC) t = `<em>${t}</em>`
+      if (f & BOLD) { bold = true; t = `<strong style="font-weight:900">${t}</strong>` }
+      return t
+    }
+    if (n.type === 'linebreak') return '<br> '
+    return (n.children || []).map(inline).join('')
+  }
+  const lines = root.children.map(inline).filter((l) => l.replace(/<[^>]+>/g, '').trim())
+  return { html: lines.join('<br> '), bold }
+}
+
 /** Campo de texto rico -> texto simples (uma linha por parágrafo/item). */
 export function lexicalToPlain(rt) {
   const out = []

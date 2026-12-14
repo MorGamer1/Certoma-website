@@ -16,6 +16,7 @@
  * da página inicial (layout.mjs). As ligações entre páginas recriadas apontam para os ficheiros locais; as restantes
  * continuam a apontar para o site real.
  */
+import './cms-preview.mjs' // pré-visualização do admin (só com CMS_PREVIEW_TOKEN)
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'

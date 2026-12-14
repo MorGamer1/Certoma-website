@@ -34,3 +34,26 @@ export const fmtDate = (iso?: string | null) => {
   const d = new Date(iso)
   return `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()}`
 }
+
+/** Períodos do Painel (?periodo=). */
+export const PERIODS = [
+  { value: 'mes', label: 'Este mês', short: 'este mês' },
+  { value: 'mes-anterior', label: 'Mês anterior', short: 'no mês anterior' },
+  { value: '3m', label: 'Últimos 3 meses', short: 'nos últimos 3 meses' },
+  { value: '6m', label: 'Últimos 6 meses', short: 'nos últimos 6 meses' },
+  { value: '12m', label: 'Últimos 12 meses', short: 'nos últimos 12 meses' },
+] as const
+export type PeriodValue = (typeof PERIODS)[number]['value']
+
+/** Início e fim do período, e o período anterior com o mesmo tamanho (para comparar). */
+export function periodRange(v: string, now = new Date()) {
+  const m = (add: number) => new Date(now.getFullYear(), now.getMonth() + add, 1)
+  const months = v === '3m' ? 3 : v === '6m' ? 6 : v === '12m' ? 12 : 1
+  let start: Date, end: Date
+  if (v === 'mes-anterior') { start = m(-1); end = m(0) }
+  else if (months === 1) { start = m(0); end = m(1) }
+  else { start = m(-(months - 1)); end = m(1) }
+  const prevStart = new Date(start.getFullYear(), start.getMonth() - months, 1)
+  const meta = PERIODS.find((p) => p.value === v) ?? PERIODS[0]
+  return { value: meta.value as string, label: meta.label as string, short: meta.short as string, start, end, prevStart, months }
+}

@@ -1,3 +1,4 @@
+import { withAudit } from './lib/audit'
 import { postgresAdapter } from '@payloadcms/db-postgres'
 import { sqliteAdapter } from '@payloadcms/db-sqlite'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
@@ -68,7 +69,7 @@ export default buildConfig({
     },
   },
   // withSiteNotify: ao guardar/publicar/apagar, avisa o site para se atualizar logo (ver lib/notify-site.ts)
-  collections: [Pages, Products, Categories, News, Catalogs, Jobs, CodeBlocks, Brands, Requests, NewsletterSubscribers, Cvs, Media, Users, AccessKeys, Redirects].map(withSiteNotify),
+  collections: [Pages, Products, Categories, News, Catalogs, Jobs, CodeBlocks, Brands, Requests, NewsletterSubscribers, Cvs, Media, Users, AccessKeys, Redirects].map(withAudit).map(withSiteNotify),
   globals: [SiteSettings, Footer, UiStrings, SearchSettings].map(withSiteNotifyGlobal),
   localization: {
     locales: [

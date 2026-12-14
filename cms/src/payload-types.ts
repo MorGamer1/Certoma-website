@@ -220,6 +220,10 @@ export interface Page {
    */
   menuLabel?: string | null;
   order?: number | null;
+  /**
+   * Preenchido ao criar a partir de um modelo.
+   */
+  template?: ('home' | 'service' | 'text' | 'contacts' | 'form') | null;
   title: string;
   /**
    * Arrasta para mudar a ordem. Cada bloco tem só os campos de que precisa.
@@ -238,12 +242,27 @@ export interface Page {
              */
             eyebrow?: string | null;
             /**
-             * Cada linha nova fica numa linha do título.
+             * Cada parágrafo (Enter) fica numa linha do título. Selecione texto para pôr a negrito (Ctrl+B) ou itálico (Ctrl+I); o resto fica fino.
              */
-            heading: string;
+            title?: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            } | null;
             /**
-             * Vai numa linha própria, a negrito. Ex.: "RILEY ROBOT".
+             * Usado só enquanto o "Título" acima estiver vazio. Passe o texto para lá e apague este.
              */
+            heading?: string | null;
             emphasis?: string | null;
             buttonLabel?: string | null;
             /**
@@ -432,6 +451,12 @@ export interface Page {
    * Só para a página inicial: o título principal que o Google lê (não aparece no ecrã). Diz o que a Certoma faz, ex.: "Certoma: equipamentos de limpeza urbana, industrial e de saneamento". Nas outras páginas o H1 é o título que já aparece na página.
    */
   h1?: string | null;
+  createdBy?: (number | null) | User;
+  updatedBy?: (number | null) | User;
+  /**
+   * admin, ou a chave de acesso (REST/MCP) usada.
+   */
+  updatedVia?: string | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -447,6 +472,12 @@ export interface Media {
    */
   alt: string;
   caption?: string | null;
+  createdBy?: (number | null) | User;
+  updatedBy?: (number | null) | User;
+  /**
+   * admin, ou a chave de acesso (REST/MCP) usada.
+   */
+  updatedVia?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -484,6 +515,53 @@ export interface Media {
       filename?: string | null;
     };
   };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "users".
+ */
+export interface User {
+  id: number;
+  name: string;
+  /**
+   * Só um Proprietário cria ou altera Proprietários e Administradores.
+   */
+  role: 'owner' | 'admin' | 'editor';
+  /**
+   * Por tipo de conteúdo. Sem "Publicar", a pessoa só grava rascunhos (Páginas e Produtos).
+   */
+  permissions?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+  enableAPIKey?: boolean | null;
+  apiKey?: string | null;
+  apiKeyIndex?: string | null;
+  hasAPIKey?: boolean | null;
+  email: string;
+  resetPasswordToken?: string | null;
+  resetPasswordExpiration?: string | null;
+  salt?: string | null;
+  hash?: string | null;
+  resetPasswordRequestedAt?: string | null;
+  loginAttempts?: number | null;
+  lockUntil?: string | null;
+  sessions?:
+    | {
+        id: string;
+        createdAt?: string | null;
+        expiresAt: string;
+      }[]
+    | null;
+  password?: string | null;
+  collection: 'users';
 }
 /**
  * Uma só árvore. Categorias sem "Categoria-mãe" são os setores (Limpeza Urbana, Águas e Saneamento…).
@@ -584,6 +662,12 @@ export interface Category {
    * Para redirecionamentos e auditoria.
    */
   legacyId?: number | null;
+  createdBy?: (number | null) | User;
+  updatedBy?: (number | null) | User;
+  /**
+   * admin, ou a chave de acesso (REST/MCP) usada.
+   */
+  updatedVia?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -913,6 +997,12 @@ export interface Product {
     description?: string | null;
     image?: (number | null) | Media;
   };
+  createdBy?: (number | null) | User;
+  updatedBy?: (number | null) | User;
+  /**
+   * admin, ou a chave de acesso (REST/MCP) usada.
+   */
+  updatedVia?: string | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -931,6 +1021,12 @@ export interface Brand {
   logo?: (number | null) | Media;
   text?: string | null;
   legacyId?: number | null;
+  createdBy?: (number | null) | User;
+  updatedBy?: (number | null) | User;
+  /**
+   * admin, ou a chave de acesso (REST/MCP) usada.
+   */
+  updatedVia?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -964,6 +1060,12 @@ export interface CodeBlock {
    * Lista de campos. Tipos: text, textarea, link, image, number, checkbox, select (com "options": ["a","b"]) e list (com "fields": [ … ] lá dentro). Cada campo: "name" (o que usas no HTML), "label" (o que o editor vê), "default" e "help" são opcionais.
    */
   fields?: string | null;
+  createdBy?: (number | null) | User;
+  updatedBy?: (number | null) | User;
+  /**
+   * admin, ou a chave de acesso (REST/MCP) usada.
+   */
+  updatedVia?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1044,6 +1146,12 @@ export interface News {
    * Para redirecionar /noticia/{id}/… para esta notícia.
    */
   legacyId?: number | null;
+  createdBy?: (number | null) | User;
+  updatedBy?: (number | null) | User;
+  /**
+   * admin, ou a chave de acesso (REST/MCP) usada.
+   */
+  updatedVia?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1092,6 +1200,12 @@ export interface Catalog {
     description?: string | null;
   };
   legacyId?: number | null;
+  createdBy?: (number | null) | User;
+  updatedBy?: (number | null) | User;
+  /**
+   * admin, ou a chave de acesso (REST/MCP) usada.
+   */
+  updatedVia?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1144,6 +1258,12 @@ export interface Job {
     description?: string | null;
   };
   legacyId?: number | null;
+  createdBy?: (number | null) | User;
+  updatedBy?: (number | null) | User;
+  /**
+   * admin, ou a chave de acesso (REST/MCP) usada.
+   */
+  updatedVia?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1222,53 +1342,6 @@ export interface NewsletterSubscriber {
   createdAt: string;
 }
 /**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "users".
- */
-export interface User {
-  id: number;
-  name: string;
-  /**
-   * Só um Proprietário cria ou altera Proprietários e Administradores.
-   */
-  role: 'owner' | 'admin' | 'editor';
-  /**
-   * Por tipo de conteúdo. Sem "Publicar", a pessoa só grava rascunhos (Páginas e Produtos).
-   */
-  permissions?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  updatedAt: string;
-  createdAt: string;
-  enableAPIKey?: boolean | null;
-  apiKey?: string | null;
-  apiKeyIndex?: string | null;
-  hasAPIKey?: boolean | null;
-  email: string;
-  resetPasswordToken?: string | null;
-  resetPasswordExpiration?: string | null;
-  salt?: string | null;
-  hash?: string | null;
-  resetPasswordRequestedAt?: string | null;
-  loginAttempts?: number | null;
-  lockUntil?: string | null;
-  sessions?:
-    | {
-        id: string;
-        createdAt?: string | null;
-        expiresAt: string;
-      }[]
-    | null;
-  password?: string | null;
-  collection: 'users';
-}
-/**
  * Chaves para outros sistemas e assistentes (API REST e MCP) editarem o site em nome de uma conta, só dentro dos limites que escolheres aqui.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1339,6 +1412,12 @@ export interface Redirect {
   from: string;
   to: string;
   code?: ('301' | '302') | null;
+  createdBy?: (number | null) | User;
+  updatedBy?: (number | null) | User;
+  /**
+   * admin, ou a chave de acesso (REST/MCP) usada.
+   */
+  updatedVia?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1738,6 +1817,7 @@ export interface PagesSelect<T extends boolean = true> {
   showInMenu?: T;
   menuLabel?: T;
   order?: T;
+  template?: T;
   title?: T;
   blocks?:
     | T
@@ -1749,6 +1829,7 @@ export interface PagesSelect<T extends boolean = true> {
               videoUrl?: T;
               poster?: T;
               eyebrow?: T;
+              title?: T;
               heading?: T;
               emphasis?: T;
               buttonLabel?: T;
@@ -1889,6 +1970,9 @@ export interface PagesSelect<T extends boolean = true> {
         image?: T;
       };
   h1?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedVia?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -2053,6 +2137,9 @@ export interface ProductsSelect<T extends boolean = true> {
         description?: T;
         image?: T;
       };
+  createdBy?: T;
+  updatedBy?: T;
+  updatedVia?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -2093,6 +2180,9 @@ export interface CategoriesSelect<T extends boolean = true> {
   legacyImageUrl?: T;
   featured?: T;
   legacyId?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedVia?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -2128,6 +2218,9 @@ export interface NewsSelect<T extends boolean = true> {
         description?: T;
       };
   legacyId?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedVia?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -2151,6 +2244,9 @@ export interface CatalogsSelect<T extends boolean = true> {
         description?: T;
       };
   legacyId?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedVia?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -2175,6 +2271,9 @@ export interface JobsSelect<T extends boolean = true> {
         description?: T;
       };
   legacyId?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedVia?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -2190,6 +2289,9 @@ export interface CodeBlocksSelect<T extends boolean = true> {
   css?: T;
   js?: T;
   fields?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedVia?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -2203,6 +2305,9 @@ export interface BrandsSelect<T extends boolean = true> {
   logo?: T;
   text?: T;
   legacyId?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedVia?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -2271,6 +2376,9 @@ export interface CvsSelect<T extends boolean = true> {
 export interface MediaSelect<T extends boolean = true> {
   alt?: T;
   caption?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedVia?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -2376,6 +2484,9 @@ export interface RedirectsSelect<T extends boolean = true> {
   from?: T;
   to?: T;
   code?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedVia?: T;
   updatedAt?: T;
   createdAt?: T;
 }

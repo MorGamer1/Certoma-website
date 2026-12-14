@@ -160,9 +160,9 @@ async function canSeeSite(cookieHeader) {
   return hasCmsSession(c['payload-token'])
 }
 
-function run(args) {
+function run(args, env) {
   return new Promise((resolve, reject) => {
-    const p = spawn('node', args, { cwd: REPO })
+    const p = spawn('node', args, { cwd: REPO, env: env ? { ...process.env, ...env } : process.env })
     let out = ''
     p.stdout.on('data', (b) => (out += b))
     p.stderr.on('data', (b) => (out += b))
@@ -283,6 +283,65 @@ async function tick() {
   }
 }
 
+// ---- pré-visualização no admin (Páginas › editar › "Pré-visualizar" ao lado) ----
+// GET /__build/preview?slug=contactos&locale=pt  -> a página gerada com os RASCUNHOS do CMS (cms-preview.mjs).
+// Só para quem tem sessão no admin (cookie payload-token). Nada é publicado: gera numa pasta temporária.
+const PREVIEW_SCRIPT = `<script>(function(){
+  // o admin avisa depois de cada gravação (rascunho automático incluído): volta a gerar a página
+  var t;window.addEventListener('message',function(e){var d=e.data;if(d&&d.type==='payload-document-event'){clearTimeout(t);t=setTimeout(function(){location.reload()},1500)}});
+  try{window.parent.postMessage({type:'payload-live-preview',ready:true},'*')}catch(e){}
+})()</script>`
+let previewBusy = Promise.resolve()
+const INNER_BLOCKS = new Set(['pageText', 'contactsOverview', 'contactForm'])
+async function preview(req, res) {
+  const q = new URL(req.url, 'http://x').searchParams
+  const slug = (q.get('slug') || 'inicio').trim()
+  const locale = q.get('locale') === 'en' ? 'en' : 'pt'
+  const token = readCookies(req.headers.cookie)['payload-token']
+  const html = (code, body) => res.writeHead(code, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' }).end(body)
+  if (!(await hasCmsSession(token))) return html(401, '<p style="font-family:sans-serif">Entre no backoffice para pré-visualizar.</p>')
+  if (!/^[a-z0-9][a-z0-9-]{0,120}$/.test(slug)) return html(400, '<p style="font-family:sans-serif">Página sem endereço (slug) válido.</p>')
+  // uma pré-visualização de cada vez (o servidor é pequeno)
+  const job = previewBusy.then(async () => {
+    const dir = join('/tmp', 'site-preview-' + randomBytes(6).toString('hex'))
+    mkdirSync(dir, { recursive: true })
+    try {
+      const env = { CMS_PREVIEW_TOKEN: token }
+      // páginas só com blocos de texto/contactos/formulário: gerador das páginas interiores; o resto (banners, setores,
+      // destaques, blocos de código): gerador da página inicial com --slug (mesmo cabeçalho transparente)
+      const q2 = new URLSearchParams({ 'where[slug][equals]': slug, draft: 'true', depth: '0', limit: '1', locale })
+      const pr = await fetch(`${CMS}/api/pages?${q2}`, { headers: { Authorization: `JWT ${token}` } })
+      const doc = pr.ok ? (await pr.json()).docs?.[0] : null
+      if (!doc) return html(404, '<p style="font-family:sans-serif">Guarde a página (rascunho) para ver a pré-visualização.</p>')
+      const types = (doc.blocks || []).map((b) => b.blockType)
+      if (!types.length) return html(200, '<p style="font-family:sans-serif;padding:24px">A página ainda não tem blocos.</p>')
+      const inner = slug !== 'inicio' && slug !== 'inicio-new' && types.every((t) => INNER_BLOCKS.has(t))
+      let file
+      if (!inner) {
+        file = join(dir, 'index.html')
+        const extra = slug === 'inicio' ? [] : ['--slug', slug]
+        await run(['build.mjs', '--cms', CMS, '--media-base', '/', '--locale', locale, ...extra, '--out', file, '--clean-urls'], env)
+      } else {
+        await run(['build-pages.mjs', '--cms', CMS, '--media-base', '/', '--locale', locale, '--only', slug, '--out', dir, '--clean-urls'], env)
+        const found = []
+        const walk = (d) => { for (const f of readdirSync(d, { withFileTypes: true })) { const p = join(d, f.name); if (f.isDirectory()) walk(p); else if (f.name.endsWith('.html')) found.push(p) } }
+        walk(dir)
+        file = found.find((p) => p.endsWith(`/${slug}.html`)) || found[0]
+      }
+      if (!file || !existsSync(file)) return html(404, '<p style="font-family:sans-serif">Esta página ainda não tem blocos que o site saiba mostrar.</p>')
+      // a página vive em /__build/preview: <base href="/"> para os assets/… relativos irem à raiz do site
+      const page = readFileSync(file, 'utf8').replace(/<head>/i, '<head><base href="/">').replace('</body>', PREVIEW_SCRIPT + '</body>')
+      return html(200, page)
+    } catch (ex) {
+      return html(500, `<pre style="white-space:pre-wrap;font:12px monospace">Não foi possível gerar a pré-visualização.\n\n${String(ex.message).replace(/[<&]/g, (c) => (c === '<' ? '&lt;' : '&amp;')).slice(0, 4000)}</pre>`)
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  })
+  previewBusy = job.catch(() => {})
+  await job
+}
+
 createServer(async (req, res) => {
   if (req.url.startsWith('/__auth')) {
     res.writeHead((await canSeeSite(req.headers.cookie)) ? 204 : 401).end()
@@ -298,6 +357,10 @@ createServer(async (req, res) => {
     } else {
       res.writeHead(403, { 'content-type': 'text/plain; charset=utf-8' }).end('Link inválido.')
     }
+    return
+  }
+  if (req.url.startsWith('/__build/preview')) {
+    await preview(req, res)
     return
   }
   if (req.url.startsWith('/__build/notify')) {

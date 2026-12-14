@@ -5,7 +5,7 @@ RUN apk add --no-cache nginx && rm -f /etc/nginx/http.d/default.conf
 
 WORKDIR /app
 # geradores (build.mjs, build-pages.mjs, layout…), recursos e os dados que eles leem; sem node_modules
-COPY org-data.mjs content-pages.mjs headings.mjs build.mjs build-pages.mjs build-maintenance.mjs build-categories.mjs layout.mjs page-blocks.mjs seo.mjs check-seo.mjs build-seo-files.mjs build-redirects.mjs redirects.mjs redirects.json product-page.mjs ./
+COPY cms-preview.mjs org-data.mjs content-pages.mjs headings.mjs build.mjs build-pages.mjs build-maintenance.mjs build-categories.mjs layout.mjs page-blocks.mjs seo.mjs check-seo.mjs build-seo-files.mjs build-redirects.mjs redirects.mjs redirects.json product-page.mjs ./
 COPY pages/ ./pages/
 COPY assets/ ./assets/
 COPY cms/src/lib/org-data.mjs cms/src/lib/render-block.mjs cms/src/lib/product-images.mjs cms/src/lib/product-page-data.mjs cms/src/lib/rich-text.mjs ./cms/src/lib/

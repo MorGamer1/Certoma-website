@@ -127,7 +127,7 @@ Não é preciso fazer nada à mão: ao arrancar, `docker/cms-entrypoint.sh` sinc
 O admin segue o desenho do Penpot "CMS CERTOMA WEBSITE DESIGN" (página "CMS — Ecrãs"). Está tudo em `src/components/admin/`
 e no tema `src/app/(payload)/custom.scss` (fontes Poppins e Hind Madurai em `public/fonts/`).
 
-- **Três versões**, com botões no topo: **Escuro** (por defeito), **Claro** e **P&B** (só cinzentos, por cima de qualquer uma).
+- **Duas versões**, com o botão no topo: **Escuro** (por defeito) e **Claro** (cores exatas da página "WHITE VERSION" do Penpot).
 - Menu lateral próprio (só mostra o que a conta pode ver; o botão "<" passa-o a uma barra de ícones), PT/EN no topo,
   Painel com números reais, cartões por tipo em Pedidos, setores em Produtos, verificação e pré-visualização no separador SEO das páginas.
 - O que está desenhado mas **ainda não funciona** aparece com o aviso laranja **"Por implementar"** (perguntas frequentes,

@@ -3,6 +3,7 @@ import { collectionAccess, hiddenUnlessRead, publishGate } from '../access'
 import { slugField } from '../lib/slugField'
 import { seoField } from '../lib/seoField'
 import { blocks } from '../blocks'
+import { createFromTemplate, PAGE_TEMPLATES } from '../lib/pageTemplates'
 
 export const Pages: CollectionConfig = {
   slug: 'pages',
@@ -11,15 +12,29 @@ export const Pages: CollectionConfig = {
     hidden: hiddenUnlessRead('pages'),
     group: 'Conteúdo',
     useAsTitle: 'title',
-    defaultColumns: ['title', 'slug', 'parent', 'showInMenu', '_status'],
+    defaultColumns: ['title', 'slug', 'template', 'showInMenu', '_status', 'updatedAt'],
     description: 'Uma página é um título e uma lista de blocos por ordem. O menu do site é a árvore de páginas.',
     preview: (doc) => {
       const base = process.env.PREVIEW_URL
       return base ? `${base}/${doc.slug === 'inicio' ? '' : doc.slug}` : null
     },
     components: { Description: '/components/admin/PageTemplates#PageTemplates' },
+    // Pré-visualização ao lado da página: o site-builder gera a página com os rascunhos (docker/site-builder.mjs,
+    // /__build/preview). O admin está no mesmo endereço do site (nginx), por isso o endereço é relativo.
+    livePreview: {
+      url: ({ data, locale }) =>
+        `${process.env.SITE_PREVIEW_ORIGIN ?? ''}/__build/preview?slug=${encodeURIComponent(String(data?.slug ?? 'inicio'))}&locale=${locale?.code ?? 'pt'}`,
+      breakpoints: [
+        { label: 'Computador', name: 'desktop', width: 1440, height: 900 },
+        { label: 'Tablet', name: 'tablet', width: 820, height: 1180 },
+        { label: 'Telemóvel', name: 'mobile', width: 390, height: 844 },
+      ],
+    },
   },
+  // Sem rascunho automático (autosave): no SQLite o Drizzle voltava a recriar a tabela das versões a cada arranque.
+  // A pré-visualização ao lado atualiza sempre que se carrega em "Guardar rascunho".
   versions: { drafts: true, maxPerDoc: 20 },
+  endpoints: [{ path: '/from-template', method: 'post', handler: createFromTemplate }],
   hooks: { beforeValidate: [publishGate('pages')] },
   access: collectionAccess('pages', 'published'),
   fields: [
@@ -36,12 +51,18 @@ export const Pages: CollectionConfig = {
     { name: 'menuLabel', label: 'Texto no menu', type: 'text', localized: true, admin: { position: 'sidebar', description: 'Se vazio, usa o título.' } },
     { name: 'order', label: 'Ordem no menu', type: 'number', defaultValue: 0, admin: { position: 'sidebar' } },
     {
+      name: 'template',
+      label: 'Modelo de origem',
+      type: 'select',
+      options: PAGE_TEMPLATES.map((t) => ({ label: t.name, value: t.key })),
+      admin: { position: 'sidebar', readOnly: true, description: 'Preenchido ao criar a partir de um modelo.' },
+    },
+    {
       type: 'tabs',
       tabs: [
         {
           label: 'Conteúdo',
           fields: [
-            { name: 'editorNotice', type: 'ui', admin: { components: { Field: '/components/admin/EditorNotice#EditorNotice' } } },
             { name: 'title', label: 'Título', type: 'text', required: true, localized: true },
             {
               name: 'blocks',

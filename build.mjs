@@ -18,6 +18,8 @@
  * Os dados fixos vêm de cms/src/seed/home-data.json (os mesmos que o seed põe no CMS).
  * Os ícones vêm do Font Awesome Free (CC BY 4.0), guardados em assets/icons-cache.json.
  */
+import { lexicalToInline } from './cms/src/lib/rich-text.mjs'
+import './cms-preview.mjs' // pré-visualização do admin (só com CMS_PREVIEW_TOKEN)
 import { readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -94,7 +96,7 @@ async function loadCms(cms, locale, mediaBase, slug = 'inicio', optional = false
     const t = b.blockType
     if (t === 'videoBanner') {
       blocks.push({
-        type: t, video: media(b.video, b.videoUrl), eyebrow: b.eyebrow || '', heading: b.heading || '', emphasis: b.emphasis || '',
+        type: t, video: media(b.video, b.videoUrl), eyebrow: b.eyebrow || '', title: b.title || null, heading: b.heading || '', emphasis: b.emphasis || '',
         button_label: b.buttonLabel || 'Saiba Mais', button_link: b.buttonLink || '',
       })
     } else if (t === 'categorySlider') {
@@ -184,10 +186,14 @@ function lazyImages(html) {
 
 /** Banner com vídeo (título em <h2>: o H1 da página é o título principal, ver HOME_H1); "emphasis" vai numa linha própria, a negrito. */
 function banner(b, first) {
+  // título em texto rico (negrito/itálico no próprio campo); sem ele, o formato antigo: título + "parte a negrito"
+  const rich = lexicalToInline(b.title)
   const lines = (b.heading || '').split(/\r\n|\r|\n/).map((l) => l.trim()).filter(Boolean).map(e)
-  let hHtml = lines.join('<br> ')
+  let hHtml = rich.html || lines.join('<br> ')
   let hStyle = 'font-family:poppins;font-size:52px'
-  if (b.emphasis) {
+  if (rich.html) {
+    if (rich.bold) hStyle += ';font-weight:100;'
+  } else if (b.emphasis) {
     hHtml += ' <br><strong style="font-weight:900">' + e(b.emphasis) + '</strong>'
     hStyle += ';font-weight:100;'
   }
