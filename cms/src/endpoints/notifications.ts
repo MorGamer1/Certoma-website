@@ -25,6 +25,7 @@ const CHANGES: { slug: CollectionSlug; title: string; noun: string }[] = [
   { slug: 'categories', title: 'name', noun: 'a categoria' },
   { slug: 'catalogs', title: 'name', noun: 'o catálogo' },
   { slug: 'jobs', title: 'title', noun: 'a oferta de emprego' },
+  { slug: 'faqs', title: 'question', noun: 'a pergunta frequente' },
   { slug: 'redirects', title: 'from', noun: 'o redirecionamento' },
 ]
 

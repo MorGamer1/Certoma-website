@@ -440,7 +440,7 @@ label.field-label:not(.unstyled) { font-weight: 600; font-size: 12.5px; color: v
 
 /* ---------- Páginas (PageTemplates.tsx) ---------- */
 .c-templates { margin: 6px 0 10px; }
-.c-templates__grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; }
+.c-templates__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 16px; }
 .c-template { padding: 12px 12px 18px; display: flex; flex-direction: column; gap: 4px; }
 .c-template strong { margin: 12px 4px 0; font: 600 15px/1.2 var(--font-head); }
 .c-template small { margin: 0 4px; font-size: 12px; color: var(--c-dim); }
@@ -508,7 +508,6 @@ label.field-label:not(.unstyled) { font-weight: 600; font-size: 12.5px; color: v
   .c-donut-card { grid-column: 1 / -1; }
   .c-connector { display: none; }
   .c-typecards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .c-templates__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 700px) {
   .c-kpis, .c-dash__row2, .c-typecards, .c-templates__grid, .c-grid2 { grid-template-columns: 1fr; }
@@ -632,3 +631,11 @@ button.c-template strong, .c-section-head h2, .c-list-title { color: var(--c-tex
 .c-notif__empty { margin: 0; padding: 18px 12px 22px; color: var(--c-muted); font-size: 13.5px; }
 .c-notif__all { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 6px; padding: 12px; border-top: 1px solid var(--c-line); color: var(--c-text); text-decoration: none; font: 500 13px/1 var(--font-head); }
 html[data-theme='light'] .c-notif__panel { box-shadow: 0 18px 50px rgba(13, 13, 122, 0.18); }
+
+.c-link { color: var(--c-accent); font: 500 13.5px/1.4 var(--font-head); text-decoration: none; white-space: nowrap; }
+.c-link:hover { text-decoration: underline; }
+.c-faq-head .c-req-tools { align-items: flex-start; }
+.c-tab .c-dot { width: 8px; height: 8px; margin-right: -6px; }
+
+/* texto rico (Lexical): mesma letra do resto do admin */
+.rich-text-lexical .ContentEditable__root { font-family: var(--font-body); font-size: 15px; line-height: 1.55; color: var(--c-text); }

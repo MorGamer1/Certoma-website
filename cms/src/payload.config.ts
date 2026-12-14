@@ -19,6 +19,8 @@ import { Pages } from './collections/Pages'
 import { Products } from './collections/Products'
 import { Redirects } from './collections/Redirects'
 import { News } from './collections/News'
+import { Faqs } from './collections/Faqs'
+import { PageTemplates } from './collections/PageTemplates'
 import { Catalogs } from './collections/Catalogs'
 import { Jobs } from './collections/Jobs'
 import { Cvs } from './collections/Cvs'
@@ -63,13 +65,11 @@ export default buildConfig({
       afterLogin: ['/components/admin/Login#AfterLogin'],
       views: {
         dashboard: { Component: '/components/admin/Dashboard#Dashboard' },
-        // Ainda sem coleção: ecrã desenhado com aviso
-        perguntasFrequentes: { Component: '/components/admin/FaqView#FaqView', path: '/perguntas-frequentes' },
       },
     },
   },
   // withSiteNotify: ao guardar/publicar/apagar, avisa o site para se atualizar logo (ver lib/notify-site.ts)
-  collections: [Pages, Products, Categories, News, Catalogs, Jobs, CodeBlocks, Brands, Requests, NewsletterSubscribers, Cvs, Media, Users, AccessKeys, Redirects].map(withAudit).map(withSiteNotify),
+  collections: [Pages, Products, Categories, News, Catalogs, Faqs, Jobs, PageTemplates, CodeBlocks, Brands, Requests, NewsletterSubscribers, Cvs, Media, Users, AccessKeys, Redirects].map(withAudit).map(withSiteNotify),
   globals: [SiteSettings, Footer, UiStrings, SearchSettings].map(withSiteNotifyGlobal),
   localization: {
     locales: [

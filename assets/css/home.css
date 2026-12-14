@@ -449,3 +449,23 @@ h1:where(.hx),h2:where(.hx),h3:where(.hx){margin:0;font-weight:inherit;line-heig
 .cookieBanner p{flex:1 1 320px}
 .cookieButtons{display:flex;gap:12px;flex-wrap:wrap}
 .cookieButtons button{cursor:pointer}
+
+/* ---- blocos do CMS: chamada para ação, texto e imagem, perguntas frequentes (page-blocks.mjs) ---- */
+.textImage__img{overflow:hidden}
+.textImage__img img{display:block;width:100%;height:auto;object-fit:cover}
+.textImage p{margin:0 0 1em}
+.textImage ul{padding-left:1.2em;margin:0 0 1em}
+.faqList__group{margin:40px 0 10px}
+.faqList__item{border-bottom:1px solid rgb(220,220,220)}
+.faqList__item:first-of-type{border-top:1px solid rgb(220,220,220)}
+.faqList__item summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:22px 0;font-family:poppins,sans-serif;font-size:18px;color:rgb(28,28,28)}
+.faqList__item summary::-webkit-details-marker{display:none}
+.faqList__item summary:focus-visible{outline:2px solid rgb(28,61,118);outline-offset:4px}
+.faqList__item summary i{flex:none;position:relative;width:16px;height:16px}
+.faqList__item summary i::before,.faqList__item summary i::after{content:"";position:absolute;left:0;top:7px;width:16px;height:2px;background:rgb(28,61,118);transition:transform 200ms ease-in-out}
+.faqList__item summary i::after{transform:rotate(90deg)}
+.faqList__item[open] summary i::after{transform:rotate(0)}
+.faqList__item[open] summary{color:rgb(28,61,118)}
+.faqList__answer{padding:0 36px 24px 0}
+.faqList__answer p{margin:0 0 .8em}
+.faqList__more{margin:0}

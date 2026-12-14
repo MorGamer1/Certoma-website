@@ -22,7 +22,7 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { ASSET_V, SPRITE, cmsGet, createLayout, loadCmsCatalog, loadFixedData, localLinks, pageLinks } from './layout.mjs'
-import { loadAllPages } from './page-blocks.mjs'
+import { loadAllPages, loadFaqs } from './page-blocks.mjs'
 import { resolveSeo, seoHead } from './seo.mjs'
 import { semanticHeadings } from './headings.mjs'
 
@@ -40,6 +40,8 @@ layout.jobs = ARGS.cms
   : []
 layout.link = (path) => (ARGS['clean-urls'] ? '/' + path : path + '.html')
 
+// perguntas frequentes (bloco "Perguntas frequentes" e "Mostrar também em" de cada pergunta)
+const FAQS = await loadFaqs(ARGS.cms, ARGS.locale)
 // páginas: dados (ficheiro de sementes ou CMS) + módulos que ainda não foram migrados
 const pages = await loadAllPages({ cms: ARGS.cms, locale: ARGS.locale })
 const only = ARGS.only ? ARGS.only.split(',') : null
@@ -67,7 +69,7 @@ ${STYLES}
 ${SPRITE}
 ${p.hero ? '' : '<div class="fakeHeaderSpace"></div>\n'}${layout.header({ inner: !p.hero })}
 <main>
-${semanticHeadings(p.body({ layout }))}
+${semanticHeadings(p.body({ layout, faqs: FAQS, mediaBase: ARGS['media-base'] || ARGS.cms || '' }))}
 </main>
 ${layout.footer()}
 ${layout.chatWidget()}
@@ -121,6 +123,11 @@ ${fromRoot(SCRIPTS)}
 
 for (const p of pages) {
   if (only && !only.includes(p.slug)) continue
+  // páginas com banner/setores/destaques/blocos de código: geradas por build.mjs --slug <página> --page
+  if (p.homeStyle) {
+    console.log(`(${p.slug}: gerada por build.mjs --page)`)
+    continue
+  }
   const html = localLinks(shell(p), LINKS, ARGS['clean-urls'])
   const file = join(OUT, LINKS[p.slug])
   writeFileSync(file, html, 'utf8')

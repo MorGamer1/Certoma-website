@@ -57,6 +57,8 @@ export const RESOURCES: Resource[] = [
   { slug: 'news', kind: 'collection', label: 'Notícias', group: 'Conteúdo do site', actions: CRUD, mcp: MCP_ALL },
   { slug: 'catalogs', kind: 'collection', label: 'Catálogos', group: 'Conteúdo do site', actions: CRUD, mcp: MCP_ALL },
   { slug: 'jobs', kind: 'collection', label: 'Ofertas de emprego', group: 'Conteúdo do site', actions: CRUD, mcp: MCP_ALL },
+  { slug: 'faqs', kind: 'collection', label: 'Perguntas frequentes', group: 'Conteúdo do site', actions: CRUD, mcp: MCP_ALL },
+  { slug: 'page-templates', kind: 'collection', label: 'Modelos de página', group: 'Conteúdo do site', actions: CRUD, mcp: ['find'], hint: 'Modelos para criar páginas novas.' },
   { slug: 'brands', kind: 'collection', label: 'Marcas', group: 'Conteúdo do site', actions: CRUD, mcp: MCP_ALL },
   { slug: 'media', kind: 'collection', label: 'Ficheiros', group: 'Conteúdo do site', actions: CRUD, mcp: ['find', 'update'], hint: 'Imagens, vídeos e PDF. Por MCP só se vê e edita o texto alternativo.' },
   { slug: 'redirects', kind: 'collection', label: 'Redirecionamentos', group: 'Sistema', actions: CRUD, mcp: MCP_ALL, hint: 'Um erro aqui afeta o Google.' },
@@ -157,6 +159,21 @@ export function presetMatrix(id: PresetId): Matrix {
  * todo o conteúdo e os pedidos, sem contas nem blocos de código; Definições do site e Rodapé só para administradores.
  */
 export const LEGACY_EDITOR: Matrix = presetMatrix('editor')
+
+/**
+ * Tipos de conteúdo que existiam quando os valores por omissão de "users.permissions" e "access-keys.limits" ficaram
+ * gravados na estrutura da base de dados (SQLite: DEFAULT da coluna). NÃO ACRESCENTAR: mudar esse valor obriga o
+ * SQLite a reconstruir as tabelas users/access_keys, e o Drizzle falha nessa reconstrução quando há dados (o arranque
+ * do Docker fica com a estrutura a meio). Os tipos novos ficam sem acesso nas contas novas até o administrador o dar.
+ */
+const STORED_DEFAULT_SLUGS = [
+  'pages', 'products', 'categories', 'news', 'catalogs', 'jobs', 'brands', 'media', 'redirects', 'requests',
+  'newsletter-subscribers', 'cvs', 'site-settings', 'footer', 'search-settings', 'ui-strings',
+]
+/** Valor por omissão para os campos JSON de permissões (sempre o mesmo texto: ver STORED_DEFAULT_SLUGS). */
+export function storedDefaultMatrix(id: PresetId): Matrix {
+  return Object.fromEntries(RESOURCES.filter((r) => STORED_DEFAULT_SLUGS.includes(r.slug)).map((r) => [r.slug, presetGrant(id, r)]))
+}
 
 // ---------------------------------------------------------------------------------------------------------------
 // Resolução: o que uma conta/chave pode fazer com um tipo de conteúdo

@@ -121,3 +121,49 @@ test('contactForm: campo de produto usa os setores do layout; variante estreita 
   // sem setores no layout, o campo existe na mesma (texto livre)
   assert.match(renderPageBlock(block, { layout: {} }), /id="f4-produto-q"/)
 })
+
+test('cta: título, texto em linhas e botão com ligação do site; sem botão não há <a>', () => {
+  const html = renderPageBlock({ blockType: 'cta', title: 'Fale <connosco>', text: 'a\nb', buttonLabel: 'Contactos', buttonLink: '/contactos' }, ctx)
+  assert.match(html, /Fale &lt;connosco&gt;/)
+  assert.match(html, /a<br>b/)
+  assert.match(html, /href="[^"]*\/contactos"/)
+  assert.doesNotMatch(renderPageBlock({ blockType: 'cta', title: 'x' }, ctx), /<a /)
+})
+
+test('textImage: imagem do CMS com mediaBase, lado esquerdo/direito, texto rico limpo', () => {
+  const text = { root: { children: [{ type: 'paragraph', children: [{ type: 'text', text: 'Olá', format: 1 }] }] } }
+  const img = { url: '/api/media/file/x.jpg', alt: 'Máquina', width: 800, height: 600 }
+  const right = renderPageBlock({ blockType: 'textImage', heading: 'T', text, image: img, side: 'right' }, { ...ctx, mediaBase: '/' })
+  assert.match(right, /src="\/api\/media\/file\/x.jpg"/)
+  assert.match(right, /alt="Máquina"/)
+  assert.match(right, /order-lg-2/)
+  assert.match(right, /<strong>Olá<\/strong>/)
+  const left = renderPageBlock({ blockType: 'textImage', text, image: img, side: 'left' }, ctx)
+  assert.doesNotMatch(left, /order-lg-2/)
+  assert.doesNotMatch(renderPageBlock({ blockType: 'textImage', text }, ctx), /<img/)
+})
+
+test('faqList: só online pela ordem dada, filtro por categoria, grupos e dados FAQPage', () => {
+  const ans = (t) => ({ root: { children: [{ type: 'paragraph', children: [{ type: 'text', text: t }] }] } })
+  const faqs = [
+    { id: 1, question: 'P1?', answer: ans('R1 </script>'), category: 'geral' },
+    { id: 2, question: 'P2?', answer: ans('R2'), category: 'aluguer', moreLink: '/aluguer-operacional', alsoOn: [7] },
+  ]
+  const all = renderPageBlock({ blockType: 'faqList', title: 'FAQ' }, { ...ctx, faqs })
+  assert.ok(all.indexOf('P1?') < all.indexOf('P2?'))
+  assert.match(all, /Aluguer \(Renting\)/)
+  assert.match(all, /"@type":"FAQPage"/)
+  assert.doesNotMatch(all, /<\/script>","/) // texto da resposta não fecha o script dos dados
+  const one = renderPageBlock({ blockType: 'faqList', categories: ['aluguer'] }, { ...ctx, faqs })
+  assert.doesNotMatch(one, /P1\?/)
+  assert.match(one, /Saber mais/)
+  assert.match(renderPageBlock({ blockType: 'faqList' }, { ...ctx, faqs: [] }), /nenhuma online/)
+})
+
+test('dataPage junta no fim as perguntas com "Mostrar também em" esta página', () => {
+  const faqs = [{ id: 2, question: 'P2?', answer: null, category: 'aluguer', alsoOn: [{ id: 7 }] }]
+  const p = dataPage({ id: 7, slug: 'x', title: 'X', blocks: [{ blockType: 'pageText', title: 'T', html: '' }] })
+  assert.match(p.body({ ...ctx, faqs }), /P2\?/)
+  const other = dataPage({ id: 8, slug: 'y', title: 'Y', blocks: [{ blockType: 'pageText', title: 'T', html: '' }] })
+  assert.doesNotMatch(other.body({ ...ctx, faqs }), /P2\?/)
+})

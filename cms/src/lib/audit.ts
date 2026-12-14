@@ -64,7 +64,7 @@ export const stampAuthor: CollectionBeforeChangeHook = async ({ data, operation,
 }
 
 /** Coleções de conteúdo que guardam o autor (pedidos, CV e newsletter vêm do site, não de pessoas da equipa). */
-export const AUDITED = ['pages', 'products', 'categories', 'news', 'catalogs', 'jobs', 'code-blocks', 'brands', 'media', 'redirects']
+export const AUDITED = ['pages', 'products', 'categories', 'news', 'catalogs', 'faqs', 'page-templates', 'jobs', 'code-blocks', 'brands', 'media', 'redirects']
 
 export function withAudit<T extends { slug: string; fields: Field[]; hooks?: { beforeChange?: CollectionBeforeChangeHook[] } }>(c: T): T {
   if (!AUDITED.includes(c.slug)) return c

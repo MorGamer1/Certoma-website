@@ -20,8 +20,7 @@ const GROUPS: Group[] = [
       { label: 'Categorias', icon: 'tree', collection: 'categories' },
       { label: 'Notícias', icon: 'news', collection: 'news' },
       { label: 'Catálogos', icon: 'book', collection: 'catalogs' },
-      // Ainda não existe coleção: ecrã do redesign com aviso (ver views/FaqView)
-      { label: 'Perguntas frequentes', icon: 'faq', view: '/perguntas-frequentes', aviso: true },
+      { label: 'Perguntas frequentes', icon: 'faq', collection: 'faqs' },
       { label: 'Ofertas de emprego', icon: 'brief', collection: 'jobs' },
       { label: 'Blocos de código', icon: 'code', collection: 'code-blocks' },
       { label: 'Marcas', icon: 'tag', collection: 'brands' },

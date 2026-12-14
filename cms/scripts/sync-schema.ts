@@ -50,6 +50,26 @@ if (isFile) {
   db.close()
 }
 
+// Drizzle Kit (SQLite): quando reconstrói uma tabela (ex.: uma relação nova numa tabela com dados ficou sem chave
+// estrangeira na 1.ª sincronização e é refeita na 2.ª), repete os CREATE INDEX dessa tabela e falha com "index …
+// already exists" — a sincronização fica a meio e todas as seguintes falham. Aqui os CREATE INDEX passam a
+// "IF NOT EXISTS" (o repetido não faz nada). Só neste script; o CMS em produção nunca altera tabelas.
+if (isFile) {
+  const probe = createClient({ url: dbUrl })
+  const proto = Object.getPrototypeOf(probe) as { execute: (stmt: unknown, ...rest: unknown[]) => unknown; __certomaIdx?: boolean }
+  probe.close()
+  if (!proto.__certomaIdx) {
+    const original = proto.execute
+    const fix = (q: string) => q.replace(/^(\s*CREATE (?:UNIQUE )?INDEX )(?!IF NOT EXISTS)/i, '$1IF NOT EXISTS ')
+    proto.execute = function (stmt: unknown, ...rest: unknown[]) {
+      if (typeof stmt === 'string') stmt = fix(stmt)
+      else if (stmt && typeof (stmt as { sql?: unknown }).sql === 'string') stmt = { ...(stmt as object), sql: fix((stmt as { sql: string }).sql) }
+      return original.call(this, stmt, ...rest)
+    }
+    proto.__certomaIdx = true
+  }
+}
+
 const payload = await getPayload({ config })
 
 if (isFile && existsSync(migrationFile)) {

@@ -2,7 +2,7 @@ import type { Access, CollectionConfig, Where } from 'payload'
 import { APIError } from 'payload'
 import { actorRole, hiddenUnlessPrivileged, isPrivileged, privilegedField } from '../access'
 import { notificationsEndpoints } from '../endpoints/notifications'
-import { canManageAccountRole, presetMatrix, sanitizeMatrix } from '../lib/permissions'
+import { canManageAccountRole, sanitizeMatrix, storedDefaultMatrix } from '../lib/permissions'
 
 const fail = (msg: string, status = 403) => new APIError(msg, status, undefined, true)
 
@@ -137,7 +137,7 @@ export const Users: CollectionConfig = {
       name: 'permissions',
       label: 'O que esta conta pode fazer',
       type: 'json',
-      defaultValue: presetMatrix('readOnly'),
+      defaultValue: storedDefaultMatrix('readOnly'),
       access: { create: privilegedField, update: privilegedField },
       admin: {
         condition: (data) => data?.role === 'editor',

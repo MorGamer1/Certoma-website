@@ -74,7 +74,9 @@ export interface Config {
     categories: Category;
     news: News;
     catalogs: Catalog;
+    faqs: Faq;
     jobs: Job;
+    'page-templates': PageTemplate;
     'code-blocks': CodeBlock;
     brands: Brand;
     requests: Request;
@@ -102,7 +104,9 @@ export interface Config {
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     news: NewsSelect<false> | NewsSelect<true>;
     catalogs: CatalogsSelect<false> | CatalogsSelect<true>;
+    faqs: FaqsSelect<false> | FaqsSelect<true>;
     jobs: JobsSelect<false> | JobsSelect<true>;
+    'page-templates': PageTemplatesSelect<false> | PageTemplatesSelect<true>;
     'code-blocks': CodeBlocksSelect<false> | CodeBlocksSelect<true>;
     brands: BrandsSelect<false> | BrandsSelect<true>;
     requests: RequestsSelect<false> | RequestsSelect<true>;
@@ -223,7 +227,7 @@ export interface Page {
   /**
    * Preenchido ao criar a partir de um modelo.
    */
-  template?: ('home' | 'service' | 'text' | 'contacts' | 'form') | null;
+  template?: ('home' | 'service' | 'text' | 'contacts' | 'form' | 'faq' | 'custom') | null;
   title: string;
   /**
    * Arrasta para mudar a ordem. Cada bloco tem só os campos de que precisa.
@@ -430,6 +434,18 @@ export interface Page {
             id?: string | null;
             blockName?: string | null;
             blockType: 'contactForm';
+          }
+        | {
+            title?: string | null;
+            intro?: string | null;
+            /**
+             * Vazio = todas as perguntas online.
+             */
+            categories?: ('geral' | 'orcamentos' | 'aluguer' | 'assistencia' | 'recrutamento')[] | null;
+            grouped?: boolean | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'faqList';
           }
       )[]
     | null;
@@ -1212,6 +1228,51 @@ export interface Catalog {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "faqs".
+ */
+export interface Faq {
+  id: number;
+  _order?: string | null;
+  /**
+   * Desliga para esconder esta pergunta do site sem apagar. Podes mudar vários de uma vez: seleciona-os na lista e usa "Editar".
+   */
+  online?: boolean | null;
+  question: string;
+  answer: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  category: 'geral' | 'orcamentos' | 'aluguer' | 'assistencia' | 'recrutamento';
+  /**
+   * Endereço do site, ex.: /aluguer-operacional
+   */
+  moreLink?: string | null;
+  /**
+   * Repete esta pergunta no fim destas páginas (além da página de perguntas frequentes).
+   */
+  alsoOn?: (number | Page)[] | null;
+  createdBy?: (number | null) | User;
+  updatedBy?: (number | null) | User;
+  /**
+   * admin, ou a chave de acesso (REST/MCP) usada.
+   */
+  updatedVia?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "jobs".
  */
 export interface Job {
@@ -1259,6 +1320,34 @@ export interface Job {
     description?: string | null;
   };
   legacyId?: number | null;
+  createdBy?: (number | null) | User;
+  updatedBy?: (number | null) | User;
+  /**
+   * admin, ou a chave de acesso (REST/MCP) usada.
+   */
+  updatedVia?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Um modelo copia os blocos de uma página de exemplo. Aparecem em Páginas › “Começar a partir de um modelo”, pela ordem desta lista (arrastar), depois dos modelos de base.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "page-templates".
+ */
+export interface PageTemplate {
+  id: number;
+  _order?: string | null;
+  name: string;
+  /**
+   * Ex.: "4 blocos · Aluguer, Assistência".
+   */
+  description?: string | null;
+  /**
+   * Os blocos desta página são copiados para cada página nova feita com o modelo.
+   */
+  sourcePage: number | Page;
+  thumb?: ('home' | 'service' | 'text' | 'contacts' | 'form') | null;
   createdBy?: (number | null) | User;
   updatedBy?: (number | null) | User;
   /**
@@ -1550,6 +1639,30 @@ export interface PayloadMcpApiKey {
      */
     delete?: boolean | null;
   };
+  faqs?: {
+    /**
+     * Allow clients to find faqs.
+     */
+    find?: boolean | null;
+    /**
+     * Allow clients to create faqs.
+     */
+    create?: boolean | null;
+    /**
+     * Allow clients to update faqs.
+     */
+    update?: boolean | null;
+    /**
+     * Allow clients to delete faqs.
+     */
+    delete?: boolean | null;
+  };
+  pageTemplates?: {
+    /**
+     * Allow clients to find page-templates.
+     */
+    find?: boolean | null;
+  };
   brands?: {
     /**
      * Allow clients to find brands.
@@ -1705,8 +1818,16 @@ export interface PayloadLockedDocument {
         value: number | Catalog;
       } | null)
     | ({
+        relationTo: 'faqs';
+        value: number | Faq;
+      } | null)
+    | ({
         relationTo: 'jobs';
         value: number | Job;
+      } | null)
+    | ({
+        relationTo: 'page-templates';
+        value: number | PageTemplate;
       } | null)
     | ({
         relationTo: 'code-blocks';
@@ -1959,6 +2080,16 @@ export interface PagesSelect<T extends boolean = true> {
               consentLinkUrl?: T;
               consentEnd?: T;
               submitLabel?: T;
+              id?: T;
+              blockName?: T;
+            };
+        faqList?:
+          | T
+          | {
+              title?: T;
+              intro?: T;
+              categories?: T;
+              grouped?: T;
               id?: T;
               blockName?: T;
             };
@@ -2253,6 +2384,24 @@ export interface CatalogsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "faqs_select".
+ */
+export interface FaqsSelect<T extends boolean = true> {
+  _order?: T;
+  online?: T;
+  question?: T;
+  answer?: T;
+  category?: T;
+  moreLink?: T;
+  alsoOn?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedVia?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "jobs_select".
  */
 export interface JobsSelect<T extends boolean = true> {
@@ -2272,6 +2421,22 @@ export interface JobsSelect<T extends boolean = true> {
         description?: T;
       };
   legacyId?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedVia?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "page-templates_select".
+ */
+export interface PageTemplatesSelect<T extends boolean = true> {
+  _order?: T;
+  name?: T;
+  description?: T;
+  sourcePage?: T;
+  thumb?: T;
   createdBy?: T;
   updatedBy?: T;
   updatedVia?: T;
@@ -2547,6 +2712,19 @@ export interface PayloadMcpApiKeysSelect<T extends boolean = true> {
         create?: T;
         update?: T;
         delete?: T;
+      };
+  faqs?:
+    | T
+    | {
+        find?: T;
+        create?: T;
+        update?: T;
+        delete?: T;
+      };
+  pageTemplates?:
+    | T
+    | {
+        find?: T;
       };
   brands?:
     | T

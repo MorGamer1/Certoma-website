@@ -40,7 +40,7 @@ const upgradeBanner = (b: Record<string, unknown>) => {
   return { ...rest, title: richLines(lines) }
 }
 
-export const PAGE_TEMPLATES: { key: string; name: string; sub: string; from?: string; blocks: () => Block[] }[] = [
+export const PAGE_TEMPLATES: { key: string; name: string; sub: string; from?: string; thumb?: string; blocks: () => Block[] }[] = [
   {
     key: 'home', name: 'Página inicial', sub: '5 blocos · Início', from: 'inicio',
     blocks: () => [
@@ -75,7 +75,17 @@ export const PAGE_TEMPLATES: { key: string; name: string; sub: string; from?: st
     key: 'form', name: 'Formulário', sub: '1 bloco · Pedir orçamento', from: 'pedir-orcamento',
     blocks: () => [{ blockType: 'contactForm', title: '[Título do formulário]', formKind: 'quote', submitLabel: 'Enviar pedido' }],
   },
+  {
+    key: 'faq', name: 'Perguntas frequentes', sub: '2 blocos · Perguntas + contacto', thumb: 'text',
+    blocks: () => [
+      { blockType: 'faqList', title: 'Perguntas frequentes', grouped: true },
+      { blockType: 'cta', title: 'Não encontrou a resposta?', text: 'Fale connosco: respondemos o mais depressa possível.', buttonLabel: 'Contactos', buttonLink: '/contactos' },
+    ],
+  },
 ]
+
+/** Valor do campo "Modelo de origem" das páginas feitas com um modelo do backoffice (coleção page-templates). */
+export const CUSTOM_TEMPLATE = { key: 'custom', name: 'Modelo do backoffice' }
 
 /** Copia blocos sem os "id" (cada bloco e linha novos recebem ids novos). */
 const stripIds = (v: unknown): unknown =>
@@ -89,16 +99,35 @@ const stripIds = (v: unknown): unknown =>
 export const createFromTemplate: PayloadHandler = async (req) => {
   if (!req.user) return Response.json({ error: 'Entre no backoffice primeiro.' }, { status: 401 })
   const body = (await req.json?.().catch(() => ({}))) as { template?: string; title?: string }
-  const tpl = PAGE_TEMPLATES.find((t) => t.key === body.template)
   const title = String(body.title ?? '').trim()
-  if (!tpl) return Response.json({ error: 'Modelo desconhecido.' }, { status: 400 })
   if (!title) return Response.json({ error: 'Escreva o título da página.' }, { status: 400 })
+  const key = String(body.template ?? '')
+  let blocks: unknown[]
+  let templateKey: string
 
-  let blocks: unknown[] = tpl.blocks()
-  if (tpl.from) {
-    const src = await req.payload.find({ collection: 'pages', where: { slug: { equals: tpl.from } }, depth: 0, limit: 1, locale: 'pt', overrideAccess: true })
-    const doc = src.docs[0] as { blocks?: unknown[] } | undefined
-    if (doc?.blocks?.length) blocks = (stripIds(doc.blocks) as Record<string, unknown>[]).map(upgradeBanner)
+  if (key.startsWith('db:')) {
+    // modelo do backoffice: blocos da página de exemplo (versão mais recente)
+    let tdoc: { sourcePage?: unknown } | null = null
+    try {
+      tdoc = (await req.payload.findByID({ collection: 'page-templates', id: key.slice(3), depth: 0, req, overrideAccess: false })) as { sourcePage?: unknown }
+    } catch {
+      return Response.json({ error: 'Modelo desconhecido.' }, { status: 400 })
+    }
+    const sid = tdoc?.sourcePage && typeof tdoc.sourcePage === 'object' ? (tdoc.sourcePage as { id: number | string }).id : (tdoc?.sourcePage as number | string | undefined)
+    const src = sid == null ? null : ((await req.payload.findByID({ collection: 'pages', id: sid, depth: 0, locale: 'pt', draft: true, overrideAccess: true, disableErrors: true })) as { blocks?: unknown[] } | null)
+    if (!src) return Response.json({ error: 'A página de exemplo deste modelo já não existe.' }, { status: 400 })
+    blocks = (stripIds(src.blocks ?? []) as Record<string, unknown>[]).map(upgradeBanner)
+    templateKey = CUSTOM_TEMPLATE.key
+  } else {
+    const tpl = PAGE_TEMPLATES.find((t) => t.key === key)
+    if (!tpl) return Response.json({ error: 'Modelo desconhecido.' }, { status: 400 })
+    blocks = tpl.blocks()
+    templateKey = tpl.key
+    if (tpl.from) {
+      const src = await req.payload.find({ collection: 'pages', where: { slug: { equals: tpl.from } }, depth: 0, limit: 1, locale: 'pt', overrideAccess: true })
+      const doc = src.docs[0] as { blocks?: unknown[] } | undefined
+      if (doc?.blocks?.length) blocks = (stripIds(doc.blocks) as Record<string, unknown>[]).map(upgradeBanner)
+    }
   }
 
   // endereço livre: titulo, titulo-2, titulo-3…
@@ -113,7 +142,7 @@ export const createFromTemplate: PayloadHandler = async (req) => {
   try {
     const doc = await req.payload.create({
       collection: 'pages',
-      data: { title, slug, blocks, template: tpl.key, showInMenu: false, _status: 'draft' } as never,
+      data: { title, slug, blocks, template: templateKey, showInMenu: false, _status: 'draft' } as never,
       draft: true,
       locale: 'pt',
       req,

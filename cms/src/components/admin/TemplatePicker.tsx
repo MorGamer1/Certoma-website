@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import React, { useState } from 'react'
 import { Icon } from './Icon'
 
-type T = { key: string; name: string; sub: string }
+type T = { key: string; name: string; sub: string; thumb: string }
 
 const Mini: React.FC<{ kind: string }> = ({ kind }) => (
   <span aria-hidden="true" className={`c-mini c-mini--${kind}`}>
@@ -68,7 +68,7 @@ export const TemplatePicker: React.FC<{ templates: T[]; canCreate: boolean }> = 
             }}
             type="button"
           >
-            <span className="c-template__thumb"><Mini kind={t.key} /></span>
+            <span className="c-template__thumb"><Mini kind={t.thumb} /></span>
             <strong>{t.name}</strong>
             <small>{t.sub}</small>
             {picked?.key === t.key ? <span className="c-template__use">Usar</span> : null}

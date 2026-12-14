@@ -3,7 +3,7 @@ import { collectionAccess, hiddenUnlessRead, publishGate } from '../access'
 import { slugField } from '../lib/slugField'
 import { seoField } from '../lib/seoField'
 import { blocks } from '../blocks'
-import { createFromTemplate, PAGE_TEMPLATES } from '../lib/pageTemplates'
+import { createFromTemplate, CUSTOM_TEMPLATE, PAGE_TEMPLATES } from '../lib/pageTemplates'
 
 export const Pages: CollectionConfig = {
   slug: 'pages',
@@ -54,7 +54,7 @@ export const Pages: CollectionConfig = {
       name: 'template',
       label: 'Modelo de origem',
       type: 'select',
-      options: PAGE_TEMPLATES.map((t) => ({ label: t.name, value: t.key })),
+      options: [...PAGE_TEMPLATES, CUSTOM_TEMPLATE].map((t) => ({ label: t.name, value: t.key })),
       admin: { position: 'sidebar', readOnly: true, description: 'Preenchido ao criar a partir de um modelo.' },
     },
     {

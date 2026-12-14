@@ -27,6 +27,8 @@ import { SeoPreview as SeoPreview_752ed51552c58b98feed87d2595b772d } from '../..
 import { PageTemplates as PageTemplates_712d42f0814a3158988b95115fe113a5 } from '../../../components/admin/PageTemplates'
 import { OnlineCell as OnlineCell_0b36cec6bfaee6492036b2264e0839a1 } from '../../../components/admin/Cells'
 import { ProductsSectors as ProductsSectors_6d9e8a7a11096a35aa815bdc6be7ebae } from '../../../components/admin/ProductsSectors'
+import { FaqCategoryCell as FaqCategoryCell_0b36cec6bfaee6492036b2264e0839a1 } from '../../../components/admin/Cells'
+import { FaqHead as FaqHead_09aa2e24fd4c189473757da757781345 } from '../../../components/admin/FaqHead'
 import { RequestStatusCell as RequestStatusCell_0b36cec6bfaee6492036b2264e0839a1 } from '../../../components/admin/Cells'
 import { RequestTypeCell as RequestTypeCell_0b36cec6bfaee6492036b2264e0839a1 } from '../../../components/admin/Cells'
 import { RequestsSummary as RequestsSummary_3c72c555261e84cc324b11269aac3c7e } from '../../../components/admin/RequestsSummary'
@@ -43,7 +45,6 @@ import { HeaderActions as HeaderActions_c9fcc4e841a7b22678cf4272fdcd73be } from 
 import { AfterLogin as AfterLogin_f139e895ce774742df0292b7a061bdce } from '../../../components/admin/Login'
 import { BeforeLogin as BeforeLogin_f139e895ce774742df0292b7a061bdce } from '../../../components/admin/Login'
 import { Dashboard as Dashboard_16b88e9b8c48e393fa86591406efd08f } from '../../../components/admin/Dashboard'
-import { FaqView as FaqView_449dd030570623bf78931826056468e1 } from '../../../components/admin/FaqView'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 
 /** @type import('payload').ImportMap */
@@ -77,6 +78,8 @@ export const importMap = {
   "/components/admin/PageTemplates#PageTemplates": PageTemplates_712d42f0814a3158988b95115fe113a5,
   "/components/admin/Cells#OnlineCell": OnlineCell_0b36cec6bfaee6492036b2264e0839a1,
   "/components/admin/ProductsSectors#ProductsSectors": ProductsSectors_6d9e8a7a11096a35aa815bdc6be7ebae,
+  "/components/admin/Cells#FaqCategoryCell": FaqCategoryCell_0b36cec6bfaee6492036b2264e0839a1,
+  "/components/admin/FaqHead#FaqHead": FaqHead_09aa2e24fd4c189473757da757781345,
   "/components/admin/Cells#RequestStatusCell": RequestStatusCell_0b36cec6bfaee6492036b2264e0839a1,
   "/components/admin/Cells#RequestTypeCell": RequestTypeCell_0b36cec6bfaee6492036b2264e0839a1,
   "/components/admin/RequestsSummary#RequestsSummary": RequestsSummary_3c72c555261e84cc324b11269aac3c7e,
@@ -93,6 +96,5 @@ export const importMap = {
   "/components/admin/Login#AfterLogin": AfterLogin_f139e895ce774742df0292b7a061bdce,
   "/components/admin/Login#BeforeLogin": BeforeLogin_f139e895ce774742df0292b7a061bdce,
   "/components/admin/Dashboard#Dashboard": Dashboard_16b88e9b8c48e393fa86591406efd08f,
-  "/components/admin/FaqView#FaqView": FaqView_449dd030570623bf78931826056468e1,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
 }

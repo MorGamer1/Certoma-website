@@ -1,7 +1,7 @@
 import type { CollectionConfig, PayloadRequest, Where } from 'payload'
 import { APIError } from 'payload'
 import { actorRole, hiddenUnlessPrivileged, isPrivileged, privilegedField } from '../access'
-import { canManageAccountRole, presetMatrix, sanitizeMatrix } from '../lib/permissions'
+import { canManageAccountRole, sanitizeMatrix, storedDefaultMatrix } from '../lib/permissions'
 
 const fail = (msg: string, status = 403) => new APIError(msg, status, undefined, true)
 
@@ -93,7 +93,7 @@ export const AccessKeys: CollectionConfig = {
       name: 'limits',
       label: 'O que esta chave alcança',
       type: 'json',
-      defaultValue: presetMatrix('none'),
+      defaultValue: storedDefaultMatrix('none'),
       admin: {
         components: { Field: { path: '/components/PermissionsMatrix#PermissionsMatrix', clientProps: { mode: 'limits' } } },
         description: 'Começa sem nada: liga só o necessário. A chave nunca faz mais do que a conta.',

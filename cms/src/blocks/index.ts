@@ -5,6 +5,7 @@ import { Cta } from './Cta'
 import { CategorySlider } from './CategorySlider'
 import { CodeBlock } from './CodeBlock'
 import { Discover } from './Discover'
+import { FaqList } from './FaqList'
 import { FeaturedProducts } from './FeaturedProducts'
 import { PageText } from './PageText'
 import { TextImage } from './TextImage'
@@ -22,4 +23,5 @@ export const blocks: Block[] = [
   PageText,
   ContactsOverview,
   ContactForm,
+  FaqList,
 ]

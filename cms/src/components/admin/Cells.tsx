@@ -40,3 +40,18 @@ export const OnlineCell: React.FC<DefaultCellComponentProps> = ({ cellData }) =>
     <i />
   </span>
 )
+
+const FAQ_CATS: Record<string, [string, string]> = {
+  geral: ['Geral', 'blue'], orcamentos: ['Orçamentos e compra', 'orange'], aluguer: ['Aluguer (Renting)', 'yellow'],
+  assistencia: ['Assistência e peças', 'green'], recrutamento: ['Recrutamento', 'red'],
+}
+export const FaqCategoryCell: React.FC<DefaultCellComponentProps> = ({ cellData }) => {
+  const c = FAQ_CATS[String(cellData)]
+  if (!c) return <span>—</span>
+  return (
+    <span className="c-chip">
+      <i className={`c-dot c-bg--${c[1]}`} />
+      {c[0]}
+    </span>
+  )
+}

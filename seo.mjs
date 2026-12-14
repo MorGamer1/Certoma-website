@@ -44,6 +44,10 @@ export const SEO_DEFAULTS = {
     title: 'Contactos e Localização | Certoma',
     description: 'Telefone, email e moradas da Certoma, com sede em Mealhada. Fale com a equipa comercial, de assistência técnica ou dos serviços administrativos.',
   },
+  'perguntas-frequentes': {
+    title: 'Perguntas Frequentes | Certoma',
+    description: 'Respostas às dúvidas mais comuns sobre a Certoma: orçamentos, aluguer de equipamentos (renting), assistência técnica, peças e recrutamento.', // [A VALIDAR]
+  },
   'pedir-orcamento': {
     title: 'Pedir Orçamento ou Demonstração | Certoma',
     description: 'Peça orçamento ou uma demonstração de varredoras, lavadoras e outros equipamentos de limpeza. Indique o produto e a equipa comercial responde.',

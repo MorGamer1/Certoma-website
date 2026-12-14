@@ -11,6 +11,8 @@
  *                    (ex.: a proposta de nova página inicial). Fica sempre "noindex" e fora do sitemap.
  *                    Sem --cms usa cms/src/seed/home-new.mjs.
  *         --optional  com --slug: se a página não existir no CMS, termina sem erro (o gerador do Docker corre sempre)
+ *         --page      com --slug: página normal do site (ex.: feita com o modelo "Serviço"): indexável com --indexable,
+ *                     no sitemap. Sem --page, uma página --slug é uma proposta em teste (sempre noindex, fora do sitemap).
  * Título e descrição: campos SEO da página "inicio" no CMS; se estiverem vazios, as propostas de seo.mjs.
  *
  * Com --cms, a página lê do CMS: os blocos da página "inicio" (pela ordem do CMS), os setores, as
@@ -26,7 +28,7 @@ import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { renderBlockHtml, scopedCss, scopedJs } from './cms/src/lib/render-block.mjs'
 import { ASSET_V, BASE, SPRITE, ico, e, createLayout, loadFixedData, loadCmsCatalog, cmsGet, refId, localLinks, pageLinks } from './layout.mjs'
-import { loadAllPages } from './page-blocks.mjs'
+import { faqsAlsoOn, loadAllPages, loadFaqs, renderPageBlock } from './page-blocks.mjs'
 import { absoluteImage, resolveSeo, seoHead } from './seo.mjs'
 import { organizationJsonLd } from './org-data.mjs'
 import { semanticHeadings } from './headings.mjs'
@@ -133,11 +135,14 @@ async function loadCms(cms, locale, mediaBase, slug = 'inicio', optional = false
           data: b.data && typeof b.data === 'object' ? b.data : {}, ctx: { siteBase: BASE, mediaBase },
         })
       }
+    } else if (t === 'cta' || t === 'textImage' || t === 'faqList' || t === 'pageText' || t === 'contactForm' || t === 'contactsOverview') {
+      // blocos das páginas interiores: desenhados por page-blocks.mjs
+      blocks.push({ type: 'inner', raw: b })
     } else {
       blocks.push({ type: t })
     }
   }
-  return { sectors, blocks, seo: { ...(pages[0].seo || {}), h1: pages[0].h1 || '' }, title: pages[0].title || '' }
+  return { sectors, blocks, seo: { ...(pages[0].seo || {}), h1: pages[0].h1 || '' }, title: pages[0].title || '', id: pages[0].id }
 }
 
 // ---------------------------------------------------------------- argumentos e dados
@@ -149,18 +154,23 @@ const { values: ARGS } = parseArgs({
     out: { type: 'string' },
     slug: { type: 'string', default: 'inicio' },
     optional: { type: 'boolean', default: false },
+    page: { type: 'boolean', default: false },
     'clean-urls': { type: 'boolean', default: false },
     indexable: { type: 'boolean', default: false },
   },
 })
 const SLUG = ARGS.slug
 const IS_HOME = SLUG === 'inicio'
-const { sectors: SECTORS, blocks: BLOCKS, seo: HOME_SEO = {}, title: PAGE_TITLE = '' } = ARGS.cms
+const IS_PAGE = !IS_HOME && ARGS.page
+const { sectors: SECTORS, blocks: BLOCKS, seo: HOME_SEO = {}, title: PAGE_TITLE = '', id: PAGE_ID } = ARGS.cms
   ? await loadCms(ARGS.cms, ARGS.locale, ARGS['media-base'] || ARGS.cms, SLUG, ARGS.optional)
   : IS_HOME ? loadFixed() : loadFixedPage(SLUG)
 // páginas que não são a inicial (ex.: inicio-new, proposta em teste): nunca indexáveis, fora do sitemap
-const INDEXABLE = IS_HOME && ARGS.indexable
-const { header, footer, chatWidget } = createLayout(SECTORS)
+const INDEXABLE = (IS_HOME || IS_PAGE) && ARGS.indexable
+const LAYOUT = createLayout(SECTORS)
+const { header, footer, chatWidget } = LAYOUT
+// perguntas frequentes e imagens dos blocos das páginas interiores (cta, texto e imagem, perguntas frequentes)
+const INNER_CTX = { layout: LAYOUT, faqs: await loadFaqs(ARGS.cms, ARGS.locale), mediaBase: ARGS['media-base'] || ARGS.cms || '' }
 
 // passo 9: dados da empresa e das instalações para o Google (Organization + LocalBusiness), de Definições do site
 const SETTINGS = ARGS.cms
@@ -285,6 +295,7 @@ function renderBlocks(blocks) {
     else if (b.type === 'discover') out.push(worldSection(b))
     else if (b.type === 'codeBlock') out.push(codeBlockSection(b))
     else if (b.type === 'codeBlockMissing') out.push('<!-- bloco de código em falta -->')
+    else if (b.type === 'inner') out.push(renderPageBlock(b.raw, INNER_CTX))
     else {
       // blocos que o CMS já tem mas o front-end ainda não desenha (cta, textImage...)
       console.error(`aviso: o bloco '${b.type}' ainda não tem desenho no front-end; foi ignorado`)
@@ -295,7 +306,7 @@ function renderBlocks(blocks) {
 }
 
 // ---------------------------------------------------------------- página
-const BODY_BLOCKS = renderBlocks(BLOCKS)
+const BODY_BLOCKS = [renderBlocks(BLOCKS), faqsAlsoOn(PAGE_ID, INNER_CTX)].filter(Boolean).join('\n')
 const cbJoin = (m) => [...m.values()].filter(Boolean).join('\n\n')
 const CB_STYLE = cbJoin(CB_CSS) ? `<style data-code-blocks>\n${cbJoin(CB_CSS).replace(/<\/style/gi, '<\\/style')}\n</style>\n` : ''
 const CB_SCRIPT = cbJoin(CB_JS) ? `<script data-code-blocks>\n${cbJoin(CB_JS).replace(/<\/script/gi, '<\\/script')}\n</script>\n` : ''
@@ -309,7 +320,7 @@ const H1_LINE = BODY_HAS_H1 ? '' : `<h1 class="visually-hidden">${e(HOME_H1)}</h
 const PAGE = `<!DOCTYPE html>
 <html lang="pt-PT">
 <head>
-${seoHead({ ...HOME, path: IS_HOME ? '' : SLUG, indexable: INDEXABLE, jsonLd: IS_HOME ? ORG_JSONLD : [] })}${IS_HOME ? '' : '\n<!-- certoma:draft-page -->'}
+${seoHead({ ...HOME, path: IS_HOME ? '' : SLUG, indexable: INDEXABLE, jsonLd: IS_HOME ? ORG_JSONLD : [] })}${IS_HOME || IS_PAGE ? '' : '\n<!-- certoma:draft-page -->'}
 <link rel="stylesheet" href="assets/css/home.css?v=${ASSET_V}">
 ${CB_STYLE}</head>
 <body>

@@ -2,9 +2,13 @@
  * Blocos das páginas interiores: transformam os dados de uma página (os mesmos que o CMS guarda) em HTML.
  * Usado por build-pages.mjs. Os dados vêm de cms/src/seed/inner-pages.json (sem CMS) ou da API do CMS (--cms).
  *
- * Blocos: pageText (título + texto), contactsOverview (moradas, mapas, departamentos), contactForm (formulário).
+ * Blocos: pageText (título + texto), contactsOverview (moradas, mapas, departamentos), contactForm (formulário),
+ *         cta (chamada para ação), textImage (texto e imagem), faqList (perguntas frequentes, com dados para o Google).
+ * Os blocos da página inicial (banner, setores, destaques, "descubra", blocos de código) são desenhados por build.mjs:
+ * as páginas que os usam são geradas com "build.mjs --slug <página> --page" (HOME_BLOCKS abaixo).
  */
 import { readFileSync } from 'node:fs'
+import { lexicalToHtml, lexicalToPlain } from './cms/src/lib/rich-text.mjs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { loadPages } from './layout.mjs'
@@ -169,7 +173,119 @@ ${sp('60')}
 </section>`
 }
 
-export const BLOCK_RENDERERS = { pageText, contactsOverview, contactForm }
+/** Ligação do CMS: "/x" fica no site; completas ficam como estão. */
+const href = (u) => {
+  u = T(u).trim()
+  return u.startsWith('/') ? BASE + u : u || '#'
+}
+/** Imagem enviada no CMS (objeto com url) → endereço. ctx.mediaBase: de onde vêm os ficheiros (/ no Docker). */
+const mediaUrl = (m, ctx = {}) => {
+  if (!m || typeof m !== 'object' || !m.url) return ''
+  return /^https?:/.test(m.url) ? m.url : T(ctx.mediaBase).replace(/\/+$/, '') + m.url
+}
+
+/** Chamada para ação: título grande, texto curto e botão, em fundo cinzento claro. */
+function cta(b) {
+  return `<section class="ctaBlock bg-lightGray">
+${sp('90 md-spacer60')}
+<div class="container"><div class="row justify-content-center"><div class="col-12 col-lg-10 col-xxl-8 text-center">
+<div class="t50 poppins light text-uppercase"${aos()}>${esc(b.title)}</div>
+${T(b.text) ? `${sp('30')}<div class="t18"${aos('up', 100)}>${lines(b.text)}</div>` : ''}
+${T(b.buttonLabel) ? `${sp('30')}<a class="btnBlue d-inline-block" href="${e(href(b.buttonLink))}"${aos('up', 200)}>${esc(b.buttonLabel)}</a>` : ''}
+</div></div></div>
+${sp('90 md-spacer60')}
+</section>`
+}
+
+/** Texto e imagem lado a lado (no telemóvel: imagem em cima). side: "right" (imagem à direita) ou "left". */
+function textImage(b, ctx) {
+  const img = mediaUrl(b.image, ctx)
+  const left = b.side === 'left'
+  const alt = b.image && typeof b.image === 'object' ? T(b.image.alt) : ''
+  const pic = img
+    ? `<div class="col-12 col-lg-6${left ? '' : ' order-lg-2'}"><div class="textImage__img"${aos(left ? 'right' : 'left')}><img src="${e(img)}" alt="${e(alt)}" loading="lazy" decoding="async"${b.image.width ? ` width="${num(b.image.width)}" height="${num(b.image.height)}"` : ''}></div></div>`
+    : ''
+  return `<section class="textImage">
+${sp('90 md-spacer30')}
+<div class="container-fluid"><div class="row justify-content-center"><div class="col-12 col-xxl-10">
+<div class="row align-items-center g-5">
+${pic}
+<div class="col-12 ${img ? 'col-lg-6' : 'col-lg-10'}${left ? '' : ' order-lg-1'}">
+${T(b.heading) ? `<div class="t50 poppins light text-uppercase"${aos()}>${esc(b.heading)}</div>${sp('30')}` : ''}
+<div class="t18 customList"${aos('up', 100)}>${cleanHtml(lexicalToHtml(b.text))}</div>
+</div>
+</div>
+</div></div></div>
+${sp('60 md-spacer30')}
+</section>`
+}
+
+export const FAQ_CATEGORIES = {
+  geral: 'Geral', orcamentos: 'Orçamentos e compra', aluguer: 'Aluguer (Renting)', assistencia: 'Assistência e peças', recrutamento: 'Recrutamento',
+}
+
+/** Perguntas abertas/fechadas sem JavaScript (<details>), com os dados estruturados FAQPage para o Google. */
+export function faqSection(faqs, { title = 'Perguntas frequentes', intro = '', grouped = true, id = 'faq' } = {}) {
+  if (!faqs.length) return ''
+  const item = (f) => {
+    const more = T(f.moreLink) ? `<p class="faqList__more"><a class="c-blue text-decoration-underline" href="${e(href(f.moreLink))}">Saber mais</a></p>` : ''
+    return `<details class="faqList__item"${aos()}><summary><span>${esc(f.question)}</span>${'<i aria-hidden="true"></i>'}</summary><div class="faqList__answer t18">${cleanHtml(lexicalToHtml(f.answer))}${more}</div></details>`
+  }
+  const groups = new Map()
+  for (const f of faqs) {
+    const k = grouped ? T(f.category) : ''
+    if (!groups.has(k)) groups.set(k, [])
+    groups.get(k).push(f)
+  }
+  const body = [...groups].map(([k, list]) =>
+    (k && groups.size > 1 ? `<div class="faqList__group t25 poppins light text-uppercase"${aos()}>${esc(FAQ_CATEGORIES[k] || k)}</div>` : '') + list.map(item).join('\n')).join('\n')
+  const jsonLd = {
+    '@context': 'https://schema.org', '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({ '@type': 'Question', name: T(f.question), acceptedAnswer: { '@type': 'Answer', text: lexicalToPlain(f.answer) } })),
+  }
+  return `<section class="faqList" id="${e(id)}">
+${sp('90 md-spacer30')}
+<div class="container"><div class="row justify-content-center"><div class="col-12 col-lg-10 col-xxl-8">
+${T(title) ? `<div class="t50 poppins light text-uppercase text-center"${aos()}>${esc(title)}</div>${sp('30')}` : ''}
+${T(intro) ? `<div class="t18 text-center"${aos()}>${lines(intro)}</div>${sp('30')}` : ''}
+${body}
+</div></div></div>
+${sp('60')}
+<script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>
+</section>`
+}
+
+/** Bloco "Perguntas frequentes": as perguntas online (todas, ou só das categorias escolhidas), pela ordem do CMS. */
+function faqList(b, ctx = {}) {
+  const cats = Array.isArray(b.categories) ? b.categories : []
+  const faqs = (ctx.faqs || []).filter((f) => !cats.length || cats.includes(f.category))
+  return faqSection(faqs, { title: b.title, intro: b.intro, grouped: b.grouped !== false }) || '<!-- perguntas frequentes: nenhuma online -->'
+}
+
+/** Perguntas frequentes online do CMS, pela ordem da lista. Sem CMS ou sem a coleção (CMS antigo): nenhuma. */
+export async function loadFaqs(cms, locale = 'pt') {
+  if (!cms) return []
+  const url = cms.replace(/\/+$/, '') + '/api/faqs?' + new URLSearchParams({ limit: '500', depth: '0', locale, sort: '_order', 'where[online][equals]': 'true' })
+  try {
+    const r = await fetch(url, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(30000) })
+    if (!r.ok) throw new Error(`${r.status} ${r.statusText}`)
+    return (await r.json()).docs || []
+  } catch (ex) {
+    console.error(`aviso: não consegui ler as perguntas frequentes (${ex.message}); ficam de fora`)
+    return []
+  }
+}
+
+/** Perguntas marcadas com "Mostrar também em" esta página: vão no fim dela. */
+export function faqsAlsoOn(pageId, ctx = {}) {
+  if (pageId == null) return ''
+  const list = (ctx.faqs || []).filter((f) => (f.alsoOn || []).some((r) => String(r && typeof r === 'object' ? r.id : r) === String(pageId)))
+  return faqSection(list, { grouped: false, id: 'faq-pagina' })
+}
+
+export const BLOCK_RENDERERS = { pageText, contactsOverview, contactForm, cta, textImage, faqList }
+/** Blocos que só a página inicial (build.mjs) sabe desenhar: uma página com algum destes é gerada por build.mjs --page. */
+export const HOME_BLOCKS = new Set(['videoBanner', 'categorySlider', 'featuredProducts', 'discover', 'codeBlock'])
 export const supportsBlocks = (blocks) => (blocks || []).length > 0 && blocks.every((b) => b.blockType in BLOCK_RENDERERS)
 
 export function renderPageBlock(block, ctx) {
@@ -189,7 +305,8 @@ export function dataPage(p) {
     file: localFile(p.slug),
     hero: Boolean(p.hero),
     fromData: true,
-    body: (ctx) => (p.blocks || []).map((b) => renderPageBlock(b, ctx)).join('\n'),
+    id: p.id,
+    body: (ctx) => [...(p.blocks || []).map((b) => renderPageBlock(b, ctx)), faqsAlsoOn(p.id, ctx)].filter(Boolean).join('\n'),
   }
 }
 
@@ -213,6 +330,11 @@ export async function loadCmsPages(cms, locale = 'pt') {
   }
   const pages = []
   for (const d of docs) {
+    // páginas com blocos da página inicial: geradas à parte por build.mjs --page (mantêm-se na lista para as ligações)
+    if ((d.blocks || []).some((b) => HOME_BLOCKS.has(b.blockType))) {
+      pages.push({ ...dataPage(d), homeStyle: true })
+      continue
+    }
     if (!supportsBlocks(d.blocks)) {
       console.error(`aviso: a página "${d.slug}" do CMS tem blocos que esta recriação ainda não desenha; foi ignorada`)
       continue
