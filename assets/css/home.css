@@ -443,12 +443,18 @@ h1:where(.hx),h2:where(.hx),h3:where(.hx){margin:0;font-weight:inherit;line-heig
 
 /* passo 10: campo anti-spam invisível (só robôs o preenchem) */
 .hpField{position:absolute!important;left:-9999px!important;width:1px;height:1px;opacity:0}
-/* aviso de cookies (só com GA4 configurado) */
+/* aviso de cookies (só com a medição ligada no CMS › Análise e cookies) */
 .cookieBanner{position:fixed;left:16px;right:16px;bottom:16px;z-index:9999;max-width:760px;margin:0 auto;background:#fff;color:#1c1c1c;
   box-shadow:0 8px 30px rgba(0,0,0,.18);padding:20px 24px;display:flex;gap:20px;align-items:center;flex-wrap:wrap;border-radius:2px}
 .cookieBanner p{flex:1 1 320px}
 .cookieButtons{display:flex;gap:12px;flex-wrap:wrap}
 .cookieButtons button{cursor:pointer}
+.cookieChoices{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:10px 24px;font-size:14px}
+.cookieChoices[hidden]{display:none}
+.cookieChoices label{display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+.cookieChoices input{width:18px;height:18px;accent-color:rgb(28,61,118)}
+.cookieChoices input:disabled{opacity:.6}
+@media (max-width:575px){.cookieBanner{padding:16px;gap:14px}.cookieButtons{width:100%}.cookieButtons button{flex:1 1 auto}}
 
 /* ---- blocos do CMS: chamada para ação, texto e imagem, perguntas frequentes (page-blocks.mjs) ---- */
 .textImage__img{overflow:hidden}

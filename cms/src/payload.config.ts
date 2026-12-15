@@ -26,6 +26,7 @@ import { Cvs } from './collections/Cvs'
 import { Requests } from './collections/Requests'
 import { Users } from './collections/Users'
 import { Footer } from './globals/Footer'
+import { Analytics } from './globals/Analytics'
 import { SiteSettings } from './globals/SiteSettings'
 import { UiStrings } from './globals/UiStrings'
 import { SearchSettings } from './globals/SearchSettings'
@@ -69,7 +70,7 @@ export default buildConfig({
   },
   // withSiteNotify: ao guardar/publicar/apagar, avisa o site para se atualizar logo (ver lib/notify-site.ts)
   collections: [Pages, Products, Categories, News, Catalogs, Faqs, Jobs, PageTemplates, CodeBlocks, Brands, Requests, NewsletterSubscribers, Cvs, Media, Users, AccessKeys, Redirects].map(withAudit).map(withSiteNotify),
-  globals: [SiteSettings, Footer, UiStrings, SearchSettings].map(withSiteNotifyGlobal),
+  globals: [SiteSettings, Analytics, Footer, UiStrings, SearchSettings].map(withSiteNotifyGlobal),
   localization: {
     locales: [
       { label: 'Português', code: 'pt' },

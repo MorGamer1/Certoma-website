@@ -39,7 +39,7 @@ const CHECK_EVERY = Number(process.env.CHECK_EVERY || 15) * 1000
 const TMP = '/tmp/site-build'
 
 const COLLECTIONS = ['pages', 'products', 'categories', 'news', 'catalogs', 'jobs', 'code-blocks', 'media', 'redirects', 'faqs']
-const GLOBALS = ['footer', 'ui-strings', 'search-settings'] // site-settings é tratado à parte (ver settingsParts)
+const GLOBALS = ['footer', 'ui-strings', 'search-settings', 'analytics'] // site-settings é tratado à parte (ver settingsParts)
 
 // chave do link secreto: do Portainer (PREVIEW_KEY) ou gerada a cada arranque (aparece nos logs)
 let PREVIEW_KEY = process.env.PREVIEW_KEY || ''

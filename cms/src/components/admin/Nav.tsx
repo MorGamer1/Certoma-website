@@ -52,6 +52,7 @@ const SETTINGS = [
   { label: 'Rodapé', global: 'footer' },
   { label: 'Textos da interface', global: 'ui-strings' },
   { label: 'Pesquisa', global: 'search-settings' },
+  { label: 'Análise e cookies', global: 'analytics' },
 ]
 
 const ROLE: Record<string, string> = { owner: 'Proprietário', admin: 'Administrador', editor: 'Editor' }

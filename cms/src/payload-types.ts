@@ -128,12 +128,14 @@ export interface Config {
   fallbackLocale: ('false' | 'none' | 'null') | false | null | ('pt' | 'en') | ('pt' | 'en')[];
   globals: {
     'site-settings': SiteSetting;
+    analytics: Analytics;
     footer: Footer;
     'ui-strings': UiString;
     'search-settings': SearchSetting;
   };
   globalsSelect: {
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
+    analytics: AnalyticsSelect<false> | AnalyticsSelect<true>;
     footer: FooterSelect<false> | FooterSelect<true>;
     'ui-strings': UiStringsSelect<false> | UiStringsSelect<true>;
     'search-settings': SearchSettingsSelect<false> | SearchSettingsSelect<true>;
@@ -3070,6 +3072,62 @@ export interface SiteSetting {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "analytics".
+ */
+export interface Analytics {
+  id: number;
+  /**
+   * Desligado: o site não carrega o Google Analytics nem o Tag Manager e não mostra o aviso de cookies.
+   */
+  enabled?: boolean | null;
+  /**
+   * Google Analytics › Administrador › Fluxos de dados › o site.
+   */
+  ga4Id?: string | null;
+  /**
+   * tagmanager.google.com › o contentor do site. Os tags lá dentro seguem o aviso de cookies.
+   */
+  gtmId?: string | null;
+  /**
+   * Separados por vírgulas. Noutros endereços (ex.: o site de testes) não mede nem mostra o aviso. Para testar no site de testes, junte-o aqui.
+   */
+  domains?: string | null;
+  /**
+   * Aumente (ex.: de 1 para 2) quando mudar o que se mede ou a política: o aviso volta a aparecer a toda a gente. A escolha também é pedida de novo ao fim de 6 meses.
+   */
+  consentVersion?: number | null;
+  bannerText?: string | null;
+  acceptLabel?: string | null;
+  rejectLabel?: string | null;
+  customizeLabel?: string | null;
+  analyticsLabel?: string | null;
+  marketingLabel?: string | null;
+  /**
+   * Página com a política de privacidade e cookies.
+   */
+  policyLink?: string | null;
+  /**
+   * O GA4 já mede sozinho páginas vistas, scroll e saídas para outros sites (Medição otimizada).
+   */
+  events?: {
+    leads?: boolean | null;
+    quoteClick?: boolean | null;
+    phone?: boolean | null;
+    email?: boolean | null;
+    whatsapp?: boolean | null;
+    downloads?: boolean | null;
+    productView?: boolean | null;
+    search?: boolean | null;
+  };
+  /**
+   * As visitas aparecem em tempo real no GA4 › Administrador › DebugView. Desligue depois de testar.
+   */
+  debug?: boolean | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "footer".
  */
 export interface Footer {
@@ -3189,6 +3247,40 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   maintenancePhone?: T;
   maintenanceEmail?: T;
   maintenanceShowSocial?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "analytics_select".
+ */
+export interface AnalyticsSelect<T extends boolean = true> {
+  enabled?: T;
+  ga4Id?: T;
+  gtmId?: T;
+  domains?: T;
+  consentVersion?: T;
+  bannerText?: T;
+  acceptLabel?: T;
+  rejectLabel?: T;
+  customizeLabel?: T;
+  analyticsLabel?: T;
+  marketingLabel?: T;
+  policyLink?: T;
+  events?:
+    | T
+    | {
+        leads?: T;
+        quoteClick?: T;
+        phone?: T;
+        email?: T;
+        whatsapp?: T;
+        downloads?: T;
+        productView?: T;
+        search?: T;
+      };
+  debug?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

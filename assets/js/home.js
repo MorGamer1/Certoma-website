@@ -298,6 +298,7 @@
   function submitSearch(text) {
     if (!tokens(text).length) return;
     setSearchParam(text.trim());
+    track('search', { search_term: text.trim().slice(0, 100) });
     loadSearchIndex(function () { loadSearchContent(function () { runResults(text); }); });
   }
   function showSearchStart() {
@@ -663,67 +664,152 @@
   window.CertomaForms = { send: sendForm, show: showResult, arm: armForm };
 
   /* ------------------------------------------------------------------
-   * 8) Medição (passo 10): eventos para o Google Analytics 4 / Tag Manager (dataLayer). O GA4 só é carregado
-   *    se houver um ID em CMS › Definições do site e a pessoa aceitar os cookies (aviso abaixo).
+   * 8) Medição (CMS › Definições › Análise e cookies; lida de site-config.json)
+   *    Google Analytics 4 e/ou Google Tag Manager com Consent Mode v2 no modo BÁSICO: nada é carregado nem enviado à
+   *    Google antes de a pessoa aceitar. Categorias: estatística (analytics_storage) e marketing (ad_storage,
+   *    ad_user_data, ad_personalization; só aparece com Tag Manager). A escolha vale 6 meses ou até a "versão do
+   *    consentimento" mudar no CMS. Só mede nos domínios do CMS (o site de testes não mede).
+   *    Eventos: vão para o dataLayer (GA4 e Tag Manager leem-no) se estiverem ligados no CMS.
    * ------------------------------------------------------------------ */
   window.dataLayer = window.dataLayer || [];
+  var AN = null; // site-config.json (quando lido)
+  var EVENT_OF = { generate_lead: 'leads', sign_up: 'leads', click_quote: 'quoteClick', click_phone: 'phone', click_email: 'email',
+    click_whatsapp: 'whatsapp', download_catalogue: 'downloads', view_item: 'productView', search: 'search' };
+  var pendingEvents = [];
   function track(name, params) {
     var p = params || {};
+    if (!AN) { pendingEvents.push([name, p]); return; } // antes de ler a configuração: guarda
+    if (!AN.on) return;
+    var key = EVENT_OF[name];
+    if (key && AN.events && AN.events[key] === false) return;
     window.dataLayer.push(Object.assign({ event: name }, p));
-    if (typeof window.gtag === 'function') window.gtag('event', name, p);
+    if (typeof window.gtag === 'function' && AN.ga4Id && window.__certomaGa) window.gtag('event', name, p);
+    else beforeGa.push([name, p]); // ex.: produto visto antes de aceitar: vai para o GA4 quando ele carregar
   }
+  var beforeGa = [];
   window.CertomaTrack = track;
   function initTracking() {
     document.addEventListener('click', function (ev) {
       var a = ev.target.closest && ev.target.closest('a[href]');
       if (!a) return;
       var h = a.getAttribute('href') || '';
+      var label = (a.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 80);
       if (/^tel:/i.test(h)) track('click_phone', { phone: h.slice(4) });
       else if (/^mailto:/i.test(h)) track('click_email', { email: h.slice(7).split('?')[0] });
-      else if (/pedir-orcamento/.test(h)) track('click_quote', { link_text: (a.textContent || '').trim().slice(0, 60), product: (h.split('produto=')[1] || '').split('&')[0] });
+      else if (/(wa\.me|api\.whatsapp\.com|whatsapp:)/i.test(h)) track('click_whatsapp', { link_text: label });
+      else if (/\.pdf(\?|#|$)/i.test(h)) track('download_catalogue', { file_name: decodeURIComponent(h.split(/[?#]/)[0].split('/').pop() || ''), link_text: label });
+      else if (/pedir-orcamento/.test(h)) track('click_quote', { link_text: label.slice(0, 60), product: (h.split('produto=')[1] || '').split('&')[0] });
     }, true);
+    // página de produto: os dados do produto vêm do JSON-LD (Product) que a página já tem para o Google
+    $$('script[type="application/ld+json"]').some(function (sc) {
+      try {
+        var d = JSON.parse(sc.textContent || '{}'), list = Array.isArray(d['@graph']) ? d['@graph'] : [d];
+        var prod = list.filter(function (x) { return x && x['@type'] === 'Product'; })[0];
+        if (!prod) return false;
+        var brand = prod.brand && (prod.brand.name || prod.brand);
+        track('view_item', { items: [{ item_id: String(prod.sku || prod.mpn || prod.name || ''), item_name: String(prod.name || ''), item_brand: String(brand || ''), item_category: String(prod.category || '') }] });
+        return true;
+      } catch (e) { return false; }
+    });
   }
 
-  /* Aviso de cookies: só aparece se o GA4 estiver configurado. Aceitar → carrega o GA4; Recusar → nada é carregado.
-     A escolha fica guardada neste browser (localStorage) e pode ser mudada em "Preferências de cookies" no rodapé. */
   var CONSENT_KEY = 'certoma-cookies';
-  function getConsent() { try { return localStorage.getItem(CONSENT_KEY); } catch (e) { return null; } }
-  function setConsent(v) { try { localStorage.setItem(CONSENT_KEY, v); } catch (e) {} }
-  function loadGa(id) {
-    if (window.gtag) return;
-    window.gtag = function () { window.dataLayer.push(arguments); };
-    window.gtag('js', new Date());
-    window.gtag('config', id, { anonymize_ip: true });
-    var sc = document.createElement('script'); sc.async = true; sc.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(id);
-    document.head.appendChild(sc);
+  var CONSENT_DAYS = 182; // 6 meses: depois pergunta de novo
+  function readConsent() {
+    try {
+      var c = JSON.parse(localStorage.getItem(CONSENT_KEY) || 'null');
+      if (!c || typeof c !== 'object' || c.v !== AN.version || !c.t || Date.now() - c.t > CONSENT_DAYS * 864e5) return null;
+      return { a: !!c.a, m: !!c.m };
+    } catch (e) { return null; } // inclui o formato antigo ("granted"/"denied"): pergunta de novo
   }
-  function cookieBanner(id) {
+  function saveConsent(c) { try { localStorage.setItem(CONSENT_KEY, JSON.stringify({ v: AN.version, a: !!c.a, m: !!c.m, t: Date.now() })); } catch (e) {} }
+  function consentState(c) {
+    var g = function (b) { return b ? 'granted' : 'denied'; };
+    return { analytics_storage: g(c.a), ad_storage: g(c.m), ad_user_data: g(c.m), ad_personalization: g(c.m), functionality_storage: 'granted', security_storage: 'granted' };
+  }
+  function loadScript2(src) { var sc = document.createElement('script'); sc.async = true; sc.src = src; document.head.appendChild(sc); }
+  /** Aplica a escolha: na 1.ª vez carrega o que foi autorizado; depois só atualiza o consentimento. */
+  function applyConsent(c) {
+    if (!window.gtag) window.gtag = function () { window.dataLayer.push(arguments); };
+    if (window.__certomaConsent) {
+      window.gtag('consent', 'update', consentState(c));
+      if (!c.a) clearGaCookies();
+    } else if (c.a || c.m) {
+      window.__certomaConsent = true;
+      window.gtag('consent', 'default', consentState(c));
+      window.gtag('set', 'ads_data_redaction', !c.m);
+    } else return; // recusou tudo e nada foi carregado: não carrega nada
+    if (AN.ga4Id && c.a && !window.__certomaGa) {
+      window.__certomaGa = true;
+      window.gtag('js', new Date());
+      window.gtag('config', AN.ga4Id, AN.debug ? { debug_mode: true } : {});
+      beforeGa.splice(0).forEach(function (e) { window.gtag('event', e[0], e[1]); });
+      loadScript2('https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(AN.ga4Id));
+    }
+    if (AN.gtmId && (c.a || c.m) && !window.__certomaGtm) {
+      window.__certomaGtm = true;
+      window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
+      loadScript2('https://www.googletagmanager.com/gtm.js?id=' + encodeURIComponent(AN.gtmId));
+    }
+  }
+  /** Ao retirar a autorização: apaga os cookies do Google Analytics deste site. */
+  function clearGaCookies() {
+    var host = location.hostname.replace(/^www\./, '');
+    document.cookie.split(';').forEach(function (k) {
+      var n = k.split('=')[0].trim();
+      if (!/^(_ga|_gid|_gat|_gcl)/.test(n)) return;
+      ['', '.' + host, host].forEach(function (d) { document.cookie = n + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/' + (d ? '; domain=' + d : ''); });
+    });
+  }
+  function cookieBanner(open) {
     var old = $('#cookieBanner'); if (old) old.remove();
+    var en = /^en/i.test(document.documentElement.lang || ''), L = (AN.text && AN.text[en ? 'en' : 'pt']) || {};
+    var cur = readConsent() || { a: false, m: false };
+    var policy = /^https?:/.test(AN.policy) ? AN.policy : SITE_ROOT + String(AN.policy || '').replace(/^\/+/, '');
     var b = document.createElement('div');
     b.id = 'cookieBanner'; b.className = 'cookieBanner'; b.setAttribute('role', 'dialog'); b.setAttribute('aria-live', 'polite'); b.setAttribute('aria-label', 'Cookies');
-    b.innerHTML = '<p class="t14 mb-0">Usamos cookies de análise (Google Analytics) para perceber como o site é usado e melhorá-lo. ' +
-      'Só são ativados com a sua autorização. <a class="c-blue text-decoration-underline" href="' + SITE_ROOT + 'politica-de-privacidade">Política de privacidade</a></p>' +
-      '<div class="cookieButtons"><button type="button" class="btnTransparent" data-consent="denied">Recusar</button>' +
-      '<button type="button" class="btnBlue" data-consent="granted">Aceitar</button></div>';
+    b.innerHTML = '<p class="t14 mb-0">' + esc(L.text || '') + ' <a class="c-blue text-decoration-underline" href="' + esc(policy) + '">' + esc(L.policy || '') + '</a></p>' +
+      '<div class="cookieChoices"' + (open ? '' : ' hidden') + '>' +
+      '<label><input type="checkbox" checked disabled> ' + (en ? 'Necessary (always on)' : 'Necessários (sempre ativos)') + '</label>' +
+      '<label><input type="checkbox" data-cat="a"' + (cur.a ? ' checked' : '') + '> ' + esc(L.analytics || '') + '</label>' +
+      (AN.gtmId ? '<label><input type="checkbox" data-cat="m"' + (cur.m ? ' checked' : '') + '> ' + esc(L.marketing || '') + '</label>' : '') +
+      '</div>' +
+      '<div class="cookieButtons"><button type="button" class="btnTransparent" data-consent="reject">' + esc(L.reject || '') + '</button>' +
+      '<button type="button" class="btnTransparent" data-consent="' + (open ? 'save' : 'customize') + '">' + esc(open ? L.save : L.customize) + '</button>' +
+      '<button type="button" class="btnBlue" data-consent="accept">' + esc(L.accept || '') + '</button></div>';
     b.addEventListener('click', function (ev) {
-      var c = ev.target.closest('[data-consent]'); if (!c) return;
-      setConsent(c.dataset.consent);
-      if (c.dataset.consent === 'granted') loadGa(id);
+      var btn = ev.target.closest('[data-consent]'); if (!btn) return;
+      var act = btn.dataset.consent, c;
+      if (act === 'customize') { $('.cookieChoices', b).hidden = false; btn.dataset.consent = 'save'; btn.textContent = L.save || ''; return; }
+      if (act === 'accept') c = { a: true, m: !!AN.gtmId };
+      else if (act === 'reject') c = { a: false, m: false };
+      else c = { a: !!($('[data-cat="a"]', b) || {}).checked, m: !!($('[data-cat="m"]', b) || {}).checked };
+      saveConsent(c);
+      applyConsent(c);
       b.remove();
     });
     document.body.appendChild(b);
   }
+  function onDomain(list) {
+    var h = location.hostname.toLowerCase();
+    return (list || []).some(function (d) { return d === '*' || h === d || h.slice(-(d.length + 1)) === '.' + d; });
+  }
   function initAnalytics() {
     fetch(SITE_ROOT + 'site-config.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }).then(function (cfg) {
-      var id = String((cfg && cfg.ga4Id) || '').trim();
-      if (!/^G-[A-Z0-9]{4,}$/.test(id)) return; // sem GA4 configurado: sem aviso, sem cookies
-      var c = getConsent();
-      if (c === 'granted') loadGa(id); else if (c !== 'denied') cookieBanner(id);
+      AN = cfg && cfg.enabled && onDomain(cfg.domains) ? cfg : { on: false };
+      if (AN.enabled) AN.on = true;
+      var queued = pendingEvents; pendingEvents = [];
+      if (!AN.on) return; // desligado, sem ID ou noutro domínio: sem aviso, sem cookies, sem eventos
+      var c = readConsent();
+      if (c) applyConsent(c); else cookieBanner(false);
+      queued.forEach(function (e) { track(e[0], e[1]); });
       // ligação no rodapé para mudar a escolha
       var spot = $('footer .certificados .col-lg-6');
       if (spot && !$('#cookiePrefs')) {
-        var a = document.createElement('a'); a.href = '#'; a.id = 'cookiePrefs'; a.className = 'mb-0 text-uppercase t14 medium c-black me-4'; a.textContent = 'Preferências de cookies';
-        a.addEventListener('click', function (ev) { ev.preventDefault(); cookieBanner(id); });
+        var en = /^en/i.test(document.documentElement.lang || '');
+        var a = document.createElement('a'); a.href = '#'; a.id = 'cookiePrefs'; a.className = 'mb-0 text-uppercase t14 medium c-black me-4';
+        a.textContent = (AN.text && AN.text[en ? 'en' : 'pt'] && AN.text[en ? 'en' : 'pt'].prefs) || 'Preferências de cookies';
+        a.addEventListener('click', function (ev) { ev.preventDefault(); cookieBanner(true); });
         spot.appendChild(a);
       }
     });

@@ -39,6 +39,7 @@ import { UsersHead as UsersHead_f27094dc345f9a95a6b3d6ad4b5e7bf2 } from '../../.
 import { AccessKeyHowTo as AccessKeyHowTo_ec3e92184723e09ac658822d03881b89 } from '../../../components/AccessKeyHowTo'
 import { AccessKeysHead as AccessKeysHead_f27094dc345f9a95a6b3d6ad4b5e7bf2 } from '../../../components/admin/AccessHeads'
 import { SettingsTabs as SettingsTabs_a00450de522d709d0f2afdfeaf0dffb4 } from '../../../components/admin/SettingsTabs'
+import { AnalyticsStatus as AnalyticsStatus_28b447193c2c10183aa115f165b676a6 } from '../../../components/admin/AnalyticsStatus'
 import { CertomaNav as CertomaNav_965175d01b56876a09418037afb35340 } from '../../../components/admin/Nav'
 import { LogoIcon as LogoIcon_f139e895ce774742df0292b7a061bdce } from '../../../components/admin/Login'
 import { Logo as Logo_f139e895ce774742df0292b7a061bdce } from '../../../components/admin/Login'
@@ -91,6 +92,7 @@ export const importMap = {
   "/components/AccessKeyHowTo#AccessKeyHowTo": AccessKeyHowTo_ec3e92184723e09ac658822d03881b89,
   "/components/admin/AccessHeads#AccessKeysHead": AccessKeysHead_f27094dc345f9a95a6b3d6ad4b5e7bf2,
   "/components/admin/SettingsTabs#SettingsTabs": SettingsTabs_a00450de522d709d0f2afdfeaf0dffb4,
+  "/components/admin/AnalyticsStatus#AnalyticsStatus": AnalyticsStatus_28b447193c2c10183aa115f165b676a6,
   "/components/admin/Nav#CertomaNav": CertomaNav_965175d01b56876a09418037afb35340,
   "/components/admin/Login#LogoIcon": LogoIcon_f139e895ce774742df0292b7a061bdce,
   "/components/admin/Login#Logo": Logo_f139e895ce774742df0292b7a061bdce,

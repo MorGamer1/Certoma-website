@@ -22,6 +22,7 @@
  */
 import { lexicalToInline } from './cms/src/lib/rich-text.mjs'
 import { withBlockCode } from './cms/src/lib/block-code.mjs'
+import { analyticsConfig } from './analytics-config.mjs'
 import './cms-preview.mjs' // pré-visualização do admin (só com CMS_PREVIEW_TOKEN)
 import { readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
@@ -348,6 +349,15 @@ const out = resolve(ARGS.out || join(HERE, IS_HOME ? 'index.html' : `${SLUG}.htm
 // as páginas interiores já recriadas (pages/*.mjs) navegam localmente; o resto continua a apontar para o site real
 const HTML = localLinks(PAGE, pageLinks(await loadAllPages({ cms: ARGS.cms, locale: ARGS.locale }), SECTORS), ARGS['clean-urls'])
 writeFileSync(out, HTML, 'utf8')
-// passo 10: o que o browser precisa de saber do CMS (home.js lê-o): ID do Google Analytics 4. Vazio = sem GA4 e sem aviso de cookies.
-if (IS_HOME) writeFileSync(resolve(dirname(out), 'site-config.json'), JSON.stringify({ ga4Id: String(SETTINGS.ga4Id || '').trim() }) + '\n', 'utf8')
+// medição (CMS › Definições › Análise e cookies): o que o browser precisa (home.js lê-o). Desligado = sem GA4, sem
+// Tag Manager e sem aviso de cookies.
+if (IS_HOME) {
+  // sem a coleção (CMS antigo) ou sem rede: sem medição nova (fica o ID antigo das Definições, se houver)
+  const ANALYTICS = ARGS.cms
+    ? await fetch(ARGS.cms.replace(/\/+$/, '') + '/api/globals/analytics?locale=all&depth=0', { signal: AbortSignal.timeout(30000) })
+        .then((r) => (r.ok ? r.json() : {}))
+        .catch(() => ({}))
+    : {}
+  writeFileSync(resolve(dirname(out), 'site-config.json'), JSON.stringify(analyticsConfig(ANALYTICS, SETTINGS)) + '\n', 'utf8')
+}
 console.log(out, 'escrito:', [...HTML].length, 'caracteres', ARGS.cms ? `(CMS: ${ARGS.cms})` : '(dados fixos)')

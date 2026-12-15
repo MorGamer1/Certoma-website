@@ -784,3 +784,15 @@ html[data-theme='light'] .c-merged-tab .pill-version-count { background: var(--c
 .c-merged-tab:hover { color: var(--c-text); }
 /* com a barra junta, o topo (Editar / Versões / API) esconde-se */
 html[data-merged-tabs] .doc-header .doc-tabs, html[data-merged-tabs] .doc-tabs { display: none !important; }
+
+/* Análise e cookies: estado no topo */
+.c-analytics-status { display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px; }
+.c-analytics-status .c-aviso--banner { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; border-radius: 14px; background: var(--c-card); color: var(--c-text); }
+.c-analytics-status__main .c-dot { flex: none; width: 10px; height: 10px; margin-top: 5px; }
+.c-analytics-status__main span { display: flex; flex-direction: column; gap: 4px; }
+.c-analytics-status__main strong { font: 600 14px/1.4 var(--font-head); }
+.c-analytics-status__main small { color: var(--c-muted); font-size: 12.5px; }
+.c-analytics-status__warn { background: var(--c-orange-soft, rgba(242, 160, 110, 0.14)) !important; }
+.c-analytics-status__warn svg { flex: none; color: var(--c-orange); margin-top: 1px; }
+.c-analytics-status__warn span { font-size: 13.5px; line-height: 1.5; }
+.c-analytics-status__main { border: 0 !important; }

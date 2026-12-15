@@ -10,10 +10,11 @@ export const SiteSettings: GlobalConfig = {
     { name: 'companyName', label: 'Nome da empresa', type: 'text', required: true, defaultValue: 'Certoma - Comércio Técnico De Máquinas Lda' },
     { name: 'freeCall', label: 'Texto de "Liguem-me grátis"', type: 'text', localized: true },
     { name: 'whatsapp', label: 'WhatsApp', type: 'text' },
-    // passo 10: Google Analytics 4. Vazio = o site não carrega o GA4 nem mostra o aviso de cookies.
+    // Antigo (passo 10): passou para Definições › Análise e cookies. Fica escondido só para não perder o valor
+    // (o site usa-o se "Análise e cookies" ainda não tiver ID).
     {
       name: 'ga4Id', label: 'Google Analytics 4 (ID de medição)', type: 'text',
-      admin: { description: 'Ex.: G-ABC123XYZ (Google Analytics › Administrador › Fluxos de dados). Com o ID, o site mostra o aviso de cookies e só mede quem aceitar.' },
+      admin: { hidden: true, description: 'Ex.: G-ABC123XYZ (Google Analytics › Administrador › Fluxos de dados). Com o ID, o site mostra o aviso de cookies e só mede quem aceitar.' },
       validate: (v: unknown) => !v || /^G-[A-Z0-9]{4,}$/.test(String(v).trim()) || 'O ID tem de ser do tipo G-ABC123XYZ.',
     },
     // passo 9: vai para os dados da empresa que o Google lê na página inicial (org-data.mjs)
