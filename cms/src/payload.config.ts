@@ -48,6 +48,18 @@ const db = /^postgres(ql)?:\/\//.test(databaseUrl)
       push: process.env.PAYLOAD_SKIP_PUSH !== '1',
     })
 
+// Edição em massa em cartões (em vez do seletor de campos do Payload): ver components/admin/BulkEdit.tsx
+const withBulkCards = <C extends { slug: string; admin?: any }>(c: C): C => ({
+  ...c,
+  admin: {
+    ...c.admin,
+    components: {
+      ...c.admin?.components,
+      beforeListTable: [...(c.admin?.components?.beforeListTable ?? []), { path: '/components/admin/BulkEdit#BulkEdit', clientProps: { collectionSlug: c.slug } }],
+    },
+  },
+})
+
 export default buildConfig({
   admin: {
     user: Users.slug,
@@ -69,7 +81,7 @@ export default buildConfig({
     },
   },
   // withSiteNotify: ao guardar/publicar/apagar, avisa o site para se atualizar logo (ver lib/notify-site.ts)
-  collections: [Pages, Products, Categories, News, Catalogs, Faqs, Jobs, PageTemplates, CodeBlocks, Brands, Requests, NewsletterSubscribers, Cvs, Media, Users, AccessKeys, Redirects].map(withAudit).map(withSiteNotify),
+  collections: [Pages, Products, Categories, News, Catalogs, Faqs, Jobs, PageTemplates, CodeBlocks, Brands, Requests, NewsletterSubscribers, Cvs, Media, Users, AccessKeys, Redirects].map(withAudit).map(withSiteNotify).map(withBulkCards),
   globals: [SiteSettings, Analytics, Footer, UiStrings, SearchSettings].map(withSiteNotifyGlobal),
   localization: {
     locales: [

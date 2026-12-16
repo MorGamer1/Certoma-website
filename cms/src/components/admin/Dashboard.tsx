@@ -223,7 +223,7 @@ export async function Dashboard(props: ServerProps) {
             </div>
             <div className="c-bars__plot">
               {[0, 1, 2, 3, 4].map((k) => (
-                <i className="c-bars__grid" key={k} style={{ bottom: `${k * 25}%` }} />
+                <i className="c-bars__grid" key={k} style={{ '--k': k } as React.CSSProperties} />
               ))}
               {weeks.map((w, i) => (
                 <div className="c-bars__col" key={w.label}>

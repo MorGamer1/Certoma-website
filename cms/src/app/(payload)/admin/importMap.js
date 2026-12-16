@@ -25,6 +25,7 @@ import { StrikethroughFeatureClient as StrikethroughFeatureClient_e70f5e05f09f93
 import { UnderlineFeatureClient as UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { CodeBlockData as CodeBlockData_c70d2812cad4d3fecc15617d7f987363 } from '../../../components/CodeBlockData'
 import { SeoPreview as SeoPreview_752ed51552c58b98feed87d2595b772d } from '../../../components/admin/SeoPreview'
+import { BulkEdit as BulkEdit_99e019eb0ce3a7ce54bc2c7be6f63dd9 } from '../../../components/admin/BulkEdit'
 import { PageTemplates as PageTemplates_712d42f0814a3158988b95115fe113a5 } from '../../../components/admin/PageTemplates'
 import { OnlineCell as OnlineCell_0b36cec6bfaee6492036b2264e0839a1 } from '../../../components/admin/Cells'
 import { ProductsSectors as ProductsSectors_6d9e8a7a11096a35aa815bdc6be7ebae } from '../../../components/admin/ProductsSectors'
@@ -79,6 +80,7 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#UnderlineFeatureClient": UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "/components/CodeBlockData#CodeBlockData": CodeBlockData_c70d2812cad4d3fecc15617d7f987363,
   "/components/admin/SeoPreview#SeoPreview": SeoPreview_752ed51552c58b98feed87d2595b772d,
+  "/components/admin/BulkEdit#BulkEdit": BulkEdit_99e019eb0ce3a7ce54bc2c7be6f63dd9,
   "/components/admin/PageTemplates#PageTemplates": PageTemplates_712d42f0814a3158988b95115fe113a5,
   "/components/admin/Cells#OnlineCell": OnlineCell_0b36cec6bfaee6492036b2264e0839a1,
   "/components/admin/ProductsSectors#ProductsSectors": ProductsSectors_6d9e8a7a11096a35aa815bdc6be7ebae,
