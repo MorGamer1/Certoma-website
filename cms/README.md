@@ -122,6 +122,67 @@ node scripts/test-permissions.mjs     # ~90 verificações REST + MCP; cria e ap
 
 Não é preciso fazer nada à mão: ao arrancar, `docker/cms-entrypoint.sh` sincroniza a estrutura (acrescenta as tabelas novas, sem apagar dados) e o **Administrador mais antigo passa a Proprietário** se ainda não houver nenhum. Instala-se a nova dependência `@payloadcms/plugin-mcp` com `npm ci` (já no `package-lock.json`).
 
+## Leads → CRM (envio automático)
+
+Cada lead que chega pelos formulários do site (orçamento, contacto, «liguem-me grátis», pedido de catálogo) é gravada
+primeiro no CMS e **depois enviada sozinha ao CRM**, como um doc Markdown muito leve. O CRM não precisa de perguntar nada.
+Candidaturas (recrutamento) e newsletter **não** vão para o CRM.
+
+**Ligar** (variáveis de ambiente do CMS; sem `CRM_URL` nada é enviado e a lead fica «Não enviada»):
+
+| Variável | Para quê |
+|---|---|
+| `CRM_URL` | endereço do CRM que recebe as leads (`POST`, `http://` ou `https://`) |
+| `CRM_API_KEY` | enviada em `Authorization: Bearer …` |
+| `CRM_SIGNING_SECRET` | opcional: assina o corpo para o CRM confirmar quem enviou |
+
+**O pedido que o CRM recebe** (`POST CRM_URL`, corpo = o doc, `Content-Type: text/markdown; charset=utf-8`):
+
+- `Authorization: Bearer <CRM_API_KEY>`
+- `Idempotency-Key: certoma-lead-<id>`: o mesmo id pode chegar mais de uma vez (reenvio ou repetição): **o CRM deve ignorar/atualizar, não duplicar**
+- `X-Certoma-Event`: `lead.created` (automático) ou `lead.resent` (botão «Reenviar»)
+- `X-Certoma-Timestamp` (segundos Unix) e, se houver segredo, `X-Certoma-Signature: sha256=<hex>` = HMAC-SHA256 de `"<timestamp>.<corpo>"`
+- resposta `2xx` = recebida. `5xx`, `408`, `425`, `429` ou sem resposta em 5 s: repete daqui a 10 s e a 60 s; outros `4xx`: recusa definitiva (não repete) e o erro fica no pedido
+
+**O doc** (`schema: certoma-lead/v1`): o 1.º bloco entre `---` é YAML, com **todas as chaves sempre presentes** (`null` quando vazio) e
+todo o texto entre aspas duplas; a mensagem escrita pela pessoa fica só no corpo, sob `## Mensagem`.
+
+```markdown
+---
+schema: "certoma-lead/v1"
+id: 42
+type: "quote"            # quote | contact | callback | catalogue
+status: "new"
+language: "pt"           # pt | en
+created_at: "2026-12-16T15:58:00.000Z"   # UTC
+name: "Ana Silva"
+email: "ana@exemplo.pt"
+phone: "+351912345678"
+company: null
+product_slug: "cabine-pressurizada"
+product_name: "Cabine pressurizada"
+category_slug: null
+category_name: null
+product_text: null       # o que a pessoa escreveu quando não escolheu um produto da lista
+source_url: "https://certoma.pt/produtos/cabine"
+consent: true
+tags: ["lead", "type/quote", "lang/pt", "product/cabine-pressurizada"]
+---
+
+# Pedido de orçamento · Ana Silva
+
+## Mensagem
+
+Preciso de preço para 2 unidades.
+```
+
+Só lê o **primeiro** bloco `---`; no corpo, linhas que seriam `---` vêm com `\` à frente. Não vão anexos, notas internas nem o IP.
+
+**No CMS:** cada pedido tem o painel «CRM» (estado: Não enviada · A enviar · Enviada · Falhou, hora, erro) com os botões
+**Reenviar para o CRM** e **Doc da lead (.md)** (o doc exatamente como o CRM o recebe). Pela API: `GET /api/requests/:id/doc`,
+`GET /api/requests/:id/crm`, `POST /api/requests/:id/crm-resend`. O estado fica em `crmStatus`/`crmSentAt`/`crmError` (só o servidor escreve).
+Código: `src/lib/lead-doc.mjs` (o doc, testado em `tests/lead-doc.test.mjs`) e `src/lib/crm-push.ts` (o envio).
+
 ## Aspeto do admin (redesign do Penpot)
 
 O admin segue o desenho do Penpot "CMS CERTOMA WEBSITE DESIGN" (página "CMS — Ecrãs"). Está tudo em `src/components/admin/`

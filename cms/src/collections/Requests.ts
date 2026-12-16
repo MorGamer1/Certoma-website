@@ -1,7 +1,9 @@
 import type { CollectionConfig } from 'payload'
 import { collectionAccess, hiddenUnlessRead } from '../access'
 import { exportRequests } from '../endpoints/export-requests'
+import { leadCrmResend, leadCrmStatus, leadDoc } from '../endpoints/lead-doc'
 import { submitForm } from '../endpoints/submit-form'
+import { queueLead } from '../lib/crm-push'
 
 export const Requests: CollectionConfig = {
   slug: 'requests',
@@ -17,7 +19,17 @@ export const Requests: CollectionConfig = {
   defaultSort: '-createdAt',
   // Os formulários do site entram só pela rota /api/requests/submit (com o filtro anti-spam); só quem está autenticado vê os pedidos.
   access: collectionAccess('requests', false),
-  endpoints: [submitForm, exportRequests],
+  endpoints: [submitForm, exportRequests, leadDoc, leadCrmStatus, leadCrmResend],
+  hooks: {
+    // Lead gravada → envio automático para o CRM (fora do pedido; ver lib/crm-push.ts). Só na criação; as
+    // atualizações de estado do envio (context.crmPush) nunca voltam a disparar.
+    afterChange: [
+      ({ doc, operation, req, context }) => {
+        if (operation === 'create' && !context?.crmPush) queueLead(req.payload, doc.id)
+        return doc
+      },
+    ],
+  },
   fields: [
     {
       name: 'status',
@@ -72,6 +84,15 @@ export const Requests: CollectionConfig = {
       name: 'attachments', label: 'Anexos (CV)', type: 'array', labels: { singular: 'Anexo', plural: 'Anexos' },
       fields: [{ name: 'file', label: 'Ficheiro', type: 'upload', relationTo: 'cvs' }],
     },
+    // Estado do envio para o CRM: escrito só pelo servidor (ninguém o altera por REST/admin); o painel «CRM» mostra-o.
+    {
+      name: 'crmStatus', label: 'CRM · estado', type: 'select', defaultValue: 'off',
+      options: [{ label: 'Não enviada', value: 'off' }, { label: 'A enviar', value: 'pending' }, { label: 'Enviada', value: 'sent' }, { label: 'Falhou', value: 'failed' }],
+      access: { create: () => false, update: () => false }, admin: { hidden: true },
+    },
+    { name: 'crmSentAt', label: 'CRM · enviada em', type: 'date', access: { create: () => false, update: () => false }, admin: { hidden: true } },
+    { name: 'crmError', label: 'CRM · erro', type: 'text', access: { create: () => false, update: () => false }, admin: { hidden: true } },
+    { name: 'crm', type: 'ui', admin: { position: 'sidebar', condition: (data) => Boolean(data?.id), components: { Field: '/components/admin/CrmStatus#CrmStatus' } } },
     { name: 'notes', label: 'Notas internas', type: 'textarea', admin: { description: 'Só a equipa vê isto.' } },
   ],
 }

@@ -820,3 +820,14 @@ button.c-switch--btn:focus-visible { outline: 2px solid var(--c-accent); outline
 button.c-switch--btn.is-busy { opacity: 0.6; cursor: progress; }
 button.c-switch--btn.is-error { box-shadow: 0 0 0 2px var(--c-red); }
 button.c-switch--btn:disabled { cursor: not-allowed; opacity: 0.5; }
+
+/* Painel «CRM» de cada pedido (CrmStatus.tsx) */
+.c-crm { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; margin: 0 0 16px; border: 1px solid var(--c-line); border-radius: 14px; }
+.c-crm__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.c-crm__label { font: 600 12px/1 var(--font-head); letter-spacing: 0.08em; text-transform: uppercase; color: var(--c-text2); }
+.c-crm__state { display: inline-flex; align-items: center; gap: 8px; font: 600 13px/1 var(--font-head); }
+.c-crm small { font-size: 12.5px; line-height: 1.4; color: var(--c-text2); overflow-wrap: anywhere; }
+.c-crm__err { color: var(--c-red) !important; }
+.c-crm__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.c-crm__actions .c-pill-btn { height: 36px; padding: 0 14px; font-size: 12.5px; }
+.c-crm__actions .c-pill-btn:disabled { opacity: 0.55; cursor: not-allowed; }

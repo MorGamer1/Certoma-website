@@ -32,6 +32,7 @@ import { FaqCategoryCell as FaqCategoryCell_0b36cec6bfaee6492036b2264e0839a1 } f
 import { FaqHead as FaqHead_09aa2e24fd4c189473757da757781345 } from '../../../components/admin/FaqHead'
 import { RequestStatusCell as RequestStatusCell_0b36cec6bfaee6492036b2264e0839a1 } from '../../../components/admin/Cells'
 import { RequestTypeCell as RequestTypeCell_0b36cec6bfaee6492036b2264e0839a1 } from '../../../components/admin/Cells'
+import { CrmStatus as CrmStatus_68d4d7c7ce627b8a594c494f6e06474c } from '../../../components/admin/CrmStatus'
 import { RequestsSummary as RequestsSummary_3c72c555261e84cc324b11269aac3c7e } from '../../../components/admin/RequestsSummary'
 import { RoleCell as RoleCell_0b36cec6bfaee6492036b2264e0839a1 } from '../../../components/admin/Cells'
 import { PermissionsMatrix as PermissionsMatrix_5482ef38aff6f371dad39bcacd79c522 } from '../../../components/PermissionsMatrix'
@@ -85,6 +86,7 @@ export const importMap = {
   "/components/admin/FaqHead#FaqHead": FaqHead_09aa2e24fd4c189473757da757781345,
   "/components/admin/Cells#RequestStatusCell": RequestStatusCell_0b36cec6bfaee6492036b2264e0839a1,
   "/components/admin/Cells#RequestTypeCell": RequestTypeCell_0b36cec6bfaee6492036b2264e0839a1,
+  "/components/admin/CrmStatus#CrmStatus": CrmStatus_68d4d7c7ce627b8a594c494f6e06474c,
   "/components/admin/RequestsSummary#RequestsSummary": RequestsSummary_3c72c555261e84cc324b11269aac3c7e,
   "/components/admin/Cells#RoleCell": RoleCell_0b36cec6bfaee6492036b2264e0839a1,
   "/components/PermissionsMatrix#PermissionsMatrix": PermissionsMatrix_5482ef38aff6f371dad39bcacd79c522,

@@ -1524,6 +1524,9 @@ export interface Request {
         id?: string | null;
       }[]
     | null;
+  crmStatus?: ('off' | 'pending' | 'sent' | 'failed') | null;
+  crmSentAt?: string | null;
+  crmError?: string | null;
   /**
    * Só a equipa vê isto.
    */
@@ -2668,6 +2671,9 @@ export interface RequestsSelect<T extends boolean = true> {
         file?: T;
         id?: T;
       };
+  crmStatus?: T;
+  crmSentAt?: T;
+  crmError?: T;
   notes?: T;
   updatedAt?: T;
   createdAt?: T;
