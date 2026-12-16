@@ -5,7 +5,7 @@
   "description": "Backoffice experimental do certoma.pt (Payload CMS), para correr localmente",
   "type": "module",
   "scripts": {
-    "predev": "node scripts/init-env.mjs",
+    "predev": "node scripts/init-env.mjs && node scripts/copy-monaco.mjs",
     "dev": "cross-env NODE_OPTIONS=--no-deprecation next dev -H 127.0.0.1",
     "build": "cross-env NODE_OPTIONS=\"--no-deprecation --max-old-space-size=4096\" next build",
     "start": "cross-env NODE_OPTIONS=--no-deprecation next start -H 127.0.0.1",
@@ -19,7 +19,8 @@
     "test": "node --test",
     "typecheck": "tsc --noEmit",
     "payload": "cross-env NODE_OPTIONS=--no-deprecation payload",
-    "categories": "node ../build-categories.mjs --cms http://127.0.0.1:3000 --out .."
+    "categories": "node ../build-categories.mjs --cms http://127.0.0.1:3000 --out ..",
+    "prebuild": "node scripts/copy-monaco.mjs"
   },
   "dependencies": {
     "@payloadcms/db-postgres": "3.94.2",
@@ -32,6 +33,7 @@
     "cross-env": "^7.0.3",
     "dotenv": "16.4.7",
     "graphql": "^16.8.1",
+    "monaco-editor": "0.55.1",
     "next": "16.4.6",
     "payload": "3.94.2",
     "react": "19.2.9",

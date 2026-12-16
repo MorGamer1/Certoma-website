@@ -125,7 +125,7 @@ Não é preciso fazer nada à mão: ao arrancar, `docker/cms-entrypoint.sh` sinc
 ## Aspeto do admin (redesign do Penpot)
 
 O admin segue o desenho do Penpot "CMS CERTOMA WEBSITE DESIGN" (página "CMS — Ecrãs"). Está tudo em `src/components/admin/`
-e no tema `src/app/(payload)/custom.scss` (fontes Poppins e Hind Madurai em `public/fonts/`).
+e no tema `src/app/(payload)/custom.scss` (fontes Poppins e Hind Madurai em `public/admin-static/fonts/`; o editor de código Monaco é servido do próprio CMS em `/admin-static/monaco/`, copiado por `scripts/copy-monaco.mjs` — sem pedidos a cdn.jsdelivr.net).
 
 - **Duas versões**, com o botão no topo: **Escuro** (por defeito) e **Claro** (branco simples: fundo #F4F4F6, cartões brancos, texto quase preto).
 - Menu lateral próprio (só mostra o que a conta pode ver; o botão "<" passa-o a uma barra de ícones), PT/EN no topo,

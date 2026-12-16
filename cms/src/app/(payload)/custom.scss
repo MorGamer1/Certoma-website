@@ -5,15 +5,15 @@
  */
 
 /* ---------- Fontes (ficheiros em /public/fonts) ---------- */
-@font-face { font-family: 'Poppins'; font-weight: 300; font-display: swap; src: url('/fonts/poppins-latin-300-normal.woff2') format('woff2'); }
-@font-face { font-family: 'Poppins'; font-weight: 400; font-display: swap; src: url('/fonts/poppins-latin-400-normal.woff2') format('woff2'); }
-@font-face { font-family: 'Poppins'; font-weight: 500; font-display: swap; src: url('/fonts/poppins-latin-500-normal.woff2') format('woff2'); }
-@font-face { font-family: 'Poppins'; font-weight: 600; font-display: swap; src: url('/fonts/poppins-latin-600-normal.woff2') format('woff2'); }
-@font-face { font-family: 'Poppins'; font-weight: 700; font-display: swap; src: url('/fonts/poppins-latin-700-normal.woff2') format('woff2'); }
-@font-face { font-family: 'Hind Madurai'; font-weight: 400; font-display: swap; src: url('/fonts/hind-madurai-latin-400-normal.woff2') format('woff2'); }
-@font-face { font-family: 'Hind Madurai'; font-weight: 500; font-display: swap; src: url('/fonts/hind-madurai-latin-500-normal.woff2') format('woff2'); }
-@font-face { font-family: 'Hind Madurai'; font-weight: 600; font-display: swap; src: url('/fonts/hind-madurai-latin-600-normal.woff2') format('woff2'); }
-@font-face { font-family: 'Hind Madurai'; font-weight: 700; font-display: swap; src: url('/fonts/hind-madurai-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Poppins'; font-weight: 300; font-display: swap; src: url('/admin-static/fonts/poppins-latin-300-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Poppins'; font-weight: 400; font-display: swap; src: url('/admin-static/fonts/poppins-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Poppins'; font-weight: 500; font-display: swap; src: url('/admin-static/fonts/poppins-latin-500-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Poppins'; font-weight: 600; font-display: swap; src: url('/admin-static/fonts/poppins-latin-600-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Poppins'; font-weight: 700; font-display: swap; src: url('/admin-static/fonts/poppins-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Hind Madurai'; font-weight: 400; font-display: swap; src: url('/admin-static/fonts/hind-madurai-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Hind Madurai'; font-weight: 500; font-display: swap; src: url('/admin-static/fonts/hind-madurai-latin-500-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Hind Madurai'; font-weight: 600; font-display: swap; src: url('/admin-static/fonts/hind-madurai-latin-600-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Hind Madurai'; font-weight: 700; font-display: swap; src: url('/admin-static/fonts/hind-madurai-latin-700-normal.woff2') format('woff2'); }
 
 /* ---------- Cores do desenho ---------- */
 :root,
@@ -803,11 +803,14 @@ html[data-merged-tabs] .doc-header .doc-tabs, html[data-merged-tabs] .doc-tabs {
 /* botões desativados (ex.: "Guardar" sem alterações por guardar) têm de parecer desativados */
 .btn:disabled, .btn.btn--disabled, button.btn[disabled], .c-pill-btn:disabled, .c-pill-btn.is-disabled { opacity: 0.45 !important; cursor: not-allowed !important; filter: saturate(0.6); }
 /* campos só de leitura (Criado por / Alterado por, …): texto simples, não parecem uma lista para escolher */
-.field-type.read-only .rs__control, .field-type.read-only .react-select .rs__control { background: transparent !important; border-color: transparent !important; box-shadow: none !important; cursor: default; padding-left: 0; }
-.field-type.read-only .rs__indicators { display: none !important; }
+.field-type.read-only .rs__control, .field-type.read-only .react-select .rs__control, .relationship--read-only .rs__control, .select--read-only .rs__control { background: transparent !important; border-color: transparent !important; box-shadow: none !important; cursor: default; padding-left: 0; }
+.field-type.read-only .rs__indicators, .relationship--read-only .rs__indicators, .select--read-only .rs__indicators { display: none !important; }
+.relationship--read-only .rs__placeholder { color: var(--c-dim); }
 .field-type.read-only input:read-only, .field-type.read-only input[readonly] { background: transparent !important; border-color: transparent !important; padding-left: 0 !important; cursor: default; }
 /* dicas escondidas dos campos não podem alargar a página */
 .template-default { overflow-x: clip; }
 /* o botão entre os cartões do Painel é uma ligação */
 a.c-connector { text-decoration: none; cursor: pointer; transition: transform 150ms ease; }
 a.c-connector:hover { transform: scale(1.06); }
+.relationship--read-only .rs__placeholder { font-size: 0; }
+.relationship--read-only .rs__placeholder::after { content: '—'; font-size: 14px; }
