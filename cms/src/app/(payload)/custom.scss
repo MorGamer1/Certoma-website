@@ -814,3 +814,9 @@ a.c-connector { text-decoration: none; cursor: pointer; transition: transform 15
 a.c-connector:hover { transform: scale(1.06); }
 .relationship--read-only .rs__placeholder { font-size: 0; }
 .relationship--read-only .rs__placeholder::after { content: '—'; font-size: 14px; }
+/* interruptor "Online" na lista (Cells.tsx › OnlineCell) */
+button.c-switch--btn { border: 0; padding: 0; cursor: pointer; }
+button.c-switch--btn:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; }
+button.c-switch--btn.is-busy { opacity: 0.6; cursor: progress; }
+button.c-switch--btn.is-error { box-shadow: 0 0 0 2px var(--c-red); }
+button.c-switch--btn:disabled { cursor: not-allowed; opacity: 0.5; }
