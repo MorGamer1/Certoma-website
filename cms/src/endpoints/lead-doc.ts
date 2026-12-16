@@ -11,6 +11,9 @@ import { buildLeadDoc, isLeadType } from '../lib/lead-doc.mjs'
 
 const noStore = { 'Cache-Control': 'no-store' }
 const idOf = (req: { routeParams?: Record<string, unknown> }) => String(req.routeParams?.id ?? '')
+// os ids são números: qualquer outra coisa no endereço (aspas, ponto e vírgula, "../") nem chega à base de dados
+const validId = (id: string) => /^\d{1,12}$/.test(id)
+const notFound = () => Response.json({ error: 'Pedido não encontrado.' }, { status: 404 })
 
 export const leadDoc: Endpoint = {
   path: '/:id/doc',
@@ -18,6 +21,7 @@ export const leadDoc: Endpoint = {
   handler: async (req) => {
     if (!req.user) return Response.json({ error: 'Entre no backoffice primeiro.' }, { status: 401 })
     const id = idOf(req)
+    if (!validId(id)) return notFound()
     try {
       const doc = await req.payload.findByID({ collection: 'requests', id, depth: 1, user: req.user, overrideAccess: false, req })
       return new Response(buildLeadDoc(doc as unknown as Record<string, unknown>), {
@@ -35,6 +39,7 @@ export const leadCrmStatus: Endpoint = {
   method: 'get',
   handler: async (req) => {
     if (!req.user) return Response.json({ error: 'Entre no backoffice primeiro.' }, { status: 401 })
+    if (!validId(idOf(req))) return notFound()
     try {
       const d = (await req.payload.findByID({ collection: 'requests', id: idOf(req), depth: 0, user: req.user, overrideAccess: false, req })) as unknown as Record<string, unknown>
       const cfg = crmConfig()
@@ -55,7 +60,9 @@ export const leadCrmResend: Endpoint = {
   handler: async (req) => {
     if (!req.user) return Response.json({ error: 'Entre no backoffice primeiro.' }, { status: 401 })
     if (!(await effectiveGrant(req, 'requests')).update) return Response.json({ error: 'Esta conta não pode alterar pedidos.' }, { status: 403 })
+    if (!validId(idOf(req))) return notFound()
     const r = await pushLead(req.payload, idOf(req), { retries: false, event: 'lead.resent' })
+    if (r.error === 'Pedido não encontrado.') return notFound()
     return Response.json(r, { headers: noStore })
   },
 }

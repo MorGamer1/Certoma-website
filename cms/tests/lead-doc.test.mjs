@@ -46,7 +46,7 @@ test('nomes e valores difíceis não partem o YAML', () => {
     const { fm } = parse(buildLeadDoc({ ...base, name, company: name }))
     assert.equal(fm.name, name)
     assert.equal(fm.company, name)
-    assert.equal(Object.keys(fm).length, 18, 'continua com todas as chaves')
+    assert.equal(Object.keys(fm).length, 19, 'continua com todas as chaves')
   }
 })
 
@@ -60,7 +60,7 @@ test('quebras de linha em campos curtos ficam numa só linha; texto vazio vira n
 
 test('todas as chaves estão sempre presentes, mesmo com o mínimo', () => {
   const { fm, body } = parse(buildLeadDoc({ id: 7, type: 'callback', name: 'Rui', phone: '910000000', createdAt: '2026-01-02T03:04:05Z' }))
-  assert.equal(Object.keys(fm).length, 18)
+  assert.equal(Object.keys(fm).length, 19)
   assert.equal(fm.product_slug, null)
   assert.equal(fm.category_name, null)
   assert.equal(fm.consent, false)

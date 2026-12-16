@@ -13,10 +13,16 @@
  *   CRM_URL             endereço que recebe as leads (POST). Vazio = desligado.
  *   CRM_API_KEY         chave enviada em "Authorization: Bearer …".
  *   CRM_SIGNING_SECRET  (opcional) segredo para assinar o corpo (HMAC-SHA256), para o CRM confirmar quem enviou.
+ *   CRM_MAX_PER_HOUR    (opcional, por defeito 120) teto de envios automáticos por hora: se um robô conseguir passar o
+ *                       anti-spam do formulário, não inunda o CRM (as leads ficam gravadas e dá para reenviar à mão).
+ *
+ * Segurança: a chave nunca viaja em http:// para endereços públicos; o corpo é só o doc (limpo em lead-doc.mjs), nenhum
+ * texto da lead entra nos cabeçalhos; não segue redirecionamentos (a chave não pode ser levada para outro sítio).
  */
 import { createHmac } from 'node:crypto'
 import type { Payload } from 'payload'
 import { buildLeadDoc, isLeadType } from './lead-doc.mjs'
+import { clean } from './lead-sanitize.mjs'
 
 export type CrmStatus = 'off' | 'pending' | 'sent' | 'failed'
 export type PushResult = { status: CrmStatus; error?: string }
@@ -25,22 +31,53 @@ const RETRY_DELAYS_MS = [0, 10_000, 60_000]
 const TIMEOUT_MS = 5_000
 const inflight = new Set<string>()
 
+/** http:// só serve em localhost, nomes internos (serviço Docker, .local, .lan) e redes privadas (inclui Tailscale 100.64/10). */
+export function cleartextToPublic(u: URL): boolean {
+  if (u.protocol !== 'http:') return false
+  const h = u.hostname.toLowerCase()
+  if (h === 'localhost' || h === '[::1]' || !h.includes('.') || /\.(local|lan|internal|home\.arpa)$/.test(h)) return false
+  const m = h.match(/^(\d+)\.(\d+)\.\d+\.\d+$/)
+  if (m) {
+    const a = +m[1], b = +m[2]
+    return !(a === 10 || a === 127 || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || (a === 100 && b >= 64 && b <= 127))
+  }
+  return true
+}
+
 export function crmConfig() {
   const raw = (process.env.CRM_URL ?? '').trim()
   let url: string | null = null
+  let why = ''
   try {
     if (raw) {
       const u = new URL(raw)
-      if (u.protocol === 'http:' || u.protocol === 'https:') url = u.toString()
+      if (u.protocol !== 'http:' && u.protocol !== 'https:') why = 'CRM_URL inválido (tem de começar por http:// ou https://).'
+      else if (u.username || u.password) why = 'CRM_URL não pode ter utilizador:palavra-passe (use CRM_API_KEY).'
+      else if (cleartextToPublic(u)) why = 'CRM_URL usa http:// num endereço público: use https:// (a chave iria em claro).'
+      else url = u.toString()
     }
   } catch {
-    /* endereço inválido: fica desligado */
+    why = 'CRM_URL inválido (tem de começar por http:// ou https://).'
   }
-  return { url, key: (process.env.CRM_API_KEY ?? '').trim(), secret: (process.env.CRM_SIGNING_SECRET ?? '').trim(), invalid: Boolean(raw) && !url }
+  const max = Number(process.env.CRM_MAX_PER_HOUR)
+  return {
+    url, key: (process.env.CRM_API_KEY ?? '').trim(), secret: (process.env.CRM_SIGNING_SECRET ?? '').trim(),
+    invalid: why, maxPerHour: Number.isFinite(max) && max > 0 ? max : 120,
+  }
+}
+
+// teto global de envios automáticos por hora (memória do processo)
+const sent: number[] = []
+function overLimit(max: number) {
+  const now = Date.now()
+  while (sent.length && now - sent[0] > 3600_000) sent.shift()
+  if (sent.length >= max) return true
+  sent.push(now)
+  return false
 }
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
-const short = (s: unknown) => String(s ?? '').replace(/\s+/g, ' ').slice(0, 300)
+const short = (s: unknown) => clean(s, { max: 300 })
 
 async function setStatus(payload: Payload, id: number | string, status: CrmStatus, error?: string) {
   await payload.update({
@@ -96,9 +133,9 @@ export async function pushLead(payload: Payload, id: number | string, opts: { re
   try {
     // a lead acabou de ser criada: pode ainda faltar a transação fechar → pequenas esperas
     let doc: Record<string, unknown> | null = null
-    for (let i = 0; i < 4 && !doc; i++) {
+    for (let i = 0; i < (opts.retries === false ? 1 : 4) && !doc; i++) {
       doc = (await payload.findByID({ collection: 'requests', id, depth: 1, overrideAccess: true }).catch(() => null)) as Record<string, unknown> | null
-      if (!doc) await sleep(500)
+      if (!doc && opts.retries !== false) await sleep(500)
     }
     if (!doc) return { status: 'failed', error: 'Pedido não encontrado.' }
 
@@ -108,11 +145,16 @@ export async function pushLead(payload: Payload, id: number | string, opts: { re
     }
     const cfg = crmConfig()
     if (!cfg.url) {
-      const why = cfg.invalid ? 'CRM_URL inválido (tem de começar por http:// ou https://).' : 'CRM não ligado (falta CRM_URL no servidor).'
+      const why = cfg.invalid || 'CRM não ligado (falta CRM_URL no servidor).'
       await setStatus(payload, id, 'off', why)
       return { status: 'off', error: why }
     }
 
+    if (opts.retries !== false && overLimit(cfg.maxPerHour)) {
+      const why = `Limite de ${cfg.maxPerHour} envios por hora atingido (possível spam). A lead está gravada; use «Reenviar» se for legítima.`
+      await setStatus(payload, id, 'failed', why)
+      return { status: 'failed', error: why }
+    }
     await setStatus(payload, id, 'pending')
     const body = buildLeadDoc(doc)
     const delays = opts.retries === false ? [0] : RETRY_DELAYS_MS

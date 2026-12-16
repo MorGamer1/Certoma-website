@@ -6,9 +6,13 @@
  *   - o 1.º bloco entre "---" é YAML; todas as chaves estão SEMPRE presentes (valor `null` quando vazio);
  *   - todo o texto vai entre aspas duplas (um telefone "+351…" ou "0912…" nunca é lido como número);
  *   - nomes das chaves em inglês e valores técnicos estáveis (type: "quote", status: "new", language: "pt");
+ *   - `flags` lista sinais de ataque (html, sql_like, formula, link); vazia no normal. O texto NÃO é alterado por causa
+ *     deles: o CRM decide (ex.: quarentena). Todo o texto vem sem caracteres de controlo/invisíveis e com tamanho limitado;
  *   - `tags` já vem pronta para filtrar: lead, type/…, lang/…, product/…, category/…;
  *   - a mensagem escrita pela pessoa fica só no corpo, sob o título "## Mensagem".
  */
+
+import { clean, leadFlags, MAX, safeUrl } from './lead-sanitize.mjs'
 
 export const SCHEMA = 'certoma-lead/v1'
 
@@ -46,11 +50,9 @@ const slugTag = (s) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
 
-/** A mensagem vai para o corpo tal como foi escrita; só se protegem linhas que o Markdown leria como "---". */
+/** A mensagem vai para o corpo (já limpa); só se protegem linhas que o Markdown leria como "---". */
 const body = (s) =>
   String(s ?? '')
-    .replace(/\r\n?/g, '\n')
-    .trim()
     .split('\n')
     .map((l) => (/^\s*(-{3,}|={3,})\s*$/.test(l) ? `\\${l.trim()}` : l))
     .join('\n')
@@ -64,10 +66,26 @@ export function buildLeadDoc(r) {
   const category = rel(r.category)
   const type = String(r.type ?? '')
   const lang = r.language === 'en' ? 'en' : 'pt'
+  // tudo o que veio de fora é limpo outra vez aqui (a lead pode ter sido criada no admin ou pela API)
+  const c = {
+    name: clean(r.name, { max: MAX.name }),
+    email: clean(r.email, { max: MAX.email }),
+    phone: clean(r.phone, { max: MAX.phone }),
+    company: clean(r.company, { max: MAX.company }),
+    productText: clean(r.productText, { max: MAX.productText }),
+    message: clean(r.message, { max: MAX.message, multiline: true }),
+    sourceUrl: safeUrl(r.sourceUrl),
+    productSlug: clean(product?.slug, { max: 200 }),
+    productName: clean(product?.name, { max: 200 }),
+    categorySlug: clean(category?.slug, { max: 200 }),
+    categoryName: clean(category?.name, { max: 200 }),
+  }
+  const flags = leadFlags(c)
 
   const tags = ['lead', `type/${slugTag(type)}`, `lang/${lang}`]
-  if (product?.slug) tags.push(`product/${slugTag(product.slug)}`)
-  if (category?.slug) tags.push(`category/${slugTag(category.slug)}`)
+  if (c.productSlug) tags.push(`product/${slugTag(c.productSlug)}`)
+  if (c.categorySlug) tags.push(`category/${slugTag(c.categorySlug)}`)
+  if (flags.length) tags.push('flagged')
 
   const lines = [
     '---',
@@ -77,25 +95,26 @@ export function buildLeadDoc(r) {
     `status: ${str(r.status ?? 'new')}`,
     `language: ${str(lang)}`,
     `created_at: ${iso(r.createdAt)}`,
-    `name: ${str(r.name)}`,
-    `email: ${str(r.email)}`,
-    `phone: ${str(r.phone)}`,
-    `company: ${str(r.company)}`,
-    `product_slug: ${str(product?.slug)}`,
-    `product_name: ${str(product?.name)}`,
-    `category_slug: ${str(category?.slug)}`,
-    `category_name: ${str(category?.name)}`,
-    `product_text: ${str(r.productText)}`,
-    `source_url: ${str(r.sourceUrl)}`,
+    `name: ${str(c.name)}`,
+    `email: ${str(c.email)}`,
+    `phone: ${str(c.phone)}`,
+    `company: ${str(c.company)}`,
+    `product_slug: ${str(c.productSlug)}`,
+    `product_name: ${str(c.productName)}`,
+    `category_slug: ${str(c.categorySlug)}`,
+    `category_name: ${str(c.categoryName)}`,
+    `product_text: ${str(c.productText)}`,
+    `source_url: ${str(c.sourceUrl)}`,
     `consent: ${bool(r.consent)}`,
+    `flags: [${flags.map((f) => JSON.stringify(f)).join(', ')}]`,
     `tags: [${tags.map((t) => JSON.stringify(t)).join(', ')}]`,
     '---',
     '',
-    `# ${TITLE[type] ?? 'Lead'} · ${String(r.name ?? '').replace(/[\r\n]+/g, ' ').trim() || 'sem nome'}`,
+    `# ${TITLE[type] ?? 'Lead'} · ${c.name || 'sem nome'}`,
     '',
     '## Mensagem',
     '',
-    body(r.message) || '(sem mensagem)',
+    body(c.message) || '(sem mensagem)',
     '',
   ]
   return lines.join('\n')

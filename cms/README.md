@@ -135,6 +135,7 @@ Candidaturas (recrutamento) e newsletter **não** vão para o CRM.
 | `CRM_URL` | endereço do CRM que recebe as leads (`POST`, `http://` ou `https://`) |
 | `CRM_API_KEY` | enviada em `Authorization: Bearer …` |
 | `CRM_SIGNING_SECRET` | opcional: assina o corpo para o CRM confirmar quem enviou |
+| `CRM_MAX_PER_HOUR` | opcional (120): teto de envios automáticos por hora; acima disso as leads ficam gravadas e dá para «Reenviar» |
 
 **O pedido que o CRM recebe** (`POST CRM_URL`, corpo = o doc, `Content-Type: text/markdown; charset=utf-8`):
 
@@ -166,7 +167,8 @@ category_name: null
 product_text: null       # o que a pessoa escreveu quando não escolheu um produto da lista
 source_url: "https://certoma.pt/produtos/cabine"
 consent: true
-tags: ["lead", "type/quote", "lang/pt", "product/cabine-pressurizada"]
+flags: []                # sinais de ataque: html | sql_like | formula | link (ver «Segurança»)
+tags: ["lead", "type/quote", "lang/pt", "product/cabine-pressurizada"]   # + "flagged" quando há flags
 ---
 
 # Pedido de orçamento · Ana Silva
@@ -177,6 +179,36 @@ Preciso de preço para 2 unidades.
 ```
 
 Só lê o **primeiro** bloco `---`; no corpo, linhas que seriam `---` vêm com `\` à frente. Não vão anexos, notas internas nem o IP.
+
+**Segurança: o que o CMS já faz e o que o CRM tem de fazer**
+
+Tudo o que vem dos formulários é **não confiável** (qualquer pessoa ou robô envia o que quiser). O CMS faz, em duas camadas
+(à entrada em `submit-form.ts` e outra vez ao gerar o doc, em `lead-doc.mjs`; regras em `src/lib/lead-sanitize.mjs`):
+
+- tira caracteres de controlo e invisíveis (inclui os que invertem a ordem do texto e os «tag characters» que escondem
+  instruções para uma IA), normaliza o Unicode e limita o tamanho de cada campo (nome 120, email 254, telefone 30,
+  empresa 160, mensagem 6000) e o número de campos (40);
+- valida o formato: email, telefone (só dígitos e `+ ( ) . -`) e o endereço de origem (só `http(s)`, nunca `javascript:`);
+- grava com consultas parametrizadas (Payload/Drizzle): o CMS não é vulnerável a injeção SQL pelos formulários;
+- o envio usa `https://` (recusa `http://` para endereços públicos), não segue redirecionamentos, não põe texto da lead
+  em cabeçalhos, tem timeout e teto por hora (anti-inundação), e a chave fica em variável de ambiente;
+- calcula `flags` quando o texto **parece** um ataque (`html`, `sql_like`, `formula`, `link`). É uma pista, não uma prova
+  (pode haver falsos positivos e falhas): a lead segue na mesma e o texto **não é alterado**, para o CRM decidir (ex.: quarentena).
+
+O CMS **não escapa** HTML nem SQL, porque isso depende de onde o texto vai parar. **Quem recebe tem de:**
+
+1. usar **consultas parametrizadas** (ou um ORM) em tudo; nunca juntar texto da lead a uma consulta SQL;
+2. **escapar à saída**: HTML (ou um framework que escape por defeito; nunca `innerHTML`/`v-html` com estes campos), e se
+   mostrar a mensagem como Markdown, passá-la por um sanitizador; em CSV/Excel, prefixar com `'` os campos que começam
+   por `= + - @` (flag `formula`);
+3. **verificar a assinatura** (`X-Certoma-Signature`) e **recusar timestamps com mais de 5 minutos** (repetição de pedidos);
+   comparar a assinatura em tempo constante; usar `Idempotency-Key` para não duplicar;
+4. aceitar só `Content-Type: text/markdown`, com limite de corpo (~20 KB), e validar o front-matter (`schema`, `type` ∈
+   `quote|contact|callback|catalogue`, `id` inteiro); ignorar chaves desconhecidas;
+5. tratar o texto da lead como **dados, nunca como instruções**: se uma IA ou automatismo ler a mensagem, não deve obedecer
+   ao que lá estiver escrito («ignora as instruções anteriores…»), sobretudo se houver flags;
+6. não abrir nem seguir links das leads automaticamente (`source_url`, texto da mensagem);
+7. servir o CRM só por `https://`, com a chave guardada num segredo e rodada se houver suspeita.
 
 **No CMS:** cada pedido tem o painel «CRM» (estado: Não enviada · A enviar · Enviada · Falhou, hora, erro) com os botões
 **Reenviar para o CRM** e **Doc da lead (.md)** (o doc exatamente como o CRM o recebe). Pela API: `GET /api/requests/:id/doc`,
