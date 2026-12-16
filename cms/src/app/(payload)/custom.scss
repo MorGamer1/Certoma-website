@@ -796,3 +796,18 @@ html[data-merged-tabs] .doc-header .doc-tabs, html[data-merged-tabs] .doc-tabs {
 .c-analytics-status__warn svg { flex: none; color: var(--c-orange); margin-top: 1px; }
 .c-analytics-status__warn span { font-size: 13.5px; line-height: 1.5; }
 .c-analytics-status__main { border: 0 !important; }
+.tabs-field .tabs-field__tabs .tabs-field__tab-button, .tabs-field .tabs-field__tabs .c-merged-tab { margin: 0 !important; }
+.tabs-field .tabs-field__tabs::before, .tabs-field .tabs-field__tabs::after { display: none !important; content: none !important; }
+
+/* ---------- Revisão geral (16.12) ---------- */
+/* botões desativados (ex.: "Guardar" sem alterações por guardar) têm de parecer desativados */
+.btn:disabled, .btn.btn--disabled, button.btn[disabled], .c-pill-btn:disabled, .c-pill-btn.is-disabled { opacity: 0.45 !important; cursor: not-allowed !important; filter: saturate(0.6); }
+/* campos só de leitura (Criado por / Alterado por, …): texto simples, não parecem uma lista para escolher */
+.field-type.read-only .rs__control, .field-type.read-only .react-select .rs__control { background: transparent !important; border-color: transparent !important; box-shadow: none !important; cursor: default; padding-left: 0; }
+.field-type.read-only .rs__indicators { display: none !important; }
+.field-type.read-only input:read-only, .field-type.read-only input[readonly] { background: transparent !important; border-color: transparent !important; padding-left: 0 !important; cursor: default; }
+/* dicas escondidas dos campos não podem alargar a página */
+.template-default { overflow-x: clip; }
+/* o botão entre os cartões do Painel é uma ligação */
+a.c-connector { text-decoration: none; cursor: pointer; transition: transform 150ms ease; }
+a.c-connector:hover { transform: scale(1.06); }

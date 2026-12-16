@@ -255,7 +255,9 @@ export async function Dashboard(props: ServerProps) {
             )}
           </span>
         </a>
-        <span className="c-connector" aria-hidden="true"><Icon name="arrow" size={18} /></span>
+        <a aria-label="Ver os pedidos por tratar" className="c-connector" href={`${admin}/collections/requests?where[status][equals]=new`} title="Ver os pedidos por tratar">
+          <Icon name="arrow" size={18} />
+        </a>
         <a className="c-card c-big c-big--deco" href={`${admin}/collections/products?where[_status][equals]=draft`}>
           <span className="c-icon-btn c-icon-btn--soft"><Icon name="page" /></span>
           <span className="c-big__num">

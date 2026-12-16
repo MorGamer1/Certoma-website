@@ -36,20 +36,20 @@ export const auditFields: Field[] = [
     label: 'Criado por',
     type: 'relationship',
     relationTo: 'users',
-    admin: { position: 'sidebar', readOnly: true, allowCreate: false, allowEdit: false },
+    admin: { position: 'sidebar', readOnly: true, allowCreate: false, allowEdit: false, condition: (data) => Boolean(data?.id) },
   },
   {
     name: 'updatedBy',
     label: 'Alterado por',
     type: 'relationship',
     relationTo: 'users',
-    admin: { position: 'sidebar', readOnly: true, allowCreate: false, allowEdit: false },
+    admin: { position: 'sidebar', readOnly: true, allowCreate: false, allowEdit: false, condition: (data) => Boolean(data?.id) },
   },
   {
     name: 'updatedVia',
     label: 'Por onde',
     type: 'text',
-    admin: { position: 'sidebar', readOnly: true, description: 'admin, ou a chave de acesso (REST/MCP) usada.' },
+    admin: { position: 'sidebar', readOnly: true, condition: (data) => Boolean(data?.id), description: 'admin, ou a chave de acesso (REST/MCP) usada.' },
   },
 ]
 
